@@ -13,6 +13,13 @@ export interface AvatarEditorColorSet {
   t: 0 | 1 | 2 | 3;
 }
 
+/** Optional rig-authored slot metadata (labels, paint group, layering order). */
+export interface AvatarEditorSlotMeta {
+  label?: string;
+  order?: number;
+  dye?: string;
+}
+
 /** A verified graph snapshot. The editor never resolves or installs packages itself. */
 export interface AvatarEditorCatalog {
   graphRevision: string;
@@ -25,6 +32,8 @@ export interface AvatarEditorCatalog {
   dyePalette?: readonly string[];
   /** Digest-verified pack metadata keyed by stable pack identity. */
   packMetadata?: Readonly<Record<string, unknown>>;
+  /** Digest-verified core-rig slot metadata keyed by runtime slot id. */
+  slots?: Readonly<Record<string, AvatarEditorSlotMeta>>;
 }
 
 export interface AvatarEditorStyleOption {
@@ -45,9 +54,15 @@ export interface AvatarEditorStyleOption {
   installableRefs: readonly PackRef[];
 }
 
+export interface AvatarEditorSlotOption {
+  id: string;
+  label: string;
+}
+
 export interface AvatarEditorCategory {
   id: string;
-  slotIds: readonly string[];
+  label: string;
+  slots: readonly AvatarEditorSlotOption[];
 }
 
 export interface AvatarEditorActionOption {

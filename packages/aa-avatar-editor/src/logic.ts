@@ -42,11 +42,11 @@ const ACCENT_COLOR_KEYS = new Set(['Blush', 'Mouth', 'Expression', 'Glasses', 'G
 
 /** Palette selection follows the source renderer's slot dye groups. */
 export function avatarEditorColorPalette(colorKey: string, authoredPalette?: readonly string[]): readonly string[] {
-  if (authoredPalette && authoredPalette.length > 0) return authoredPalette;
-  if (HAIR_COLOR_KEYS.has(colorKey)) return AVATAR_EDITOR_COLOR_PALETTES.hair;
   if (SKIN_COLOR_KEYS.has(colorKey)) return AVATAR_EDITOR_COLOR_PALETTES.skin;
+  if (HAIR_COLOR_KEYS.has(colorKey)) return AVATAR_EDITOR_COLOR_PALETTES.hair;
   if (EYE_COLOR_KEYS.has(colorKey)) return AVATAR_EDITOR_COLOR_PALETTES.eye;
   if (ACCENT_COLOR_KEYS.has(colorKey)) return AVATAR_EDITOR_COLOR_PALETTES.accent;
+  if (authoredPalette && authoredPalette.length > 0) return authoredPalette;
   return AVATAR_EDITOR_COLOR_PALETTES.cloth;
 }
 
@@ -127,7 +127,8 @@ function readableToken(value: string): string {
     .join(' ');
 }
 
-function styleName(ref: PackRef, slot: string): string {
+function styleName(ref: PackRef, slot: string, sourceStyle?: string): string {
+  if (sourceStyle) return readableToken(sourceStyle);
   const name = packName(ref);
   const prefix = `${slot}-`;
   if (name.toLowerCase().startsWith(prefix.toLowerCase()) && name.length > prefix.length) {
@@ -140,8 +141,68 @@ function slotFor(manifest: PackManifest, assetId: string): string {
   return manifest.compatibility.socket ?? assetId;
 }
 
-function categoryFor(slot: string): string {
-  return slot.split(/[.:/-]+/)[0] || slot;
+/**
+ * Semantic editor categories. The source rig groups slots by paint channel
+ * (skin / face / hair / cloth / accessory); exposing each raw slot as its own
+ * tab made the editor long and hard to scan.
+ */
+const SLOT_GROUPS: Readonly<Record<string, string>> = {
+  Head: 'skin', Arm: 'skin', ForeArm: 'skin', Hands: 'skin', Leg: 'skin',
+  Eyes: 'face', Mouth: 'face', Blush: 'face', Expression: 'face', FacialHair: 'face',
+  Glasses: 'face', Glassess: 'face',
+  Hair: 'hair', HairBack: 'hair',
+  Top: 'outfit', Jacket: 'outfit', Dress: 'outfit', Sleeve: 'outfit', Skirt: 'outfit',
+  Bottom: 'outfit', BottomBack: 'outfit', Bottoms: 'outfit', Pants: 'outfit',
+  Tights: 'outfit', Belt: 'outfit',
+  Shoes: 'shoes', Slippers: 'shoes',
+  Hat: 'accessory', Held: 'accessory', HandProp: 'accessory',
+};
+
+const GROUP_ORDER = ['skin', 'face', 'hair', 'outfit', 'shoes', 'accessory'];
+
+const GROUP_LABELS: Readonly<Record<string, string>> = {
+  skin: '皮肤', face: '面部', hair: '发型', outfit: '服装', shoes: '鞋袜', accessory: '配饰',
+};
+
+/** Short body-part labels for the skin group; the rig labels are longer ("脸型"/"手臂 / 姿势"). */
+const SKIN_SLOT_LABELS: Readonly<Record<string, string>> = {
+  Head: '脸', Arm: '上臂', ForeArm: '下臂', Hands: '手', Leg: '腿',
+};
+
+const SKIN_SLOT_ORDER = ['Head', 'Arm', 'ForeArm', 'Hands', 'Leg'];
+
+/** The single skin channel paints every skin-masked pixel, across these body regions. */
+export const AVATAR_EDITOR_SKIN_COVERAGE = ['脸', '上臂', '下臂', '手', '脖子', '身体', '腿', '脚'] as const;
+
+export function avatarEditorGroupForSlot(slot: string): string {
+  return SLOT_GROUPS[slot] ?? slot;
+}
+
+function groupLabel(group: string, slot: string, slots?: Readonly<Record<string, { label?: string }>>): string {
+  return GROUP_LABELS[group] ?? slots?.[slot]?.label ?? group;
+}
+
+function slotLabel(
+  slot: string,
+  group: string,
+  slots?: Readonly<Record<string, { label?: string }>>,
+): string {
+  if (group === 'skin') return SKIN_SLOT_LABELS[slot] ?? slots?.[slot]?.label ?? slot;
+  return slots?.[slot]?.label ?? slot;
+}
+
+function groupOrder(group: string): number {
+  const index = GROUP_ORDER.indexOf(group);
+  return index < 0 ? GROUP_ORDER.length : index;
+}
+
+function slotOrder(slot: string, group: string, slots?: AvatarEditorCatalog['slots']): number {
+  if (group === 'skin') {
+    const index = SKIN_SLOT_ORDER.indexOf(slot);
+    if (index >= 0) return index;
+  }
+  const order = slots?.[slot]?.order;
+  return typeof order === 'number' && Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER;
 }
 
 const DERIVED_COLOR_SLOTS = new Set(['Sleeve', 'ForeArm', 'Leg']);
@@ -198,6 +259,23 @@ export function avatarEditorColorKeys(
   return [...new Set(avatarEditorColorFields(selection, styles)
     .filter(field => field.channel === 'primary')
     .map(field => field.key))].sort();
+}
+
+/**
+ * Color channels shown for one editor category. The skin group exposes exactly
+ * one skin channel (the runtime paints every skin-masked pixel with it); every
+ * other category only exposes channels owned by its own slots.
+ */
+export function avatarEditorColorFieldsInCategory(
+  selection: AvatarSelection | undefined,
+  styles: readonly AvatarEditorStyleOption[],
+  categoryId: string,
+  slotIds: readonly string[],
+): AvatarEditorColorField[] {
+  if (!selection) return [];
+  if (categoryId === 'skin') return [{ key: 'Arm', channel: 'primary' }];
+  const owned = new Set(slotIds);
+  return avatarEditorColorFields(selection, styles).filter(field => owned.has(field.key));
 }
 
 interface StyleGroup {
@@ -327,7 +405,9 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
         const document = metadataRecord(input.packMetadata?.[packKey]);
         const sourceStyle = document?.style;
         const validSourceStyle = typeof sourceStyle === 'string' && sourceStyle.length > 0 && sourceStyle.length <= 128;
-        if (input.packMetadata !== undefined && !validSourceStyle) {
+        // Held items are named standalone props, not dyeable outfit presets.
+        const requiresSourceStyle = member.manifest.type === 'outfit' || member.manifest.type === 'default-look';
+        if (requiresSourceStyle && input.packMetadata !== undefined && !validSourceStyle) {
           errors.push(`Selected avatar asset has no valid outfit style for ${slot}.`);
         }
         const colorSet = validSourceStyle ? colorSets[`${slot}|${sourceStyle}`] : undefined;
@@ -336,9 +416,9 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
           id: stableAssetKey(asset),
           styleId: packKey,
           groupId: group.id,
-          name: styleName(member.node.ref, slot),
+          name: styleName(member.node.ref, slot, validSourceStyle ? sourceStyle : undefined),
           slot,
-          category: categoryFor(slot),
+          category: avatarEditorGroupForSlot(slot),
           asset,
           pack: member.node.ref,
           colorKeys: fields.filter(field => field.channel === 'primary').map(field => field.key),
@@ -346,7 +426,7 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
           sourceStyle: validSourceStyle ? sourceStyle : undefined,
           linked: group.packs.length > 1,
           installed: installedInGroup && group.missingPackageIds.length === 0 && group.errors.length === 0 &&
-            (input.packMetadata === undefined || validSourceStyle),
+            (input.packMetadata === undefined || !requiresSourceStyle || validSourceStyle),
           missingPackageIds: group.missingPackageIds,
           installableRefs: group.packs.map((pack) => pack.node.ref),
         });
@@ -355,15 +435,25 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
   }
   styles.sort((left, right) => left.category.localeCompare(right.category) || left.slot.localeCompare(right.slot) || left.name.localeCompare(right.name));
 
-  const categoryMap = new Map<string, string[]>();
+  const categoryMap = new Map<string, { label: string; slots: Map<string, string> }>();
   for (const style of styles) {
-    const slots = categoryMap.get(style.category) ?? [];
-    if (!slots.includes(style.slot)) slots.push(style.slot);
-    categoryMap.set(style.category, slots);
+    const group = style.category;
+    const entry = categoryMap.get(group) ?? {
+      label: groupLabel(group, style.slot, input.slots),
+      slots: new Map<string, string>(),
+    };
+    if (!entry.slots.has(style.slot)) entry.slots.set(style.slot, slotLabel(style.slot, group, input.slots));
+    categoryMap.set(group, entry);
   }
   const categories = [...categoryMap.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([id, slotIds]) => ({ id, slotIds: slotIds.sort() }));
+    .sort(([left], [right]) => groupOrder(left) - groupOrder(right) || left.localeCompare(right))
+    .map(([id, entry]) => ({
+      id,
+      label: entry.label,
+      slots: [...entry.slots.entries()]
+        .sort(([left], [right]) => slotOrder(left, id, input.slots) - slotOrder(right, id, input.slots) || left.localeCompare(right))
+        .map(([slotId, label]) => ({ id: slotId, label })),
+    }));
 
   const actions: AvatarEditorActionOption[] = packs
     .filter((pack) => pack.manifest.type === 'action-family')

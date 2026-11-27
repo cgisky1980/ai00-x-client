@@ -76,7 +76,7 @@
   "enterApp": "Enter Ai00-X",
   "waitForInit": "System initializing, please wait...",
   "onboardingTitle": "Set Up Your Avatar",
-  "onboardingSubtitle": "Set up your profile while downloading",
+  "onboardingSubtitle": "Choose a style and colors, then save to continue.",
   "avatarProfile.loading": "Loading avatar content…",
   "avatarProfile.unavailable": "Avatar editing is temporarily unavailable.",
   "avatarProfile.saving": "Saving avatar…",

@@ -21,7 +21,6 @@ import {
   stepAvatarDirection,
 } from '../src/logic';
 import type { AvatarEditorCatalog } from '../src/types';
-import { avatarWindowRange } from '../src/windowing';
 
 const revision = `sha256:${'1'.repeat(64)}`;
 const graphRevision = `sha256:${'5'.repeat(64)}`;
@@ -125,6 +124,31 @@ describe('linked outfits', () => {
     assert.equal(model.styles[0]?.id, stableAssetKey(front));
     assert.equal(model.styles[0]?.installed, true);
     assert.equal(getAvatarSaveReadiness(selection({ top: front }), model).ready, true);
+  });
+
+  test('held items do not require an outfit style and remain selectable', () => {
+    const held = ref('aa:ai00/held-item/writing-pen');
+    const heldAsset = asset(held, 'writing-pen-front', 'c');
+    const heldNode = node(held, 'held-item', { socket: 'Held', assets: [heldAsset] });
+    const model = createSaveModel({
+      ...catalog([rootNode, heldNode]),
+      packMetadata: { [stablePackKey(held)]: { name: 'Writing Pen' } },
+    });
+    assert.equal(model.errors.length, 0, model.errors.join('\n'));
+    const option = model.styles.find((style) => style.id === stableAssetKey(heldAsset));
+    assert.equal(option?.installed, true);
+    const result = selectAvatarStyle(selection(), model, stableAssetKey(heldAsset));
+    assert.ok(result.selection);
+    assert.equal(getAvatarSaveReadiness(result.selection, model).ready, true);
+  });
+
+  test('outfit metadata still requires an authored style', () => {
+    const model = createSaveModel({
+      ...catalog([rootNode, topNode]),
+      packMetadata: { [stablePackKey(top)]: { name: 'Top' } },
+    });
+    assert.ok(model.errors.some((error) => error.includes('no valid outfit style for top')));
+    assert.equal(model.styles.find((style) => style.id === stableAssetKey(topAsset))?.installed, false);
   });
 
   test('display names use authored presets instead of internal asset identifiers', () => {
@@ -350,7 +374,7 @@ describe('mutual exclusion and save readiness', () => {
   });
 });
 
-describe('four-direction controls and windowing', () => {
+describe('four-direction controls', () => {
   test('public directions are exactly F/B/L/R and wrap in both directions', () => {
     assert.deepEqual(AVATAR_EDITOR_DIRECTIONS, ['F', 'B', 'L', 'R']);
     assert.equal(stepAvatarDirection('F', -1), 'R');
@@ -362,15 +386,5 @@ describe('four-direction controls and windowing', () => {
     assert.equal(directionForPreviewKey('F', 's'), undefined);
     assert.equal(stepAvatarDirection('F', Number.NaN), 'F');
     assert.equal(stepAvatarDirection('F', 5), 'B');
-  });
-
-  test('measured windowing bounds include focus and overscan without rendering the full list', () => {
-    const range = avatarWindowRange(1000, 40, 200, 4000, 150);
-    assert.equal(range.start, 97);
-    assert.equal(range.end, 154);
-    assert.equal(range.top, 3880);
-    assert.equal(range.bottom, 33840);
-    assert.deepEqual(avatarWindowRange(0, 40, 200, 0, 0), { start: 0, end: 0, top: 0, bottom: 0 });
-    assert.equal(deriveAvatarEditorModel(catalog()).styles.length > 0, true);
   });
 });

@@ -1,0 +1,63 @@
+aa-avatar editor UI refinement verification
+Date: 2026-11-28
+Browser: Qoder browser-use (in-app Browser)
+Surfaces: real loader HomePage/OnboardingPanel/AvatarProfileSetup and shared/default AvatarEditor
+
+[Fixed loader surface]
+- Harness-enforced root: 1024x680; root scrollHeight=680; no page-level scrolling.
+- Editor: x=37, y=212, width=950, height=435.
+- Grid columns: 272.016px / 665.984px.
+- Preview canvas CSS: 272.015625 x 272.015625; backing store: 512 x 512.
+- Right controls: clientHeight=332; overflow-y=auto; independent internal scrolling.
+- Save button: bottom=647, fully inside the 680px surface.
+- Categories: skin / face / hair only; no action tab.
+- input[type=color]: 0; visible raw color values: 0; horizontal overflowing elements: 0.
+- Catalog diagnostics: 0.
+
+[Shared/default editor]
+- Main: 1024x680.
+- Editor width=976; two columns at the 44rem container query.
+- Preview canvas: approximately 294 x 294.
+- Editor and body backgrounds: transparent; body border: none; body padding: 0.
+- Categories: skin / face / hair / outfit / shoes / accessory / actions.
+- Visible raw color values: 0; horizontal overflowing elements: 0.
+- Full catalog remains vertically scrollable in the settings-style surface.
+- Catalog diagnostics: 0 after the held-item metadata fix.
+
+[Dual-color save transaction]
+- Hair exposed independent primary and secondary controls.
+- Primary preset 2 -> #D5393A; secondary preset 3 -> #EF526C; both stayed independently pressed.
+- Nickname: UI acceptance user.
+- Exactly one PATCH with expectedAvatarRevision, avatarData, avatarGraph, avatarSnapshot, nickname.
+- expectedAvatarRevision=7.
+- avatarData.colors.Hair=#D5393A.
+- avatarData.secondaryColors.Hair=#EF526C.
+- Snapshot: data:image/webp;base64,UklGRmgGA..., approximately 1650 bytes.
+- Mock profile reload showed the configured welcome/enter state; open_overlay_force called once.
+- Application console errors/warnings: 0.
+
+[Held-item catalog regression]
+- Pre-fix browser evidence: "Selected avatar asset has no valid outfit style for Held."
+- Pre-fix unit reproduction failed with the same error.
+- Fix: outfit/default-look metadata still requires an authored style; standalone held-item metadata does not.
+- Guard test also confirms malformed outfit metadata is still rejected.
+- Final editor tests: 19/19 passed; final browser diagnostics: 0.
+
+[Final gates]
+- pnpm --filter aa-avatar-editor type-check: passed.
+- pnpm --filter aa-avatar-editor test: 19/19 passed.
+- pnpm run lint:style: passed.
+- pnpm exec stylelint packages/aa-avatar-editor/src/editor.css: passed.
+- pnpm run type-check:web: passed.
+- pnpm --filter ai00-x-loader build: passed; 4293 modules transformed.
+- Build warnings only: Tauri API dynamic/static import notice; main chunk larger than 500 kB.
+
+[Limitations]
+- Screenshot API remained unavailable: NATIVE_BROWSER_VIEWPORT_UNAVAILABLE; the in-app Browser reported a hidden 1324x1111 viewport.
+- Verification used accessibility snapshots, DOM geometry, computed styles, canvas dimensions and captured PATCH data; no screenshot is claimed.
+- Tauri invoke and profile API were mocked. This is not a physical Tauri window, live authenticated server or packaged desktop E2E test.
+- The fixed 1024x680 geometry was enforced by the temporary harness, not by a physical desktop window.
+
+[Cleanup]
+- Temporary avatar-ui-preview.html and loader-ui-preview.tsx harness sources removed after verification.
+- Task-owned Vite server on 127.0.0.1:1431 stopped; no user-owned dev server or desktop process was stopped.

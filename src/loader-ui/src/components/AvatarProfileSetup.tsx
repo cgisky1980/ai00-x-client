@@ -100,8 +100,8 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
   };
 
   return (
-    <div className="aa-avatar-loader-setup flex h-full min-h-0 flex-col gap-3 overflow-hidden p-3" data-status={status}>
-      <div className="shrink-0 rounded-md border p-2" style={{ borderColor: 'var(--border-base)', backgroundColor: 'var(--element-bg-base)' }}>
+    <div className="aa-avatar-loader-setup flex h-full min-h-0 flex-col gap-2 overflow-hidden px-4 pb-3 pt-1" data-status={status}>
+      <div className="shrink-0 border-b px-1 pb-2" style={{ borderColor: 'var(--border-subtle)' }}>
         <div className="flex items-center gap-3">
           <label htmlFor="aa-avatar-loader-nickname" className="shrink-0 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
             {t('nickname')}
@@ -120,12 +120,12 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
         </div>
       </div>
 
-      {status === 'loading' && <p role="status" className="p-4 text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('avatarProfile.loading')}</p>}
+      {status === 'loading' && <p role="status" className="px-1 py-3 text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('avatarProfile.loading')}</p>}
       {status === 'error' && (
-        <div role="alert" className="mb-4 rounded-md border p-3" style={{ borderColor: 'var(--color-error)', color: 'var(--color-error)' }}>
+        <div role="alert" className="shrink-0 rounded-lg border p-3" style={{ borderColor: 'var(--color-error-border)', backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
           <p className="text-sm font-medium">{t('avatarProfile.unavailable')}</p>
           {error && <p className="mt-1 text-xs">{error}</p>}
-          <button type="button" className="mt-2 rounded-md border px-3 py-1.5 text-xs" onClick={() => setRetry(value => value + 1)}>
+          <button type="button" className="mt-2 rounded-md border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border-base)' }} onClick={() => setRetry(value => value + 1)}>
             {t('retry')}
           </button>
         </div>
@@ -138,11 +138,12 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
           onSave={save}
           renderPreview={renderPreview}
           showActions={false}
+          hiddenGroups={['outfit', 'shoes', 'accessory']}
           compact
         />
       )}
-      {status === 'saving' && <p role="status" className="p-3 text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('avatarProfile.saving')}</p>}
-      {status === 'saved' && <p role="status" className="p-3 text-sm" style={{ color: 'var(--color-accent-500)' }}>{t('avatarProfile.saved')}</p>}
+      {status === 'saving' && <p role="status" className="shrink-0 px-1 py-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('avatarProfile.saving')}</p>}
+      {status === 'saved' && <p role="status" className="shrink-0 px-1 py-1 text-xs" style={{ color: 'var(--color-success)' }}>{t('avatarProfile.saved')}</p>}
     </div>
   );
 }

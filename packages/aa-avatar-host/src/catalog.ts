@@ -61,6 +61,9 @@ export async function loadInstalledAvatarCatalog(
       Array.isArray(rigMetadata.colorSets) || !Array.isArray(rigMetadata.dyePalette)) {
     throw new AvatarContractError(AVATAR_ERROR_CODES.INVALID_SCHEMA, 'Installed core rig color metadata is invalid');
   }
+  const rigSlots = rigMetadata.slots !== null && typeof rigMetadata.slots === 'object' && !Array.isArray(rigMetadata.slots)
+    ? rigMetadata.slots as Record<string, { label?: unknown; order?: unknown; dye?: unknown }>
+    : undefined;
   return {
     selection,
     graph: checked.value,
@@ -71,6 +74,7 @@ export async function loadInstalledAvatarCatalog(
       colorSets: rigMetadata.colorSets as AvatarEditorCatalog['colorSets'],
       dyePalette: rigMetadata.dyePalette as string[],
       packMetadata: Object.fromEntries(metadata),
+      slots: rigSlots as AvatarEditorCatalog['slots'],
     },
   };
 }

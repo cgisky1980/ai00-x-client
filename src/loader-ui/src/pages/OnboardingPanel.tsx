@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2, TriangleAlert } from 'lucide-react';
 import { AvatarProfileSetup } from '@/components/AvatarProfileSetup';
 import type { MemberProfileV1Response } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
@@ -43,7 +43,7 @@ export function OnboardingPanel({
       className="flex h-full min-h-0 w-full flex-col"
       style={{ background: 'var(--color-bg-card)', color: 'var(--color-text-primary)' }}
     >
-      <div className="shrink-0 p-3 pb-0">
+      <div className="shrink-0 px-4 pt-3">
         <ProgressInfoBlock info={progressInfo} />
       </div>
 
@@ -110,11 +110,11 @@ export function OnboardingPanel({
           </div>
         ) : profile ? (
           <div className="flex h-full min-h-0 flex-col">
-            <div className="shrink-0 px-4 pt-2">
-              <h2 className="text-base font-semibold">{t('onboardingTitle')}</h2>
-              <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('onboardingSubtitle')}</p>
+            <div className="shrink-0 px-5 pb-3 pt-1">
+              <h2 className="text-xl font-semibold" style={{ fontFamily: 'var(--font-family-display)' }}>{t('onboardingTitle')}</h2>
+              <p className="mt-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('onboardingSubtitle')}</p>
             </div>
-            <div className="h-full min-h-0 flex-1">
+            <div className="min-h-0 flex-1">
               <AvatarProfileSetup profile={profile} onUpdated={onUpdated} />
             </div>
           </div>
@@ -138,27 +138,24 @@ function ProgressInfoBlock({ info }: { info: ProgressInfo }) {
     : t('homeProgressInitializing');
 
   return (
-    <div
-      className="flex flex-col gap-2 rounded-md border px-4 py-3"
-      style={{ borderColor: 'var(--border-base)', backgroundColor: 'var(--element-bg-base)' }}
-    >
-      <div className="flex min-h-[20px] items-center gap-2">
-        {failed ? (
-          <span className="text-base font-bold" style={{ color: 'var(--color-error)' }}>!</span>
-        ) : initialized ? (
-          <span className="text-base font-bold" style={{ color: 'var(--color-accent-500)' }}>✓</span>
-        ) : (
-          <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--color-accent-500)', animationDuration: '1.5s' }} />
-        )}
-        <span className="truncate text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{status}</span>
-      </div>
-      <div className="relative h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--element-bg-base)' }}>
-        <div
-          className={`absolute left-0 top-0 h-full rounded-full transition-all duration-(--motion-base) ${isPulsing ? 'w-full animate-[pulse_2s_ease-in-out_infinite] opacity-50 motion-reduce:animate-none' : ''}`}
-          style={{ width: barWidth, backgroundColor: failed ? 'var(--color-error)' : 'var(--color-accent-500)' }}
-        />
-      </div>
-      <div className="font-mono text-xs tracking-widest" style={{ color: 'var(--color-text-muted)' }}>{subStatus}</div>
+    <div role="status" className="flex items-center gap-2">
+      {failed ? (
+        <TriangleAlert className="size-4 shrink-0" style={{ color: 'var(--color-error)' }} />
+      ) : initialized ? (
+        <Check className="size-4 shrink-0" style={{ color: 'var(--color-success)' }} />
+      ) : (
+        <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" style={{ color: 'var(--color-accent-500)' }} />
+      )}
+      <span className="min-w-0 flex-1 truncate text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>{status}</span>
+      <span className="shrink-0 font-mono text-xs" style={{ color: failed ? 'var(--color-error)' : 'var(--color-text-muted)' }}>{subStatus}</span>
+      {!initialized && !failed && (
+        <div className="relative h-1 w-24 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-bg-sunken)' }}>
+          <div
+            className={`absolute inset-y-0 left-0 rounded-full transition-all duration-(--motion-base) ${isPulsing ? 'w-full animate-[pulse_2s_ease-in-out_infinite] opacity-50 motion-reduce:animate-none' : ''}`}
+            style={{ width: barWidth, backgroundColor: 'var(--color-accent-500)' }}
+          />
+        </div>
+      )}
     </div>
   );
 }
