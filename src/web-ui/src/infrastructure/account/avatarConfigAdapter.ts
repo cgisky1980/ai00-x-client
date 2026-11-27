@@ -4,7 +4,7 @@
  * loader-ui 的 getApiUrl(path) 同步返回 `${VITE_API_BASE}${path}`；
  * web-ui 通过 ConfigManager 异步获取 baseUrl，提供 setBaseUrlResolver() 注入机制。
  *
- * resolver 未注入时（如 AvatarCustomizer 在 AccountConfig 之前渲染），
+ * resolver 未注入时（如资料请求早于 AccountConfig 初始化），
  * fallback 到 DEFAULT_AI00_S_BASE_URL，避免 baseUrl 为空导致请求退化到相对路径。
  *
  * 用法：
@@ -17,7 +17,7 @@
  *   });
  *
  *   // 后续异步使用：
- *   const url = await getApiUrl('/pet');
+ *   const url = await getApiUrl('/api/v1/me/profile');
  */
 
 import { DEFAULT_AI00_S_BASE_URL } from '@/infrastructure/config/constants';
@@ -43,22 +43,4 @@ export async function getApiBaseUrl(): Promise<string> {
 export async function getApiUrl(path: string): Promise<string> {
   const base = await getApiBaseUrl();
   return `${base}${path}`;
-}
-
-/**
- * 获取头像/宠物资源根 URL（含 /pet 路径）。
- *
- * 优先独立 `app.assets_base_url`（若配置 → `${assets_base_url}/pet`），否则回退到
- * `ai00_s_base_url` 的资源（沿用服务器地址）。独立配置让本地开发可指向嵌入服务器
- * `/pet` / 后续 CDN，而不影响 AI00-S API 服务器地址。
- */
-export async function getAssetsBaseUrl(): Promise<string> {
-  try {
-    const { configManager } = await import('@/infrastructure/config/services/ConfigManager');
-    const assetsBase = await configManager.getConfig<string>('app.assets_base_url');
-    if (assetsBase) return `${assetsBase}/pet`;
-  } catch {
-    // 读取失败则回退到服务器地址
-  }
-  return getApiUrl('/pet');
 }

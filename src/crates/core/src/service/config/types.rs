@@ -700,13 +700,6 @@ pub struct AppConfig {
     pub ai_experience: AIExperienceConfig,
     #[serde(default = "default_ai00_s_base_url")]
     pub ai00_s_base_url: String,
-    /// 头像/宠物资源服务地址（独立于 ai00_s_base_url）
-    ///
-    /// - 空字符串：回退到 `ai00_s_base_url` 的资源（沿用服务器地址，当前行为）
-    /// - 非空：头像资源从该地址的 `/pet` 加载（本地开发可指 http://127.0.0.1:2100，
-    ///   后续可改为 CDN/网络同步地址），不影响 AI00-S API 服务器地址
-    #[serde(default)]
-    pub assets_base_url: String,
 }
 
 /// Ai00-Salvo 默认基地址（唯一定义点在 `server_endpoints`，所有 fallback 引用此常量）
@@ -1819,7 +1812,6 @@ impl Default for AppConfig {
             session_config: AppSessionConfig::default(),
             ai_experience: AIExperienceConfig::default(),
             ai00_s_base_url: default_ai00_s_base_url(),
-            assets_base_url: String::new(),
         }
     }
 }

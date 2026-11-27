@@ -1,6 +1,7 @@
 #![allow(non_snake_case)]
 //! Ai00-X Desktop - Tauri-based desktop application with TransportAdapter architecture
 
+pub mod aa_avatar;
 pub mod ai_gateway;
 pub mod api;
 pub mod asr;
@@ -230,6 +231,12 @@ pub async fn run() {
             logging::register_runtime_log_state(startup_log_level, session_log_dir.clone());
 
             let app_handle = app.handle().clone();
+            // Recover avatar staging/activation before the local renderer seam or
+            // frontend commands can observe the store. Corrupt state is never
+            // reset automatically; the error remains visible to the adapter.
+            if let Err(error) = tauri::async_runtime::block_on(aa_avatar::initialize_aa_avatar_storage()) {
+                log::warn!("[aa-avatar] storage recovery failed: {error}");
+            }
             server::start_salvo_server();
             // 划词翻译：默认开启全局取词监听（拖选 / Alt+T），见 selection_translate.rs
             #[cfg(target_os = "windows")]
@@ -433,6 +440,17 @@ pub async fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            aa_avatar::host_capabilities,
+            aa_avatar::stage_blob,
+            aa_avatar::read_blob,
+            aa_avatar::commit_installation,
+            aa_avatar::activate_graph,
+            aa_avatar::list_installations,
+            aa_avatar::rollback_graph,
+            aa_avatar::remove_prunable,
+            aa_avatar::get_usage,
+            aa_avatar::sweep,
+            aa_avatar::abort_installation,
             dsh_manager::open_dsh_terminal,
             checkpoint::dsh_checkpoints_list,
             checkpoint::dsh_checkpoint_restore,
@@ -625,7 +643,6 @@ pub async fn run() {
             get_config,
             api::config_api::get_ai00_s_base_url,
             api::config_api::get_ai00_s_internal_token,
-            api::config_api::get_assets_base_url,
             api::config_api::get_router_status,
             api::config_api::test_router_classification,
             api::config_api::reload_router_head,

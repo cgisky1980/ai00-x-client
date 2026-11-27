@@ -11,6 +11,13 @@
 
 import { fetchWithAuth } from '@/infrastructure/auth/fetchWithAuth';
 import { tokenManager } from '@/infrastructure/auth/TokenManager';
+import {
+  getMyProfile as getStrictMyProfile,
+  patchMyProfile,
+  type MemberProfilePatchResponse,
+  type MemberProfileV1Response,
+  type ProfilePatchFields,
+} from '@/infrastructure/account/api';
 
 // ---- 类型（与后端 ChatChannel / ChatMessage / Member 对齐）----
 
@@ -46,7 +53,7 @@ export interface ChatMessage {
   client_msg_id?: string;
   /** 本地状态（仅发送方本机 IndexedDB 维护）：pending=等待送达回执 */
   status?: 'pending' | 'sent';
-  /** 发送者头像（data URL；历史本地 DM 消息可能无此字段） */
+  /** 发送者严格头像快照：128×128 静态无损 VP8L WebP data URL；历史本地 DM 消息可能无此字段 */
   sender_avatar?: string | null;
 }
 
@@ -54,7 +61,7 @@ export interface Member {
   channel_id: number;
   member_id: number;
   member_name: string;
-  /** 成员头像（data URL；未设置时无） */
+  /** 成员严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   member_avatar?: string | null;
   role: string;
   group_id?: number | null;
@@ -76,7 +83,7 @@ export interface ChatDm {
   created_at: string;
   /** 参与者用户名列表（不含自己） */
   members: string[];
-  /** 对方头像（data URL；未设置时无） */
+  /** 对方严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   peer_avatar?: string | null;
 }
 
@@ -118,7 +125,7 @@ export interface Friend {
   member_id: number;
   username: string;
   nickname: string;
-  /** 好友头像（data URL；未设置时无） */
+  /** 好友严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   avatar?: string | null;
   since: string;
   /** 在线快照（listFriends 时由服务端附带） */
@@ -458,74 +465,31 @@ export const chatApi = {
 
   // ---- 个人资料（/api/v1/me/profile）----
 
-  /** 读取我的资料（账号只读字段 + 可编辑 nickname/bio/avatarData） */
+  /** 读取严格 /me/profile 资料；旧头像不会成为编辑初值。 */
   getMyProfile(): Promise<MyProfile> {
-    return unwrap('/api/v1/me/profile');
+    return getStrictMyProfile();
   },
 
-  /** 更新我的资料（全量提交可编辑字段；null/空串 = 清空该字段；profileTheme 不传 = 保留原值） */
-  updateMyProfile(input: UpdateMyProfileInput): Promise<PickedProfile> {
-    return unwrap('/api/v1/me/profile', {
-      method: 'PUT',
-      body: JSON.stringify({
-        nickname: input.nickname ?? null,
-        bio: input.bio ?? null,
-        avatar_data: input.avatarData ?? null,
-        avatar_snapshot: input.avatarSnapshot ?? null,
-        profile_theme: input.profileTheme ?? null,
-        location: input.location ?? null,
-        website: input.website ?? null,
-        cover: input.coverPath ?? null,
-      }),
-    });
+  /** Revision-guarded partial update. Avatar changes use saveInstalledAvatar only. */
+  updateMyProfile(input: UpdateMyProfileInput): Promise<MemberProfilePatchResponse> {
+    return patchMyProfile(input);
   },
 };
 
 // ---- 个人资料类型（/api/v1/me/profile）----
 
-export interface MyProfile {
-  memberId: number;
-  username: string;
-  email: string;
-  planTier: string;
-  createdAt: string;
-  nickname: string | null;
-  bio: string | null;
-  avatarData: string | null;
-  /** 头像快照（迁移 029）：保存形象时离屏渲一帧 PNG；列表/消息出参快照优先直显 */
-  avatarSnapshot: string | null;
-  /** 主页主题 slug（P2A：profile_themes.slug） */
-  profileTheme: string;
-  /** 位置（P2B） */
-  location: string | null;
-  /** 个人网站（P2B） */
-  website: string | null;
-  /** 主页 banner 封面（P2B；社区媒体相对 URL） */
-  coverPath: string | null;
-}
+export type MyProfile = MemberProfileV1Response;
 
-export interface UpdateMyProfileInput {
-  nickname?: string | null;
-  bio?: string | null;
-  avatarData?: string | null;
-  avatarSnapshot?: string | null;
-  profileTheme?: string | null;
-  location?: string | null;
-  website?: string | null;
-  coverPath?: string | null;
-}
-
-type PickedProfile = Pick<
-  MyProfile,
+export type UpdateMyProfileInput = Partial<Pick<
+  ProfilePatchFields,
+  | 'expectedAvatarRevision'
   | 'nickname'
   | 'bio'
-  | 'avatarData'
-  | 'avatarSnapshot'
   | 'profileTheme'
   | 'location'
   | 'website'
   | 'coverPath'
->;
+>>;
 
 /** 修改密码（成功后服务端吊销当前 access token，需重新登录） */
 export async function changeMemberPassword(

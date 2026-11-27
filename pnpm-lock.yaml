@@ -49,14 +49,7 @@ importers:
         specifier: ^7.0.4
         version: 7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
 
-  packages/bone-doll:
-    dependencies:
-      '@esotericsoftware/spine-canvas':
-        specifier: ^4.3.7
-        version: 4.3.7
-      '@esotericsoftware/spine-core':
-        specifier: ^4.3.7
-        version: 4.3.7
+  packages/aa-avatar-contracts:
     devDependencies:
       '@types/node':
         specifier: ^22.15.0
@@ -67,9 +60,153 @@ importers:
       typescript:
         specifier: ~5.8.3
         version: 5.8.3
-      vite:
-        specifier: ^7.0.4
-        version: 7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
+
+  packages/aa-avatar-editor:
+    dependencies:
+      '@ai00-x/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.18
+      react:
+        specifier: ^19.0.0
+        version: 19.2.8
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
+
+  packages/aa-avatar-host:
+    dependencies:
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+      aa-avatar-editor:
+        specifier: workspace:*
+        version: link:../aa-avatar-editor
+      aa-avatar-installer:
+        specifier: workspace:*
+        version: link:../aa-avatar-installer
+      aa-avatar-resolver:
+        specifier: workspace:*
+        version: link:../aa-avatar-resolver
+      aa-avatar-runtime:
+        specifier: workspace:*
+        version: link:../aa-avatar-runtime
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.18
+      react:
+        specifier: ^19.0.0
+        version: 19.2.8
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
+
+  packages/aa-avatar-installer:
+    dependencies:
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+      aa-avatar-resolver:
+        specifier: workspace:*
+        version: link:../aa-avatar-resolver
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
+
+  packages/aa-avatar-packs:
+    dependencies:
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
+      sharp:
+        specifier: ^0.34.3
+        version: 0.34.5
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
+
+  packages/aa-avatar-resolver:
+    dependencies:
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+      semver:
+        specifier: ^7.7.2
+        version: 7.7.4
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      '@types/semver':
+        specifier: ^7.7.1
+        version: 7.8.0
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
+
+  packages/aa-avatar-runtime:
+    dependencies:
+      '@jsquash/webp':
+        specifier: 1.5.0
+        version: 1.5.0
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
 
   packages/design-system:
     dependencies:
@@ -141,26 +278,14 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
-  packages/paper-doll:
-    devDependencies:
-      typescript:
-        specifier: ~5.8.3
-        version: 5.8.3
-      vite:
-        specifier: ^7.0.4
-        version: 7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
-
   packages/shared:
     dependencies:
-      '@esotericsoftware/spine-canvas':
-        specifier: ^4.3.7
-        version: 4.3.7
-      '@esotericsoftware/spine-core':
-        specifier: ^4.3.7
-        version: 4.3.7
       '@tauri-apps/api':
         specifier: ^2.0.0
         version: 2.10.1
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../aa-avatar-contracts
       lucide-react:
         specifier: ^0.554.0
         version: 0.554.0(react@19.2.0)
@@ -171,12 +296,21 @@ importers:
         specifier: ^19.0.0
         version: 19.2.0(react@19.2.0)
     devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.15
       '@types/react-dom':
         specifier: ^19.0.0
         version: 19.2.3(@types/react@19.2.15)
+      tsx:
+        specifier: ^4.22.4
+        version: 4.22.4
+      typescript:
+        specifier: ~5.8.3
+        version: 5.8.3
 
   packages/vditor:
     dependencies:
@@ -281,15 +415,21 @@ importers:
       '@ai00-x/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@esotericsoftware/spine-canvas':
-        specifier: ^4.3.7
-        version: 4.3.7
-      '@esotericsoftware/spine-core':
-        specifier: ^4.3.7
-        version: 4.3.7
       '@tauri-apps/api':
         specifier: ^2
         version: 2.10.1
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-contracts
+      aa-avatar-editor:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-editor
+      aa-avatar-host:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-host
+      aa-avatar-runtime:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-runtime
       i18next:
         specifier: ^25.8.0
         version: 25.8.0(typescript@5.8.3)
@@ -299,6 +439,9 @@ importers:
       lucide-react:
         specifier: ^0.469.0
         version: 0.469.0(react@19.2.0)
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
       react:
         specifier: ^19.0.0
         version: 19.2.0
@@ -314,7 +457,10 @@ importers:
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4
-        version: 4.3.3(vite@7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))
+        version: 4.3.3(vite@7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.19.7
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.15
@@ -323,7 +469,7 @@ importers:
         version: 19.2.3(@types/react@19.2.15)
       '@vitejs/plugin-react':
         specifier: ^4
-        version: 4.7.0(vite@7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))
+        version: 4.7.0(vite@7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))
       tailwindcss:
         specifier: ^4
         version: 4.1.16
@@ -332,7 +478,7 @@ importers:
         version: 5.8.3
       vite:
         specifier: ^7
-        version: 7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
+        version: 7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
 
   src/ui-kit:
     dependencies:
@@ -367,9 +513,6 @@ importers:
 
   src/underlay-ui:
     dependencies:
-      '@ai00-x/bone-doll':
-        specifier: workspace:*
-        version: link:../../packages/bone-doll
       '@ai00-x/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -391,9 +534,6 @@ importers:
       '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator':
         specifier: ^3.2.9
         version: 3.2.16(react@19.2.0)
-      '@esotericsoftware/spine-pixi-v8':
-        specifier: 4.2.95
-        version: 4.2.95(pixi.js@8.18.1)
       '@radix-ui/react-accordion':
         specifier: ^1.2.12
         version: 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -430,6 +570,15 @@ importers:
       '@tauri-apps/plugin-shell':
         specifier: ^2.3.3
         version: 2.3.5
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-contracts
+      aa-avatar-host:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-host
+      aa-avatar-runtime:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-runtime
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -455,8 +604,8 @@ importers:
         specifier: ^0.20.0
         version: 0.20.0
       pixi.js:
-        specifier: ^8.14.3
-        version: 8.18.1
+        specifier: 8.23.0
+        version: 8.23.0
       react:
         specifier: 19.2.0
         version: 19.2.0
@@ -512,12 +661,6 @@ importers:
       '@ai00-x/vditor':
         specifier: workspace:*
         version: link:../../packages/vditor
-      '@esotericsoftware/spine-canvas':
-        specifier: 4.3.7
-        version: 4.3.7
-      '@esotericsoftware/spine-core':
-        specifier: 4.3.7
-        version: 4.3.7
       '@file-viewer/core':
         specifier: 3.0.3
         version: 3.0.3
@@ -608,6 +751,21 @@ importers:
       '@xterm/xterm':
         specifier: ^6.1.0-beta.101
         version: 6.1.0-beta.141
+      aa-avatar-contracts:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-contracts
+      aa-avatar-editor:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-editor
+      aa-avatar-host:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-host
+      aa-avatar-installer:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-installer
+      aa-avatar-runtime:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-runtime
       axios:
         specifier: ^1.19.0
         version: 1.19.0
@@ -668,6 +826,9 @@ importers:
       path-browserify:
         specifier: ^1.0.1
         version: 1.0.1
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
@@ -2020,20 +2181,6 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@esotericsoftware/spine-canvas@4.3.7':
-    resolution: {integrity: sha512-pH5wrfbF3YbwmDKUDNTfMQpc4YEY3DKw4ne0nXCd/sdiPQSVzK/tOS5t3hgkC6mBk7sEeutt/8kG1gAbytQTWw==}
-
-  '@esotericsoftware/spine-core@4.2.95':
-    resolution: {integrity: sha512-5YrlUxeH+wemDVzQogiOKHaBdnLRnyQcb3FOC59g2payoE1636pGB6GZIW5MV9cmMV+MaEIpSrAg26MrnGaQlw==}
-
-  '@esotericsoftware/spine-core@4.3.7':
-    resolution: {integrity: sha512-adB/LcFivaAk3C03iBXXcXmpo7INZ6orWWhXnM5j0wOBHUhAGhDWJyBGuVcZzZXcvjJSKCh1SJ7BhmQH5AIDcw==}
-
-  '@esotericsoftware/spine-pixi-v8@4.2.95':
-    resolution: {integrity: sha512-2ATWw/2DcdOvc3RKHu3tSBU5YirM5xFbT5f1zBGxJvi5DJbydLymvGPPRJtq4kd6bSacnundYQBkO7jMpisGYQ==}
-    peerDependencies:
-      pixi.js: ^8.12.0
-
   '@exodus/bytes@1.15.0':
     resolution: {integrity: sha512-UY0nlA+feH81UGSHv92sLEPLCeZFjXOuHhrIo0HQydScuQc8s0A7kL/UdgwgDq8g8ilksmuoF35YVTNphV2aBQ==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
@@ -2286,6 +2433,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@jsquash/webp@1.5.0':
+    resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
+
   '@kayingai/kaying-filetree@0.2.2':
     resolution: {integrity: sha512-W9wZu1cAzqLCUSWXhK24/61b0/kOVAr4LXp05vY6+GWQlHZoq2Zb/21XW11LEV7fJADwJJSV7xHWhHDU8uzLpw==}
 
@@ -2428,9 +2578,6 @@ packages:
   '@parcel/watcher@2.5.6':
     resolution: {integrity: sha512-tmmZ3lQxAe/k/+rNnXQRawJ4NjxO2hqiOLTHvWchtGZULp4RyFeh6aU4XdOYBFe2KE1oShQTv4AblOs2iOrNnQ==}
     engines: {node: '>= 10.0.0'}
-
-  '@pixi/colord@2.9.6':
-    resolution: {integrity: sha512-nezytU2pw587fQstUu1AsJZDVEynjskwOL+kibwcdxsMBFqPsFFNA7xl0ii/gXuDi6M0xj3mfRJj8pBSc2jCfA==}
 
   '@pixiv/three-vrm-animation@3.5.2':
     resolution: {integrity: sha512-40MT8Q6A7LHdFARqHPa7g5+8/kYzsqURLe8OhUHO0Q82CqYfkkRuyqlKzaRROu1c47M73BngDBy0NrSUWn6KHg==}
@@ -4130,6 +4277,9 @@ packages:
   '@types/react@19.2.18':
     resolution: {integrity: sha512-AnzbBERsrLKtk2XSfTbYRLjQPdy116Sty4q+T+Bp3IC4l6jNBvreVPAHmpq9qhXQM7CXZPjLVmGMw9sy+hxQ3w==}
 
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
+
   '@types/stats.js@0.17.4':
     resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
 
@@ -4327,8 +4477,8 @@ packages:
       webpack-dev-server:
         optional: true
 
-  '@xmldom/xmldom@0.8.13':
-    resolution: {integrity: sha512-KRYzxepc14G/CEpEGc3Yn+JKaAeT63smlDr+vjB8jRfgTBBI9wRj/nkQEO+ucV8p8I9bfKLWp37uHgFrbntPvw==}
+  '@xmldom/xmldom@0.8.15':
+    resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
 
   '@xmldom/xmldom@0.9.12':
@@ -4660,6 +4810,9 @@ packages:
 
   colord@2.10.0:
     resolution: {integrity: sha512-AidJptpBJmjTclAp9BkLwJi0T93fo5epJnbaZslpg6QVzpHjAiveF55mE9AcUJiGMqRHgMDY8soMsQtuNYMHfw==}
+
+  colord@2.14.1:
+    resolution: {integrity: sha512-oAnRdUZtIoONz9y5JZEM/Ogg4m/eYIvpCvzFZIFOPfraLqVYTmevf61yeIhcLq/9EXztGOwF4O36pCu143BqGw==}
 
   colorette@2.0.20:
     resolution: {integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==}
@@ -6545,8 +6698,8 @@ packages:
     resolution: {integrity: sha512-3YHlOa/JgH6Mnpr05jP9eDG254US9ek25LyIxZlDItp2iJtwyaXQb57lBYLdT3MowkUFYEV2XXNAYIPlESvJlA==}
     engines: {node: '>= 0.10'}
 
-  parse-svg-path@0.1.2:
-    resolution: {integrity: sha512-JyPSBnkTJ0AI8GGJLfMXvKq42cj5c006fnLz6fXy6zfoVjJizi8BNTpu8on8ziI1cKy9d9DGNuY17Ce7wuejpQ==}
+  parse-svg-path@0.2.0:
+    resolution: {integrity: sha512-Tf7FFIrguPKQwzD4pWnYkR2VOv3raoHeKED80Bm+BYHI3KxC8KsgsGC5+fSMzAGDA6UEk4bHvmi+RsjmL3khpg==}
 
   parse5-htmlparser2-tree-adapter@7.1.0:
     resolution: {integrity: sha512-ruw5xyKs6lrpo9x9rCZqZZnIUntICjQAd0Wsmp396Ul9lN/h+ifgVV1x1gZHi8euej6wTfpqX8j+BFQxF0NS/g==}
@@ -6625,8 +6778,8 @@ packages:
     resolution: {integrity: sha512-MnUuEycAemtSaeFSjXKW/aroV7akBbY+Sv+RkyqFjgAe73F+MR0TBWKBRDkmfWq/HiFmdavfZ1G7h4SPZXaCSg==}
     engines: {node: '>=0.10.0'}
 
-  pixi.js@8.18.1:
-    resolution: {integrity: sha512-6LUPWYgulZhp/w4kam2XHXB0QedISZIqrJbRdHLLQ3csn5a38uzKxAp6B5j6s89QFYaIJbg95kvgTRcbgpO1ow==}
+  pixi.js@8.23.0:
+    resolution: {integrity: sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ==}
 
   pkg-dir@4.2.0:
     resolution: {integrity: sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==}
@@ -7790,6 +7943,9 @@ packages:
   w3c-xmlserializer@5.0.0:
     resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
     engines: {node: '>=18'}
+
+  wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
 
   watchpack@2.5.2:
     resolution: {integrity: sha512-6i/00NBjP4yGPs+caKSyRfpTF/8Torsu0MOW3mMzIbhgISFder8i7xbqgHlLMwJrdiN8ndBV3UA1/AfzPSr+jg==}
@@ -9310,19 +9466,6 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@esotericsoftware/spine-canvas@4.3.7':
-    dependencies:
-      '@esotericsoftware/spine-core': 4.3.7
-
-  '@esotericsoftware/spine-core@4.2.95': {}
-
-  '@esotericsoftware/spine-core@4.3.7': {}
-
-  '@esotericsoftware/spine-pixi-v8@4.2.95(pixi.js@8.18.1)':
-    dependencies:
-      '@esotericsoftware/spine-core': 4.2.95
-      pixi.js: 8.18.1
-
   '@exodus/bytes@1.15.0(@noble/hashes@2.0.1)':
     optionalDependencies:
       '@noble/hashes': 2.0.1
@@ -9542,6 +9685,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
+  '@jsquash/webp@1.5.0':
+    dependencies:
+      wasm-feature-detect: 1.10.1
+
   '@kayingai/kaying-filetree@0.2.2':
     dependencies:
       lit: 3.3.3
@@ -9662,8 +9809,6 @@ snapshots:
       '@parcel/watcher-win32-ia32': 2.5.6
       '@parcel/watcher-win32-x64': 2.5.6
     optional: true
-
-  '@pixi/colord@2.9.6': {}
 
   '@pixiv/three-vrm-animation@3.5.2(three@0.181.2)':
     dependencies:
@@ -11164,12 +11309,12 @@ snapshots:
       postcss: 8.5.26
       tailwindcss: 4.3.0
 
-  '@tailwindcss/vite@4.3.3(vite@7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))':
+  '@tailwindcss/vite@4.3.3(vite@7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))':
     dependencies:
       '@tailwindcss/node': 4.3.3
       '@tailwindcss/oxide': 4.3.3
       tailwindcss: 4.3.3
-      vite: 7.3.1(@types/node@25.9.3)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
 
   '@tanstack/react-virtual@3.13.23(react-dom@19.2.0(react@19.2.0))(react@19.2.0)':
     dependencies:
@@ -11707,6 +11852,8 @@ snapshots:
     dependencies:
       csstype: 3.2.3
 
+  '@types/semver@7.8.0': {}
+
   '@types/stats.js@0.17.4': {}
 
   '@types/three@0.183.1':
@@ -11831,6 +11978,18 @@ snapshots:
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
       vite: 7.3.1(@types/node@20.19.37)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
+    transitivePeerDependencies:
+      - supports-color
+
+  '@vitejs/plugin-react@4.7.0(vite@7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2))':
+    dependencies:
+      '@babel/core': 7.29.0
+      '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.0)
+      '@babel/plugin-transform-react-jsx-source': 7.27.1(@babel/core@7.29.0)
+      '@rolldown/pluginutils': 1.0.0-beta.27
+      '@types/babel__core': 7.20.5
+      react-refresh: 0.17.0
+      vite: 7.3.1(@types/node@22.19.7)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.32.0)(sass@1.97.3)(terser@5.51.2)(tsx@4.22.4)(yaml@2.8.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -11992,7 +12151,7 @@ snapshots:
       webpack: 5.110.3(lightningcss@1.32.0)(postcss@8.5.26)(sharp@0.34.5)(webpack-cli@5.1.4)
       webpack-cli: 5.1.4(webpack@5.110.3)
 
-  '@xmldom/xmldom@0.8.13': {}
+  '@xmldom/xmldom@0.8.15': {}
 
   '@xmldom/xmldom@0.9.12': {}
 
@@ -12344,6 +12503,8 @@ snapshots:
   color-name@1.1.4: {}
 
   colord@2.10.0: {}
+
+  colord@2.14.1: {}
 
   colorette@2.0.20: {}
 
@@ -14512,7 +14673,7 @@ snapshots:
 
   parse-node-version@1.0.1: {}
 
-  parse-svg-path@0.1.2: {}
+  parse-svg-path@0.2.0: {}
 
   parse5-htmlparser2-tree-adapter@7.1.0:
     dependencies:
@@ -14569,17 +14730,17 @@ snapshots:
 
   pinkie@2.0.4: {}
 
-  pixi.js@8.18.1:
+  pixi.js@8.23.0:
     dependencies:
-      '@pixi/colord': 2.9.6
       '@types/earcut': 3.0.0
       '@webgpu/types': 0.1.69
-      '@xmldom/xmldom': 0.8.13
+      '@xmldom/xmldom': 0.8.15
+      colord: 2.14.1
       earcut: 3.0.2
       eventemitter3: 5.0.4
       gifuct-js: 2.1.2
       ismobilejs: 1.1.1
-      parse-svg-path: 0.1.2
+      parse-svg-path: 0.2.0
       tiny-lru: 11.4.7
 
   pkg-dir@4.2.0:
@@ -15944,6 +16105,8 @@ snapshots:
   w3c-xmlserializer@5.0.0:
     dependencies:
       xml-name-validator: 5.0.0
+
+  wasm-feature-detect@1.10.1: {}
 
   watchpack@2.5.2:
     dependencies:

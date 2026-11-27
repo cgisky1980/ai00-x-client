@@ -15,7 +15,9 @@ import { PlantSystem } from '../lib/world/PlantSystem';
 import { PlantRenderer } from '../lib/world/PlantRenderer';
 import { VisitorManager } from '../lib/world/VisitorManager';
 import { storage } from '../lib/storage';
-import { getPetResourceBase } from '../lib/api/gardenApi';
+import { getGardenApi } from '../lib/api/gardenApi';
+import { openUnderlayProfileAvatar } from '../lib/avatar/avatarHostService';
+import { InstalledAvatarView } from '../lib/avatar/InstalledAvatarView';
 
 interface GardenContextType {
     app: PIXI.Application | null;
@@ -158,6 +160,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     useEffect(() => {
         if (!containerRef.current) return;
         const app = new PIXI.Application();
+        const abortController = new AbortController();
         let mounted = true;
         (async () => {
             await app.init({
@@ -166,7 +169,10 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                 resolution: window.devicePixelRatio || 1,
                 autoDensity: true,
             });
-            if (!mounted) return;
+            if (!mounted) {
+                app.destroy(true, { children: true });
+                return;
+            }
             containerRef.current?.appendChild(app.canvas);
             app.canvas.style.position = 'absolute';
             app.canvas.style.top = '0';
@@ -302,6 +308,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                 plantSystemRef.current?.update();
                 plantRendererRef.current?.update();
                 visitorManagerRef.current?.update();
+                userAvatarRef.current?.update(ticker.deltaMS);
             });
 
             // Resize handler
@@ -312,24 +319,44 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                 updatePhysicsGround();
             });
 
-            // --- USER AVATAR ---
+            // --- USER AVATAR：严格读取已安装 aa-avatar，不读取旧 /pet 或 localStorage ---
             try {
-                // 宠物头像资源根路径：优先 app.assets_base_url 配置，否则沿用
-                // Ai00-S 服务器静态资源（/pet）。本地 2100 内嵌服务器无 /pet 路由。
-                const petBase = await getPetResourceBase();
-                const avatar = new UserAvatar(app, petBase, physics, gardenMgr ?? undefined);
-                await avatar.load();
+                const profile = await getGardenApi().getMyProfile(abortController.signal);
+                if (!mounted) return;
+                const source = await openUnderlayProfileAvatar(profile, abortController.signal);
+                if (!mounted) return;
+                const view = await InstalledAvatarView.open(app, source.source, source.selection, {
+                    signal: abortController.signal,
+                    direction: 'R',
+                    onError: error => console.error('[MicroGardenLayer] installed avatar update failed:', error),
+                });
+                if (!mounted) {
+                    view.destroy();
+                    return;
+                }
+                const avatar = new UserAvatar(
+                    app,
+                    view,
+                    profile.nickname ?? null,
+                    physics,
+                    gardenMgr ?? undefined,
+                );
+                avatar.attach();
                 userAvatarRef.current = avatar;
                 setUserAvatar(avatar);
-                // DEBUG: 暴露到 window 便于诊断
                 (window as any).__app = app;
                 (window as any).__avatar = avatar;
             } catch (error) {
-                console.error('[MicroGardenLayer] Failed to load user avatar:', error);
+                if (!abortController.signal.aborted) {
+                    console.error('[MicroGardenLayer] A configured aa-avatar is required:', error);
+                }
             }
         })();
         return () => {
             mounted = false;
+            abortController.abort();
+            userAvatarRef.current?.destroy();
+            userAvatarRef.current = null;
             visitorManagerRef.current?.stop();
             visitorManagerRef.current = null;
             plantRendererRef.current?.stop();

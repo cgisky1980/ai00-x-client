@@ -143,7 +143,7 @@ export const Sidebar: React.FC<{
                         ◇
                       </span>
                     ) : (
-                      <MemberAvatar name={c.name} size="base" data={c.avatar} />
+                      <MemberAvatar name={c.name} size="base" snapshot={c.avatar} />
                     )}
                     <span className="member-chat__conv-body">
                       <span className="member-chat__conv-top">
@@ -279,7 +279,7 @@ export const Sidebar: React.FC<{
                       }
                     }}
                   >
-                    <MemberAvatar name={f.nickname || f.username} size="base" data={f.avatar} />
+                    <MemberAvatar name={f.nickname || f.username} size="base" snapshot={f.avatar} />
                     <span className="member-chat__conv-body">
                       <span className="member-chat__conv-top">
                         <span className="member-chat__conv-name">{f.nickname || f.username}</span>

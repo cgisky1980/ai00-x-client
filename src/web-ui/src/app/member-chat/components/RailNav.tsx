@@ -23,8 +23,8 @@ export const RailNav: React.FC<{
   communityUnread?: number;
   connection: 'connecting' | 'online' | 'reconnecting' | 'offline';
   username: string;
-  /** 当前会员头像（data URL；空则回退字母 Avatar） */
-  avatarData?: string | null;
+  /** 当前会员服务端头像快照（空则回退字母 Avatar） */
+  avatarSnapshot?: string | null;
 }> = ({
   tab,
   onTabChange,
@@ -33,7 +33,7 @@ export const RailNav: React.FC<{
   communityUnread,
   connection,
   username,
-  avatarData,
+  avatarSnapshot,
 }) => {
   const { t } = useI18n();
 
@@ -72,7 +72,7 @@ export const RailNav: React.FC<{
         title={username}
         aria-label={t('memberChat.railMyAccount', { defaultValue: '我的账号与设置' })}
       >
-        <MemberAvatar name={username} size="base" data={avatarData} />
+        <MemberAvatar name={username} size="base" snapshot={avatarSnapshot} />
         <span
           className={`member-chat__rail-presence ${connection === 'online' ? 'is-on' : ''}`}
           aria-hidden

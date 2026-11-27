@@ -348,7 +348,7 @@ export const FeedView: React.FC = () => {
   const myName = useMemberChatStore(
     (s) => s.myProfile?.nickname || s.myProfile?.username || s.session?.username || '?',
   );
-  const myAvatar = useMemberChatStore((s) => s.myProfile?.avatarData ?? null);
+  const myAvatar = useMemberChatStore((s) => s.myProfile?.avatarSnapshot ?? null);
 
   const [composing, setComposing] = useState(false);
   const [searchDraft, setSearchDraft] = useState('');
@@ -412,7 +412,7 @@ export const FeedView: React.FC = () => {
             title={t('myProfile', { defaultValue: '我的主页' })}
             aria-label={t('myProfile', { defaultValue: '我的主页' })}
           >
-            <MemberAvatar name={myName} size="sm" data={myAvatar} />
+            <MemberAvatar name={myName} size="sm" snapshot={myAvatar} />
           </button>
           <IconButton
             variant="ghost"

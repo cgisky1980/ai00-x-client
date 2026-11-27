@@ -7,19 +7,26 @@ import { getBaseUrl } from '../config';
 import { tokenManager } from '../tokenManager';
 import {
     getAi00sInternalToken,
-    getAssetsBaseUrl,
     isApiError,
     unwrapApiResponse,
     type ApiResponse,
 } from '@ai00-x/shared';
 
-/**
- * Pet 头像资源根路径（异步解析）。
- * 优先 app.assets_base_url 配置；未配置则沿用 Ai00-S 服务器静态资源（`${ai00_s_base_url}/pet`）。
- * 旧实现硬编码本地内嵌服务器 2100，但内嵌服务器从未提供 /pet 路由 → 404 → 头像降级 emoji。
- */
-export async function getPetResourceBase(): Promise<string> {
-    return getAssetsBaseUrl();
+export interface UnderlayProfile {
+    avatarData: string | null;
+    avatarSetupRequired: boolean;
+    nickname?: string | null;
+}
+
+/** Tauri 从 vault 恢复最新 token；Web 直接使用 tokenManager 的现有会话。 */
+async function getValidToken(): Promise<string | null> {
+    try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        await invoke<boolean>('restore_auth_from_vault');
+    } catch {
+        // 非 Tauri 或 vault 不可用时，tokenManager 仍可能持有有效 Web 会话。
+    }
+    return tokenManager.getValidAccessToken();
 }
 
 export class GardenApi {
@@ -32,7 +39,7 @@ export class GardenApi {
      */
     constructor(baseUrl?: string, tokenGetter?: () => Promise<string | null>) {
         this.baseUrl = baseUrl ?? null;
-        this.tokenGetter = tokenGetter ?? (() => tokenManager.getAccessToken());
+        this.tokenGetter = tokenGetter ?? getValidToken;
     }
 
     /** 获取 baseUrl（优先使用构造时传入的，否则从统一配置读取） */
@@ -72,6 +79,11 @@ export class GardenApi {
             throw new Error(`API ${path} error: ${json.message}`);
         }
         return unwrapApiResponse<T>(json);
+    }
+
+    /** 严格 profile：旧头像、空指针或需要设置都会在头像宿主层拒绝进入。 */
+    async getMyProfile(signal?: AbortSignal): Promise<UnderlayProfile> {
+        return this.request<UnderlayProfile>('/api/v1/me/profile', { signal });
     }
 
     /** 获取 NPC 邻居列表 */

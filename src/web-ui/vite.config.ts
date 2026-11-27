@@ -27,7 +27,7 @@ export default defineConfig(({ mode, command }) => {
 
     // Path resolution
     resolve: {
-      dedupe: ['react', 'react-dom'],
+      dedupe: ['react', 'react-dom', 'pixi.js'],
       alias: {
         "@": path.resolve(__dirname, "./src"),
         "@/shared": path.resolve(__dirname, "./src/shared"),
@@ -109,6 +109,13 @@ export default defineConfig(({ mode, command }) => {
       // 导致 dev 下 design-system 组件样式整体丢失（按钮裸奔）。
       '@ai00-x/design-system',
       '@ai00-x/shared',
+      'aa-avatar-contracts',
+      'aa-avatar-runtime',
+      'aa-avatar-installer',
+      'aa-avatar-editor',
+      'aa-avatar-host',
+      // Preserve the encoder's bundled WASM asset URLs instead of pre-bundling them.
+      '@jsquash/webp',
     ],
     // Force pre-building dependencies
     // Resolve Vite 7 and React 18 compatibility issues

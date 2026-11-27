@@ -4,13 +4,11 @@ import { X } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
-import { isAuthenticated, getToken } from "@/lib/auth";
-import { authApi, type ProfileUpdateFields, type MemberProfileResponse } from "@/lib/api";
+import { isAuthenticated } from "@/lib/auth";
+import { getMyProfile, type MemberProfileV1Response } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { storage } from "@/lib/storage";
 import { OnboardingPanel } from "@/pages/OnboardingPanel";
-import { saveAvatarLocal, loadAvatarLocal } from "@/lib/avatar/avatarStorage";
-import type { AvatarSelection } from "@/lib/avatar/config/avatar-config";
 
 // Dev builds skip the (slow) model check; release builds always check so
 // first-run users get ASR/TTS/RWKV models downloaded from the manifest
@@ -22,20 +20,6 @@ import type { AvatarSelection } from "@/lib/avatar/config/avatar-config";
 // 远程模型（ai00s）不受影响。
 const SKIP_MODEL_CHECK =
   import.meta.env.DEV || localStorage.getItem('ai00x.skipModelCheck') === '1';
-
-// 将 MemberProfileResponse.member 转换为 OnboardingPanel 所需的 ProfileUpdateFields
-function memberToProfileFields(m: MemberProfileResponse["member"]): ProfileUpdateFields {
-  return {
-    avatar_data: m.avatar_data ?? undefined,
-    nickname: m.nickname ?? undefined,
-    bio: m.bio ?? undefined,
-    phone: m.phone ?? undefined,
-    location: m.location ?? undefined,
-    website: m.website ?? undefined,
-    birthdate: m.birthdate ?? undefined,
-    gender: m.gender ?? undefined,
-  };
-}
 
 type StartupState = "booting" | "ready" | "failed";
 
@@ -96,28 +80,41 @@ export function HomePage() {
   const initialized = startupState === "ready";
   const initFailed = startupState === "failed";
 
-  // Onboarding（每次启动都显示，编辑过则显示已编辑角色）
-  const [initialProfile, setInitialProfile] = useState<ProfileUpdateFields | undefined>(undefined);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [saved, setSaved] = useState(false);
+  // 服务端资料是头像门禁的唯一真相；本地旧头像缓存不参与判定。
+  const [profile, setProfile] = useState<MemberProfileV1Response>();
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [profileError, setProfileError] = useState('');
   const onboardingLoadedRef = useRef(false);
+  const profileControllerRef = useRef<AbortController | undefined>(undefined);
+
+  const loadProfile = useCallback(async () => {
+    profileControllerRef.current?.abort();
+    const controller = new AbortController();
+    profileControllerRef.current = controller;
+    setProfileLoaded(false);
+    setProfile(undefined);
+    setProfileError('');
+    try {
+      const next = await getMyProfile(controller.signal);
+      if (controller.signal.aborted) return;
+      setProfile(next);
+      setProfileLoaded(true);
+    } catch (reason) {
+      if (controller.signal.aborted) return;
+      setProfileLoaded(false);
+      setProfileError(reason instanceof Error ? reason.message : String(reason));
+    }
+  }, []);
+
+  useEffect(() => () => profileControllerRef.current?.abort(), []);
 
   // 进入主应用：用户点击"进入"后触发
   const [entering, setEntering] = useState(false);
   const enteringRef = useRef(false);
   const overlayOpenedRef = useRef(false);
 
-  // editMode：已设置过形象（avatar_data 有效）或已保存等待初始化时为 true，隐藏资料填写和配件选择
-  const editMode = useMemo(() => {
-    if (saved) return true;
-    if (!initialProfile?.avatar_data) return false;
-    try {
-      const parsed = JSON.parse(initialProfile.avatar_data);
-      return !!(parsed && typeof parsed.parts === 'object' && typeof parsed.colors === 'object');
-    } catch {
-      return false;
-    }
-  }, [initialProfile?.avatar_data, saved]);
+  // 只有服务端确认 avatarSetupRequired=false 才允许进入工作台。
+  const editMode = profileLoaded && profile?.avatarSetupRequired === false;
 
   // 进度信息（传给 OnboardingPanel 显示在形象预览下方）
   const progressInfo = useMemo(
@@ -129,34 +126,6 @@ export function HomePage() {
     }),
     [downloadStatus, downloadProgress, initialized, initFailed],
   );
-
-  const handleComplete = async (fields: ProfileUpdateFields) => {
-    try {
-      setSavingProfile(true);
-      const token = await getToken();
-      if (!token) {
-        console.warn("[HomePage] handleComplete: no token");
-        return;
-      }
-      await authApi.updateMemberProfile(token, fields);
-      // 保存成功后切换到 editMode（隐藏表单和配件，保留形象 + 进度），
-      // 一直显示直到窗口通过 'close-loader' 事件关闭
-      setSaved(true);
-    } catch (e) {
-      console.error("[HomePage] updateMemberProfile failed:", e);
-    } finally {
-      // 无论服务端成功失败，都本地持久化 avatar（服务端不可达时降级）
-      if (fields.avatar_data) {
-        try {
-          const avatar = JSON.parse(fields.avatar_data) as AvatarSelection;
-          await saveAvatarLocal(avatar);
-        } catch (e) {
-          console.warn("[HomePage] saveAvatarLocal failed:", e);
-        }
-      }
-      setSavingProfile(false);
-    }
-  };
 
   // 用户点击"进入"按钮
   const handleEnter = useCallback(() => {
@@ -235,31 +204,10 @@ export function HomePage() {
           return;
         }
 
-        // 并行加载会员档案（用于 OnboardingPanel 回填），不阻塞主初始化流程
+        // 并行加载严格会员档案；失败时保持门禁关闭并提供重试。
         if (!onboardingLoadedRef.current) {
           onboardingLoadedRef.current = true;
-
-          // 先读本地 avatar 快速回填（网络拉取前，避免空白等待）
-          const localAvatar = await loadAvatarLocal();
-          if (localAvatar && !cancelledRef.current) {
-            setInitialProfile((prev) => ({
-              ...prev,
-              avatar_data: JSON.stringify(localAvatar),
-            }));
-          }
-
-          void (async () => {
-            try {
-              const token = await getToken();
-              if (!token) return;
-              const profile = await authApi.getMemberProfile(token);
-              if (!cancelledRef.current) {
-                setInitialProfile(memberToProfileFields(profile.member));
-              }
-            } catch (e) {
-              console.warn("[HomePage] load member profile failed:", e);
-            }
-          })();
+          void loadProfile();
         }
 
         const cancelled = () => cancelledRef.current;
@@ -476,7 +424,7 @@ export function HomePage() {
     return () => {
       cancelledRef.current = true;
     };
-  }, [navigate, t]);
+  }, [navigate, t, loadProfile]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-transparent">
@@ -516,9 +464,11 @@ export function HomePage() {
         {/* 主内容：从页头下方开始（top-10） */}
         <div className="absolute top-10 inset-x-0 bottom-0 flex" style={{ zIndex: 'var(--z-content)' }}>
           <OnboardingPanel
-            initialProfile={initialProfile}
-            onComplete={handleComplete}
-            saving={savingProfile}
+            profile={profile}
+            profileLoaded={profileLoaded}
+            profileError={profileError}
+            onRetryProfile={() => void loadProfile()}
+            onUpdated={() => loadProfile()}
             editMode={editMode}
             progressInfo={progressInfo}
             canEnter={editMode && initialized && !initFailed}

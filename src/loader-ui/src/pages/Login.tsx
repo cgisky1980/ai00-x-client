@@ -2,13 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { User, X } from "lucide-react";
 import { setLoggedInPair, getCurrentUser, logout, downloadProfile } from "@/lib/auth";
-import { authApi, DeviceBindError, DEVICE_BIND_ERROR_CODES } from "@/lib/api";
+import { authApi, DeviceBindError, DEVICE_BIND_ERROR_CODES, getMyProfile } from "@/lib/api";
 import { tokenManager } from "@/lib/tokenManager";
 import { useI18n } from "@/lib/i18n";
 import { storage } from "@/lib/storage";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { loadAvatarLocal } from "@/lib/avatar/avatarStorage";
-import { AvatarCustomizer, type AvatarValue } from "@/lib/avatar/AvatarCustomizer";
 import { BrandMark } from "@ai00-x/design-system/react";
 
 type Mode = "login" | "register" | "success";
@@ -17,8 +15,7 @@ interface SavedAuth {
   username: string;
   token: string;
   nickname?: string | null;
-  hasAvatar: boolean;
-  avatarSelection?: AvatarValue | null;
+  avatarSnapshot: string | null;
 }
 
 export function LoginPage() {
@@ -53,44 +50,23 @@ export function LoginPage() {
       try {
         const user = await getCurrentUser();
         if (!user || !user.token) return;
-        // 尝试获取 profile（昵称 + avatar_data）
+        // 只使用服务端确认的新头像快照；旧 parts/colors 与本地缓存不再参与显示。
         let nickname: string | null = null;
-        let hasAvatar = false;
-        let avatarSelection: AvatarValue | null = null;
+        let avatarSnapshot: string | null = null;
         try {
-          const profile = await authApi.getMemberProfile(user.token);
-          nickname = profile.member.nickname ?? null;
-          const avatarData = profile.member.avatar_data;
-          if (avatarData && typeof avatarData === "string") {
-            try {
-              const parsed = JSON.parse(avatarData) as AvatarValue;
-              if (parsed && parsed.parts && parsed.colors) {
-                avatarSelection = parsed;
-                hasAvatar = true;
-                // 同步到 Rust KV 存储（underlay-ui 可读取）
-                await storage.set("ai00-x-avatar", avatarData);
-              }
-            } catch { /* ignore parse error */ }
-          }
+          const profile = await getMyProfile();
+          nickname = profile.nickname;
+          avatarSnapshot = profile.avatarSetupRequired === false ? profile.avatarSnapshot : null;
         } catch (e) {
           // token 可能过期，但仍显示免登录入口（点击时会再验证）
-          console.warn("[LoginPage] getMemberProfile failed:", e);
-        }
-        // 服务端没有 avatar_data 时，尝试本地缓存
-        if (!hasAvatar) {
-          const local = await loadAvatarLocal();
-          if (local && local.parts && local.colors) {
-            avatarSelection = local;
-            hasAvatar = true;
-          }
+          console.warn("[LoginPage] getMyProfile failed:", e);
         }
         if (cancelled) return;
         setSavedAuth({
           username: user.username,
           token: user.token,
           nickname,
-          hasAvatar,
-          avatarSelection,
+          avatarSnapshot,
         });
       } catch (e) {
         console.warn("[LoginPage] detect saved auth failed:", e);
@@ -353,19 +329,13 @@ export function LoginPage() {
                     backgroundColor: "var(--element-bg-subtle)",
                   }}
                 >
-                  {/* Spine 头像预览（头部超出圆圈的画框效果：圆环背景 + 底对齐超高头像层） */}
-                  <div className="relative w-24 h-24">
-                    <div
-                      className="absolute inset-0 rounded-full"
-                      style={{ backgroundColor: "var(--color-accent-500)" }}
-                    />
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-28 flex items-center justify-center">
-                      {savedAuth.avatarSelection ? (
-                        <AvatarCustomizer value={savedAuth.avatarSelection} previewOnly onChange={() => {}} />
-                      ) : (
-                        <User className="w-10 h-10" style={{ color: "var(--color-accent-foreground)" }} />
-                      )}
-                    </div>
+                  {/* 服务端无损 WebP 快照；缺失时只显示占位，不回退旧头像。 */}
+                  <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border" style={{ borderColor: "var(--border-base)", backgroundColor: "var(--element-bg-subtle)" }}>
+                    {savedAuth.avatarSnapshot ? (
+                      <img src={savedAuth.avatarSnapshot} alt={savedAuth.nickname || savedAuth.username} className="h-full w-full object-contain [image-rendering:pixelated]" />
+                    ) : (
+                      <User className="h-10 w-10" style={{ color: "var(--color-accent-500)" }} />
+                    )}
                   </div>
                   <div>
                     <div className="text-lg font-medium" style={{ color: "var(--color-text-primary)" }}>

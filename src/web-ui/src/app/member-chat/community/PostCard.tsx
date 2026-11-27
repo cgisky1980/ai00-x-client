@@ -299,7 +299,7 @@ export const PostCard: React.FC<{ post: CommunityPost; rich?: boolean }> = ({ po
           className="community-post__author"
           onClick={() => openProfile(post.member_id)}
         >
-          <MemberAvatar name={displayName} size="base" data={post.avatar} />
+          <MemberAvatar name={displayName} size="base" snapshot={post.avatar} />
           <span className="community-post__author-meta">
             <span className="community-post__name">{displayName}</span>
             <span className="community-post__sub ds-data">
@@ -454,7 +454,7 @@ export const PostCard: React.FC<{ post: CommunityPost; rich?: boolean }> = ({ po
               <MemberAvatar
                 name={post.repost_source.nickname || post.repost_source.username}
                 size="sm"
-                data={post.repost_source.avatar}
+                snapshot={post.repost_source.avatar}
               />
               <span className="community-post__name">
                 {post.repost_source.nickname || post.repost_source.username}

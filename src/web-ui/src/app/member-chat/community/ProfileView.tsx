@@ -346,8 +346,7 @@ export const ProfileView: React.FC = () => {
             <MemberAvatar
               name={displayName}
               size="xl"
-              data={home.avatar}
-              animated
+              snapshot={home.avatar}
               className="community-profile2__avatar"
             />
           </span>

@@ -103,7 +103,7 @@ export const SongCommentsDialog: React.FC<{
                   <MemberAvatar
                     name={c.nickname || c.username}
                     size="sm"
-                    data={c.avatar}
+                    snapshot={c.avatar}
                   />
                   <div className="song-comments__bubble">
                     <div className="song-comments__head">
@@ -119,7 +119,7 @@ export const SongCommentsDialog: React.FC<{
               <MemberAvatar
                 name={my?.nickname || my?.username || '?'}
                 size="sm"
-                data={my?.avatarData ?? null}
+                snapshot={my?.avatarSnapshot ?? null}
               />
               <Input
                 value={draft}

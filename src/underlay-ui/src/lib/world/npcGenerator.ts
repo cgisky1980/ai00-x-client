@@ -4,12 +4,13 @@
 // 与服务端 visits/request.ais 的 generateNPC 逻辑保持一致：
 // - 基于 memberId 确定性生成（mulberry32）
 // - 20 国籍名字池（每国 10 姓 × 10 男名 × 10 女名 = 4000 组合）
-// - 随机 avatarData（head 5 × body 7 × hands 4 × glasses 4 = 560 种）
-// - 性别、性格、时区、肤色按国籍匹配
+// - 作者预设 avatarPreset（12 种固定配色，运行时映射到 aa-avatar selection）
+// - 性别、性格、时区确定性生成
 // memberId 范围 1001-2000，共 1000 个确定性 NPC
 // ========================================================================
 
-import type { Neighbor, AvatarData, Personality } from '../api/types';
+import type { Neighbor, Personality } from '../api/types';
+import { npcPresetId } from '../avatar/npcLooks';
 
 // ─── 名字池（20 国籍）───
 const NAME_POOLS: Record<string, {
@@ -37,41 +38,6 @@ const NAME_POOLS: Record<string, {
     Egypt: { s: ['Mohamed','Ahmed','Ali','Hassan','Ibrahim','Mahmoud','Abdelrahman','Said','Khaled','Mostafa'], m: ['Mohamed','Ahmed','Omar','Ali','Youssef','Mahmoud','Karim','Hassan','Khaled','Amr'], f: ['Mariam','Fatma','Aya','Yasmin','Salma','Habiba','Menna','Aisha','Nour','Jana'] },
 };
 
-// ─── 头部色池（全色环风格化，不绑定人种，28 色）───
-// 自然肤色 + 暖色 + 冷色 + 绿色 + 中性色，最大化视觉辨识度
-const SKIN_COLORS = [
-    // 自然肤色（8 色）
-    '#f5e8c8','#ebdfad','#e8b890','#d8a878','#c89868','#a87850','#885838','#784830',
-    // 暖色风格化（6 色：珊瑚/桃红/橙红/暖橙/浅粉/玫瑰粉）
-    '#f5b8a0','#e89888','#d88870','#c87858','#e0a8b8','#d098a8',
-    // 冷色风格化（6 色：天蓝/雾蓝/灰蓝/淡蓝紫/蓝灰/浅紫蓝）
-    '#a8c8d8','#88a8c0','#7898a8','#98a8c8','#8898b8','#a8b8d8',
-    // 绿色系（4 色：薄荷/鼠尾草/浅翠/暖绿）
-    '#a8c8a0','#88b890','#98c8a8','#78a888',
-    // 中性色（4 色：暖灰/米灰/深灰/炭灰）
-    '#d8d0c8','#b8b0a8','#888078','#585048',
-];
-
-// ─── 裤子/腿部布料色池（12 色，覆盖全色环，增加视觉多样性）───
-const PANTS_COLORS = [
-    '#2c3e50', // 深蓝
-    '#34495e', // 炭灰
-    '#1a1a1a', // 黑
-    '#4a4a4a', // 深灰
-    '#6b5b3e', // 卡其
-    '#3d3d3d', // 暗灰
-    '#1e3a5f', // 藏青
-    '#4a1a1a', // 酒红
-    '#2d4a2d', // 橄榄绿
-    '#3d2a1a', // 深棕
-    '#4a3a5a', // 深紫
-    '#5a4a3a', // 暖棕
-];
-
-const HEADS = ['01','02','03','04','05'];
-const BODIES = ['01','05','10','15','18','20','25'];
-const HANDS = ['01','03','05','07'];
-const GLASSES = ['none','none','none','01','10','15']; // none 概率更高
 const PLANT_TYPES = ['sunflower','daisy','lavender','mimosa','cactus'];
 const COUNTRY_KEYS = Object.keys(NAME_POOLS);
 
@@ -113,39 +79,11 @@ export function generateNpc(memberId: number): Neighbor {
             ? surname + givenName
             : `${givenName} ${surname}`;
 
-    const headColor = SKIN_COLORS[Math.floor(rand() * SKIN_COLORS.length)];
-
-    const avatarData: AvatarData = {
-        parts: {
-            head: HEADS[Math.floor(rand() * HEADS.length)],
-            body: BODIES[Math.floor(rand() * BODIES.length)],
-            hands: HANDS[Math.floor(rand() * HANDS.length)],
-            legs: '01',
-            eye: 'default',
-            glasses: GLASSES[Math.floor(rand() * GLASSES.length)],
-            clothes: 'none',
-            effects: '01',
-            weapons: '01',
-        },
-        colors: {
-            Head: headColor,
-            Hand_F: headColor,  // 手跟随肤色
-            Hand_B: headColor,
-            Leg_F: '#f0f0f0',   // 占位，下方 pantsColor 覆盖
-            Leg_B: '#f0f0f0',
-        },
-    };
-
     const personality: Personality = {
         activity: 0.3 + rand() * 0.6,
         sociability: 0.3 + rand() * 0.6,
         plantPreference: PLANT_TYPES[Math.floor(rand() * PLANT_TYPES.length)],
     };
-
-    // 裤子色（rand 消费放在 personality 之后，保持现有 NPC 的 head/body/hands/glasses/personality 不变）
-    const pantsColor = PANTS_COLORS[Math.floor(rand() * PANTS_COLORS.length)];
-    avatarData.colors.Leg_F = pantsColor;
-    avatarData.colors.Leg_B = pantsColor;
 
     return {
         memberId,
@@ -154,7 +92,8 @@ export function generateNpc(memberId: number): Neighbor {
         gender,
         personality,
         activeWindow: { start: '08:00', end: '23:00', timezone: TZ_MAP[country] ?? 'UTC' },
-        avatarData,
+        avatarData: null,
+        avatarPreset: npcPresetId(memberId),
     };
 }
 

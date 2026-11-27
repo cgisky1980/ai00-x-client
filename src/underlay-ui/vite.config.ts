@@ -34,9 +34,20 @@ export default defineConfig({
     alias: {
       "@underlay": path.resolve(__dirname, "./src"),
     },
-    dedupe: ["react", "react-dom"],
+    dedupe: ["react", "react-dom", "pixi.js"],
   },
-  optimizeDeps: { include: ["react", "react-dom"] },
+  optimizeDeps: {
+    include: ["react", "react-dom"],
+    // Workspace source packages must retain their asset URLs and side-effect imports.
+    exclude: [
+      "@jsquash/webp",
+      "aa-avatar-contracts",
+      "aa-avatar-runtime",
+      "aa-avatar-installer",
+      "aa-avatar-editor",
+      "aa-avatar-host",
+    ],
+  },
   server: {
     port: localPorts.underlayDev,
     // 显式绑定 IPv4 127.0.0.1：Vite 默认绑 localhost(::1)，而 Tauri WebView2 解析
@@ -46,9 +57,6 @@ export default defineConfig({
       '/shared': `http://localhost:${localPorts.embeddedServer}`,
       // Ai00-Salvo 后端（config/server.toml: port = 8081），路径前缀 /ai00-s
       '/ai00-s': `http://localhost:${localPorts.ai00Salvo}`,
-      // Pet 头像资源：开发模式下代理到本地内嵌服务器(2100) 读取
-      // （内嵌服务器带 CORS allow-all + 正确服务 dist/loader/pet；Ai00-Salvo 8081 不负责 /pet）
-      '/pet': `http://127.0.0.1:${localPorts.embeddedServer}`,
     },
     fs: {
       allow: ['..'],

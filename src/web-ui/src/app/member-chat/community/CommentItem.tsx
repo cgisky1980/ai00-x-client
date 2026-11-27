@@ -68,7 +68,7 @@ export const CommentItem: React.FC<{
 
   return (
     <div className="community-comment">
-      <MemberAvatar name={displayName} size="sm" data={comment.avatar} />
+      <MemberAvatar name={displayName} size="sm" snapshot={comment.avatar} />
       <div className="community-comment__body">
         <div className="community-comment__meta">
           <span className="community-comment__name">{displayName}</span>

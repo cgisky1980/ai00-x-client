@@ -67,7 +67,7 @@ export const FollowListModal: React.FC<{
           className="community-follow-list__row"
           onClick={() => onPick(m.member_id)}
         >
-          <MemberAvatar name={m.nickname || m.username} size="sm" data={m.avatar} />
+          <MemberAvatar name={m.nickname || m.username} size="sm" snapshot={m.avatar} />
           <span className="community-follow-list__name">{m.nickname || m.username}</span>
           {m.followed_by_viewer && (
             <span className="community-follow-list__tag ds-data">

@@ -1,68 +1,107 @@
-/**
- * Avatar 配置本地持久化（三包共用，工厂模式）
- *
- * loader-ui / underlay-ui 用 Tauri Rust KV 存储，web-ui 用 localStorage。
- * 三者的存取逻辑完全一致（仅存储后端不同），故抽成工厂函数，
- * 由各包传入自己的 storage adapter 即可。
- *
- * 存储 key: 'ai00-x-avatar'
- * 存储 value: JSON 字符串（AvatarSelection: { parts, colors }）
- *
- * 数据流：
- *   保存：ProfileEditSection/OnboardingPanel.handleSave → 成功后 saveAvatarLocal
- *   读取：页面启动 → loadAvatarLocal（快速回填）→ getMemberProfile（服务端同步覆盖）
- */
+/** Avatar record persistence shared by the Tauri KV and localStorage adapters. */
 
-import type { AvatarSelection } from './avatar-config';
+import {
+  parseAvatarRecord,
+  serializeAvatarRecord,
+} from './avatar-record';
+import type {
+  AvatarRecord,
+  AvatarRecordParseResult,
+  AvatarSetupRequiredReason,
+} from './avatar-record';
 
-/** 各包 storage adapter 需满足的最小接口（getJson/setJson/remove） */
+/** Minimal asynchronous storage contract used by all three clients. */
 export interface StorageLike {
   getJson<T>(key: string): Promise<T | null>;
   setJson(key: string, value: unknown): Promise<void>;
   remove(key: string): Promise<void>;
 }
 
+export type AvatarSaveResult =
+  | { status: 'saved'; generation: number; record: AvatarRecord }
+  | { status: 'superseded'; generation: number; currentGeneration: number }
+  | { status: 'invalid'; reason: AvatarSetupRequiredReason; errors?: string[] }
+  | { status: 'error'; generation: number; error: unknown };
+
+export interface AvatarStorage {
+  saveAvatarLocal(avatar: unknown): Promise<AvatarSaveResult>;
+  loadAvatarLocal(): Promise<AvatarRecordParseResult>;
+  clearAvatarLocal(): Promise<void>;
+}
+
 const STORAGE_KEY = 'ai00-x-avatar';
 
 /**
- * 基于传入存储后端创建 avatar 本地持久化接口。
- * @param storage 满足 StorageLike 的存储 adapter（Tauri KV 或 localStorage）
+ * Creates a strict aa-avatar store. Invalid data is reported, never removed or
+ * replaced with defaults. Writes are serialized and stale generations cannot
+ * start a later write or be reported as the current successful save.
  */
-export function createAvatarStorage(storage: StorageLike) {
+export function createAvatarStorage(storage: StorageLike): AvatarStorage {
+  let generation = 0;
+  let operations: Promise<void> = Promise.resolve();
+
+  function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const result = operations.then(operation, operation);
+    operations = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
   return {
-    /** 保存 avatar 配置到本地存储 */
-    async saveAvatarLocal(avatar: AvatarSelection): Promise<void> {
-      try {
-        await storage.setJson(STORAGE_KEY, avatar);
-      } catch (e) {
-        console.warn('[avatarStorage] save failed:', e);
+    async saveAvatarLocal(avatar: unknown): Promise<AvatarSaveResult> {
+      const parsed = parseAvatarRecord(avatar);
+      if (parsed.status !== 'ready') {
+        return {
+          status: 'invalid',
+          reason: parsed.reason,
+          ...(parsed.errors ? { errors: parsed.errors } : {}),
+        };
       }
+
+      const saveGeneration = ++generation;
+      const serialized = serializeAvatarRecord(parsed.record);
+      // Preserve canonical property order even when an adapter uses JSON.stringify.
+      const canonicalValue: unknown = JSON.parse(serialized);
+      return enqueue(async (): Promise<AvatarSaveResult> => {
+        if (saveGeneration !== generation) {
+          return { status: 'superseded', generation: saveGeneration, currentGeneration: generation };
+        }
+        try {
+          await storage.setJson(STORAGE_KEY, canonicalValue);
+        } catch (error) {
+          if (saveGeneration !== generation) {
+            return { status: 'superseded', generation: saveGeneration, currentGeneration: generation };
+          }
+          return { status: 'error', generation: saveGeneration, error };
+        }
+        return saveGeneration === generation
+          ? { status: 'saved', generation: saveGeneration, record: parsed.record }
+          : { status: 'superseded', generation: saveGeneration, currentGeneration: generation };
+      });
     },
 
-    /** 从本地存储读取 avatar 配置
-     * @returns 解析后的 AvatarSelection，或 null（无缓存/解析失败）
-     */
-    async loadAvatarLocal(): Promise<AvatarSelection | null> {
-      try {
-        const parsed = await storage.getJson<AvatarSelection>(STORAGE_KEY);
-        if (!parsed || typeof parsed !== 'object') return null;
-        // 基本校验：必须有 parts 和 colors 对象
-        if (!parsed.parts || typeof parsed.parts !== 'object') return null;
-        if (!parsed.colors || typeof parsed.colors !== 'object') return null;
-        return parsed;
-      } catch (e) {
-        console.warn('[avatarStorage] load failed:', e);
-        return null;
-      }
+    loadAvatarLocal(): Promise<AvatarRecordParseResult> {
+      return enqueue(async (): Promise<AvatarRecordParseResult> => {
+        try {
+          return parseAvatarRecord(await storage.getJson<unknown>(STORAGE_KEY));
+        } catch (error) {
+          return {
+            status: 'setup-required',
+            reason: 'invalid',
+            errors: [`avatar storage: ${error instanceof Error ? error.message : 'read failed'}`],
+          };
+        }
+      });
     },
 
-    /** 清除本地 avatar 配置 */
-    async clearAvatarLocal(): Promise<void> {
-      try {
-        await storage.remove(STORAGE_KEY);
-      } catch (e) {
-        console.warn('[avatarStorage] clear failed:', e);
-      }
+    clearAvatarLocal(): Promise<void> {
+      generation += 1;
+      return enqueue(async (): Promise<void> => {
+        try {
+          await storage.remove(STORAGE_KEY);
+        } catch (error) {
+          console.warn('[avatarStorage] clear failed:', error);
+        }
+      });
     },
   };
 }

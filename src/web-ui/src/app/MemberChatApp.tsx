@@ -131,7 +131,7 @@ const MemberChatApp: React.FC = () => {
           communityUnread={communityUnread}
           connection={connection}
           username={session?.username || '?'}
-          avatarData={myProfile?.avatarData}
+          avatarSnapshot={myProfile?.avatarSnapshot}
         />
 
         {/* 个人设置 / 社区广场：整页替换聊天区 */}

@@ -38,6 +38,7 @@ export interface CommunityPost {
   member_id: number;
   username: string;
   nickname: string;
+  /** 严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   avatar?: string | null;
   content: string;
   /** 服务端已校验结构；前端直接消费 */
@@ -182,6 +183,7 @@ export interface CommunityComment {
   member_id: number;
   username: string;
   nickname: string;
+  /** 严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   avatar?: string | null;
   content: string;
   reply_to?: number | null;
@@ -199,6 +201,7 @@ export interface CommunityMemberItem {
   member_id: number;
   username: string;
   nickname: string;
+  /** 严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   avatar?: string | null;
   /** 查看者是否关注了此人 */
   followed_by_viewer: boolean;
@@ -208,6 +211,7 @@ export interface CommunityHome {
   member_id: number;
   username: string;
   nickname: string;
+  /** 严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   avatar?: string | null;
   bio?: string | null;
   location?: string | null;
@@ -340,6 +344,7 @@ export interface CommunityNotification {
   actor_id: number;
   actor_name: string;
   actor_nickname: string;
+  /** 严格头像快照：128×128 静态无损 VP8L WebP data URL；未设置时无 */
   actor_avatar?: string | null;
   kind: NoticeKind;
   post_id?: number | null;

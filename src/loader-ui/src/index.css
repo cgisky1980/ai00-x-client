@@ -5,6 +5,7 @@
 @import "@ai00-x/design-system/styles";
 @import "@ai00-x/design-system/tw";
 
+@source "./";
 @source "../../../packages/shared/src";
 
 html, body, #root {

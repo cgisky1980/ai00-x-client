@@ -88,7 +88,7 @@ export const NotificationCenter: React.FC = () => {
         {notifications.map((n) => (
           <button key={n.id} type="button" className="community-notice__row" onClick={() => onPick(n)}>
             <span className="community-notice__avatar">
-              <MemberAvatar name={n.actor_nickname || n.actor_name} size="sm" data={n.actor_avatar} />
+              <MemberAvatar name={n.actor_nickname || n.actor_name} size="sm" snapshot={n.actor_avatar} />
               <span className="community-notice__kind" aria-hidden>
                 <NoticeIcon kind={n.kind} />
               </span>

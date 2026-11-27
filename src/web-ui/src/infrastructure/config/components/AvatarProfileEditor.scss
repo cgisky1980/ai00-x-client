@@ -1,0 +1,41 @@
+.ai00-x-avatar-profile-editor {
+  display: flex;
+  min-block-size: calc(var(--spacing-4) * 20);
+  flex-direction: column;
+  gap: var(--spacing-3);
+  color: var(--color-text-primary);
+
+  :global(.aa-avatar-editor) {
+    padding: 0;
+    background: transparent;
+  }
+
+  &__status,
+  &__detail {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__detail {
+    overflow-wrap: anywhere;
+    font-family: var(--font-family-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__error {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4);
+    color: var(--color-error);
+    background: var(--color-error-bg);
+    border: var(--style-stroke-width) solid var(--color-error-border);
+    border-radius: var(--radius-base);
+
+    p {
+      margin: 0;
+    }
+  }
+}

@@ -67,7 +67,7 @@ export const MembersPanel: React.FC = () => {
         )}
         {members.map((m) => (
           <div key={m.member_id} className="member-chat__member">
-            <MemberAvatar name={m.member_name} size="sm" data={m.member_avatar} />
+            <MemberAvatar name={m.member_name} size="sm" snapshot={m.member_avatar} />
             <span className="member-chat__member-name">{m.member_name}</span>
             {m.role === 'owner' && (
               <span className="member-chat__tag member-chat__tag--owner">owner</span>

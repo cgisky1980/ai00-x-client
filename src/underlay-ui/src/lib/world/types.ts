@@ -160,8 +160,10 @@ export interface ActiveVisitor {
     country: string;
     /** 性别 */
     gender: string;
-    /** 头像数据（复用 AvatarData） */
-    avatarData: import('../api/types').AvatarData;
+    /** 服务端 aa-avatar selection JSON；与 avatarPreset 二选一。 */
+    avatarData: string | null;
+    /** 作者预设 ID；只映射到已验证 bundled selection。 */
+    avatarPreset?: string;
     /** 带来的种子类型 */
     broughtSeed: PlantType;
     /** 到达时间戳 */

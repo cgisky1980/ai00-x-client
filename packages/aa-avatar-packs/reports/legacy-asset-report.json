@@ -1,0 +1,4462 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-26",
+  "status": "initial-inventory",
+  "note": "No files were deleted. Database references and remote deployment copies remain unverified and require dry-run scans before GC.",
+  "groups": [
+    {
+      "root": "pet-custom-system/public/pet",
+      "kind": "legacy-spine-source",
+      "consumers": [
+        "packages/shared avatar resource manager",
+        "loader ResourceManager",
+        "web avatarConfigAdapter",
+        "underlay Spine fallback"
+      ],
+      "files": 405,
+      "bytes": 2499577,
+      "fileHashes": [
+        {
+          "path": "pet-custom-system/public/pet/bodies/01.atlas",
+          "bytes": 103,
+          "sha256": "676d0d89976b6abd26e7ad2fbbd5378b93123e6bee922c5ec6c85d35aef60742"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/01.png",
+          "bytes": 8181,
+          "sha256": "992c7fd638ae381eae636907be8146259f7d7b8f07f5f7b1415d1d31cb26a8b8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/02.atlas",
+          "bytes": 103,
+          "sha256": "4f0ac7ce911e579fa9eb2ef9daa9ab1c69393a25b0526b187359e48d621bcfed"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/02.png",
+          "bytes": 10580,
+          "sha256": "5712c6ba11f708d94b70129ace31269b234142174a7831d25778e27b52e82145"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/03.atlas",
+          "bytes": 103,
+          "sha256": "69e2cbf9fb9f65f22ba2c2f3c842d84669d26367e0705ba41b721a09b3a05843"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/03.png",
+          "bytes": 10284,
+          "sha256": "41d5c655bf67c26707011cff6ae58ae0dd8a683aca876b6ab78032c5ba3f4ea0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/04.atlas",
+          "bytes": 103,
+          "sha256": "5a2b2ab3240aa45ec9adf9432927560330a607e6a7af822320e9033b1fdb33cb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/04.png",
+          "bytes": 9345,
+          "sha256": "42668ea8645b1d51b742b48c433e282435243d285df3ceffb4274818a85d4764"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/05.atlas",
+          "bytes": 103,
+          "sha256": "d2cc2bf7f47c317253f64d05870a66b55130cd565631b1c1848c15b95b9ac90d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/05.png",
+          "bytes": 9635,
+          "sha256": "1cf9261a093bfbe58a030e05467e14d8d8e7a5715e93995a28a335cffb667dde"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/06.atlas",
+          "bytes": 103,
+          "sha256": "f344cee4449d8eb4c306de9c21ef3b5838249cbbcc2f1a87fe3a4c6a65ff18c0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/06.png",
+          "bytes": 9536,
+          "sha256": "7fc92ae657f60c9f9fcdd470d8f20e09c491ff4a3780372c16a81c8758be685f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/07.atlas",
+          "bytes": 103,
+          "sha256": "a5e7d6b933f0c552c21b1b0feb2cc367972ad0cde5e6f859addfa0d3cebfbd42"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/07.png",
+          "bytes": 11565,
+          "sha256": "6241625667847f27648a7728ab81fa0870ee3c69fda775c148f30efe00e7adf3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/08.atlas",
+          "bytes": 103,
+          "sha256": "8d30c7d33762acfa619830546bd92bfa3cb523d8f6018ee3ef17dca4b95f5b68"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/08.png",
+          "bytes": 9278,
+          "sha256": "184375432a009c8bf4e843f15cfd4063a16443b80479458eff3725085d927fcb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/09.atlas",
+          "bytes": 103,
+          "sha256": "b952b39907597b55b28cf4f34c92c0a8576168d7bbd6bd4faea4867cc339c846"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/09.png",
+          "bytes": 10389,
+          "sha256": "1792ea54bcadf91ccae3be3f6c111d8fbce8d4defb4a01a72fb23fca625aa659"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/10.atlas",
+          "bytes": 103,
+          "sha256": "defd209ea4181ce93580cdccfda59fbeed49199036df41d7927ff2df82e99f5e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/10.png",
+          "bytes": 11495,
+          "sha256": "b2e616f5009a527e347fce03fc50ced5b43b96bb836f3476287ed9d13dab70de"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/11.atlas",
+          "bytes": 103,
+          "sha256": "20576aa02637e8d10c4aff5bbbdaec86f46396aa3664cd31201e0f1dc1e1c320"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/11.png",
+          "bytes": 11546,
+          "sha256": "9f9822e62a23d5dd7d56afddae3bd5133502658de4290283be2f420b1e25ca1d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/12.atlas",
+          "bytes": 103,
+          "sha256": "22e368d5480f93eddd39759fada978231e8240c68ffd88dbf9e00ab6e9d63152"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/12.png",
+          "bytes": 11526,
+          "sha256": "a039c341cc44f8c411c92fa7d4c08772cefb2e964830b8e37d37fbd057586bd4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/13.atlas",
+          "bytes": 103,
+          "sha256": "844f183c3026308f641e37fdf9154a74f06ebd042f516bf12022af07777332a4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/13.png",
+          "bytes": 12081,
+          "sha256": "f90940e4f0a80db82a27fbaa71a4af3f2a1bdab3440dabef0b465979ba012ad4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/14.atlas",
+          "bytes": 103,
+          "sha256": "b6eabe23dde1fb0db32c03d4a7bd2143a1e1a9369e9eacd2fdcc924df035b466"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/14.png",
+          "bytes": 11297,
+          "sha256": "27a779dcbff099f641498459c710fc8258b45a17b170b088509bd5e745733785"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/15.atlas",
+          "bytes": 103,
+          "sha256": "24b619e484a6154a7405d62915bb97b59718371d297644703aa2f7b297c1abf7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/15.png",
+          "bytes": 8727,
+          "sha256": "1b6cea44a6a11330c38bd2043569b56576c6524a64024c1edd08c220827c508e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/16.atlas",
+          "bytes": 103,
+          "sha256": "f126617ce42033c142a76d46eadbde414463425051b86e0558864fe45b046117"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/16.png",
+          "bytes": 8264,
+          "sha256": "65bb30b92e9bd23b810c3e30f636224b57c780a9c33b6a1a3c2c89b27cd44e43"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/17.atlas",
+          "bytes": 103,
+          "sha256": "ba8b0f1d96980d26d8557c86bcdf80705a456a2ec418d6fe935d78cfe4d294e4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/17.png",
+          "bytes": 7761,
+          "sha256": "084eecc9eaf3d913852e6abd860a7cf33ff5b0afc98c910d67f24d0c023a3116"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/18.atlas",
+          "bytes": 103,
+          "sha256": "4cb84520a82877b9548caf7301e0a0604ed56ab4c64b9c79c45a367e0d3d717d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/18.png",
+          "bytes": 8542,
+          "sha256": "89f1094b0d08a74d8f6cdd68c31335c2c8d4ce92fc091459301c9de7e2059c63"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/19.atlas",
+          "bytes": 103,
+          "sha256": "d9a8b8cce2c3b834b1140683173532ec45bc4883e83365bbb0d9ea4dc41bbc5b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/19.png",
+          "bytes": 10713,
+          "sha256": "4c081898ab91464020a977342333b11c956d862eaa68a935627c67b8b0385119"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/20.atlas",
+          "bytes": 103,
+          "sha256": "687e2e5890ca07924b7d19da3910cb31e7623a59e4325013106b0273b1548a98"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/20.png",
+          "bytes": 10558,
+          "sha256": "fbb796e4a667f19a1529264b58c7574d6b611620e92e7962680e82a53f21952e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/21.atlas",
+          "bytes": 103,
+          "sha256": "91b663e2ed632bf782d0bd70143afe2ef807340cb19236ce6d52c23a55093e6d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/21.png",
+          "bytes": 9890,
+          "sha256": "f620f844f8b6fc082ad3ad9074c62136994136c50e60574a928bc250359bcd45"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/22.atlas",
+          "bytes": 103,
+          "sha256": "d3c5382235b00dec18cbc28ec330bf2587d35078716bb7ecabb34d5eb23427a3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/22.png",
+          "bytes": 9077,
+          "sha256": "1c7516cf0212ef579792568de82ad4ce00abefa9a4f0f6e81b62dac53bbd8aa3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/23.atlas",
+          "bytes": 103,
+          "sha256": "7a3fd98b9eb373ba53663240afa2a02fa29195649b22bf6e6c973f53200210f3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/23.png",
+          "bytes": 10545,
+          "sha256": "bb871f0068cbc8ce7074784ebf6b8765376f3340eb62a2e4e8d51de88eb106ce"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/24.atlas",
+          "bytes": 103,
+          "sha256": "d6a0d6aa78409093cf67b6dd70739f9a0c1767b643c1541ab4b6236b800a260d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/24.png",
+          "bytes": 8668,
+          "sha256": "25a0678cad63d091ce0e02da3ce5928f1b6568d8aa396ab7c330d76c96c6fdeb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/25.atlas",
+          "bytes": 103,
+          "sha256": "c35f7e701650c3982daa35da7cb96eba0d500ac3bdd4c2f1977ab1b485517368"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/25.png",
+          "bytes": 11741,
+          "sha256": "ad46d38cfdef4f55c2df937847ef94842eefa9933b0dfa34ceabe21673796d5f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/26.atlas",
+          "bytes": 103,
+          "sha256": "ad2c344a92ab5ab891e47272e1d7887a76357401470e13fdafe682a2b4231521"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/26.png",
+          "bytes": 10373,
+          "sha256": "4fd54d63ee78ad0b67d803bffc990f173b9ef665192b539ec549989efc47eec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/27.atlas",
+          "bytes": 103,
+          "sha256": "bbd4abcc4eae6b7dbd5eb2bfb30d40701b512712f290d8c98f6e13eea1e04ba6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/27.png",
+          "bytes": 11151,
+          "sha256": "3624187a1956fb901e16917d319233242159cbe9ed31df5bd9a69909c18aa8a6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/28.atlas",
+          "bytes": 103,
+          "sha256": "77888d4135841b08e767b9e02e112410d81de5bf3a19ec95f0da518999ec9eb8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/28.png",
+          "bytes": 8895,
+          "sha256": "6d44b14cd2955a65dcaf5a6eaaf6ec45474fc08ca23244c5f68846ec3931f384"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/29.atlas",
+          "bytes": 103,
+          "sha256": "8a092732eb4969c41ca9566069d3bf32f2b94dc44fa5a63428c74e4767c30b7e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/29.png",
+          "bytes": 8701,
+          "sha256": "cfe8fd881af79ae3a7d99761d2a46015d2808741e6746ac1aa6dba1d065c3174"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/30.atlas",
+          "bytes": 103,
+          "sha256": "2935a6ec3571239f258efa847d63296d28143184a81b68b64ba136a0b4e59441"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/30.png",
+          "bytes": 10039,
+          "sha256": "888c648147b8f73aa9331857986fbdf576b8e092723dc4bd46d1f6773d78d359"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/31.atlas",
+          "bytes": 103,
+          "sha256": "3877e4153621f9ad3a7fbfdcf7b86b28e753a367798cbabc6693a8eb5c2a2a31"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/31.png",
+          "bytes": 11346,
+          "sha256": "df9d70e56193ec6f26945aca44c8ed587debe7d8c775d173886561ce3af7428c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/32.atlas",
+          "bytes": 103,
+          "sha256": "e39cc69029ccc95176a3f1eb75fb3e0a24e6c1669be741482d8a0f60d817feb7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/32.png",
+          "bytes": 8631,
+          "sha256": "3c2f355a38767ef7bd49638a961c346caa9480838d0d09c1489b8ab341255254"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/33.atlas",
+          "bytes": 103,
+          "sha256": "ec790412283a22cac2a3cdc0b71b0855976151e06419b15135b7c9a08c8526c9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/33.png",
+          "bytes": 9637,
+          "sha256": "82d46c2f283e239d8f2903f28bc96ef9b0b747d81fa39d3ea0e2756900e02feb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/34.atlas",
+          "bytes": 103,
+          "sha256": "4a3a629c50577120887efa8dd8953a4632a3078f48aede7344439a1ab021813d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/34.png",
+          "bytes": 10206,
+          "sha256": "0eed4124f7ceca0fc8575582d8b9d655de79f89b987f399a668dce01035b3945"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/35.atlas",
+          "bytes": 103,
+          "sha256": "65fd32e262502f5f51c1df2b9002fa000f227612586eec7d2d7d6b2a4425e315"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/35.png",
+          "bytes": 9935,
+          "sha256": "0e373009dcb883844eb416eab4dd45ee0a9dc105a7d233ce4dd8112903738909"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/36.atlas",
+          "bytes": 103,
+          "sha256": "26cbfa7eb06756bee9b1df238441305b7455ab447b126a90bdc591c79163cc75"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/36.png",
+          "bytes": 10558,
+          "sha256": "15a5a9f6b41ad7732b879b614006aa94b31528fd2f70027524e3eb2bf9c1690f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/37.atlas",
+          "bytes": 103,
+          "sha256": "0b864e8ab3ceffef284109db058827550f28cb8fddf8488ce658b7e30b6fe123"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/37.png",
+          "bytes": 7579,
+          "sha256": "fed6a8a37fc0998144a69159ff84e7e50b8e0469b5d0241c5f86ce1a49dda124"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/38.atlas",
+          "bytes": 103,
+          "sha256": "f88234969a9b934cc04c08b3b24392fb74f98a4c9c5c31d6bd9d898f9b891528"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/38.png",
+          "bytes": 9610,
+          "sha256": "9e5b1b72c3eb69bb6f49ad99e5e29d2c2150bde9c706bf10d13559a41c0b34bf"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/39.atlas",
+          "bytes": 103,
+          "sha256": "c824329858681c168265efff422b9f9070959944f30c13228eec21d5af1684f1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/39.png",
+          "bytes": 11766,
+          "sha256": "65c3009d6e80a6576222159bd4106a21ce686752aa2b450fb2fc2e4d96c32d8f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/40.atlas",
+          "bytes": 103,
+          "sha256": "9b1a864b09dd657821043a48a7424650df496fe3d2f455ac12742ac91c9ffba4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/40.png",
+          "bytes": 9940,
+          "sha256": "bb9488d1d6ca982fe63761691fdd60a85d8ca0c5993f09d04725125a9d7144c1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/41.atlas",
+          "bytes": 103,
+          "sha256": "e7c1772455a5b5a5a1efdc12c8939f156115cb90652dcd2c1bb54c258f71c9e1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/41.png",
+          "bytes": 12117,
+          "sha256": "4ef310fbe8e06826d5b9db3ce63356a680830a9a5aafac6768578473e64f590d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/42.atlas",
+          "bytes": 103,
+          "sha256": "65742fac4ec4c4422894864c8fe04af8e16e9f7bd7e330c739d5249eaff44800"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/42.png",
+          "bytes": 11110,
+          "sha256": "01dc66566e7f64c8d6b930a50f774a1c3e1400efa21619cda58fd8944ca1ffee"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/43.atlas",
+          "bytes": 103,
+          "sha256": "f781e1bb9e7de749e9343dd5c16132b0aba0273074ccd6be45f37a40f03c1c81"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/43.png",
+          "bytes": 10728,
+          "sha256": "86b8851b1256ea7ed1d06210b258c73eaf3b3505d57a8ead90a17f05097f699d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/44.atlas",
+          "bytes": 103,
+          "sha256": "2a2ad24b0580236083e3a644397b4f4e5bb70dc7df6138ce1cf9fe95c41df619"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/44.png",
+          "bytes": 8590,
+          "sha256": "c9198c83a9f648dcb76ecc96d554782437e6af449f8b2a3f77fb5e347331ba2a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/45.atlas",
+          "bytes": 103,
+          "sha256": "d3a64cf7cf9165734bee49c9ecf033d1935e9f50586cb898e656c1ac70e70bd3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/45.png",
+          "bytes": 7418,
+          "sha256": "7ac4ffdb83e7cba975d960ff2e794f769508338a0e0cfc812d19277698a3af8e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/46.atlas",
+          "bytes": 103,
+          "sha256": "db686eb8596a39c957d693413ab2f8d3cc045e8b18d3ef6d2ccec91f764bffb8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/46.png",
+          "bytes": 10062,
+          "sha256": "720852e318d8cb38423b0553318a09526905c8c7ace7e91b90589630d285bb58"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/47.atlas",
+          "bytes": 103,
+          "sha256": "17f7b6b3b7808743773a7116d90d53b2d206ebbfc8fe8944a7c9da56129ab863"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/47.png",
+          "bytes": 11407,
+          "sha256": "eb7b563ce3e37ecb3c372b8fab32220c80a1cf158eba24a404bd6a91c4d5305a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/48.atlas",
+          "bytes": 103,
+          "sha256": "ff9a61c10324b546628363aa80d4e1ca1d03cc319ec46dbd92bdd11fc484a2a1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/48.png",
+          "bytes": 11224,
+          "sha256": "d3e61005575942c8cd5b38e8728d5690ae0f7148b18ef77cfe5d4f3aa4cf54ab"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/49.atlas",
+          "bytes": 103,
+          "sha256": "fa69cc697332fe08f687893ed4145f48a3ffcd442fefa341e4747f0a0eb9faf0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/49.png",
+          "bytes": 10396,
+          "sha256": "5386ad011b6845e391f9e42b54b35779575f91aee0356d0c1833fca49d2aee53"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/50.atlas",
+          "bytes": 103,
+          "sha256": "a3e5ad80605db919441b833c1c90904f1366688973f38090c2541136e0e35c6d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/50.png",
+          "bytes": 11952,
+          "sha256": "1c8a620f7aaf2cc83bedc1edea81acdc6618adbf083a924d092d9a7202d144a2"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/51.atlas",
+          "bytes": 103,
+          "sha256": "b15f2640d9e3ab418fd9c08ca32498f81653fb3dc3afcf52bd119a4799ba6a6e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/51.png",
+          "bytes": 10646,
+          "sha256": "0099c6a1fdf824500efc6c502b13379f06222f9e085056a38ffdd67c5148be27"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/52.atlas",
+          "bytes": 103,
+          "sha256": "8a94b330dab263bf5c7e9ec741b34c903878005bcb893ea9bd758988cac722d4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/bodies/52.png",
+          "bytes": 9877,
+          "sha256": "895b7cfd933bfc4fb9643920b7d9bf0e23cd3d8e935d746963718d0330b2e0f6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/01.atlas",
+          "bytes": 104,
+          "sha256": "7370d934a78e0ff5391f115efdd2c69250911dce504c14948ff01ff27abb58fd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/01.png",
+          "bytes": 7195,
+          "sha256": "df21d982bf9b37c65e9fd71961838d73c757bded474961f554f8e6a1b0fe03cd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/02.atlas",
+          "bytes": 104,
+          "sha256": "ff72992f38cf11b43f6b5bd1592a62bb0e3d42b4150f9ece062cb1d995a1372e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/02.png",
+          "bytes": 7270,
+          "sha256": "4e5fdf701ba6bd73ab21b69e48342dee0eebeb2db428d5021808bd604503253c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/03.atlas",
+          "bytes": 104,
+          "sha256": "7dfd2c760425c1b183ea617f52ef20b46b43313e2d79543e5112248f8ad899fa"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/03.png",
+          "bytes": 6284,
+          "sha256": "de472e98b8496c4070308a69de441d0c64d4a7d6a92d3f6984f75a0e3da572a3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/04.atlas",
+          "bytes": 104,
+          "sha256": "c23398eaf0af119796e9945d2bdb8a2504e96268ee59b09e4aba3d0489e2a5b8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/04.png",
+          "bytes": 6435,
+          "sha256": "2a5b7269ea24c2997c6fa3f178abcc2d632ac244f515ce88ad3508b5e34948d6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/05.atlas",
+          "bytes": 104,
+          "sha256": "4772db1f339005186ac7fb6add571f9d0245d943ce242feb1aa340c103dc233c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/clothes/05.png",
+          "bytes": 5814,
+          "sha256": "49b6267755a26399c1fff830320db2708f0a122eb0fd0b3742704cd801fe9bf6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/config.json",
+          "bytes": 11590,
+          "sha256": "aca52cc253fe69658ddfb4b5cfae2f2f693c78e72d3eb52ae50a52285c35be49"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/01.atlas",
+          "bytes": 1158,
+          "sha256": "3a7c29b5cfc08d9b1a895eb8f61975df1a6f8ee100915d1657abf5c6e7ba9e8f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx1.png",
+          "bytes": 3107,
+          "sha256": "c5ed3efc516a3aff36bfed3c5e31fae0a7437ab31a428c9182337cb5d9aa5dcd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx2.png",
+          "bytes": 5616,
+          "sha256": "dc0b745d7cefcf0e859b0f7fc6cfb47783e10d57ddcc4bdb8fc4258a9919dc2b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx3.png",
+          "bytes": 3089,
+          "sha256": "87a35ea4cf4abf9cec779018bbde3572159e519d708a5fb5bf74e040fe8f9bf8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx4.png",
+          "bytes": 2738,
+          "sha256": "3995e970571dbe38305f55aaaed69691426394c6d6c4effda1c865280fedefe8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx5.png",
+          "bytes": 5137,
+          "sha256": "c4bae3b621e3166bc2295565bed06ab37129aa89a46c818d2987ca80b0aa01d8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/confuse_fx6.png",
+          "bytes": 2938,
+          "sha256": "f33e4b327a924c873e14f3f1c6412b07c9814e4946ec9c575ccbc75a69b5376c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/shadow.png",
+          "bytes": 1909,
+          "sha256": "b568761c940db2979c93939fab9e46e6068c0ebec40fb839a42d53671b52b2b5"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/splash.png",
+          "bytes": 83525,
+          "sha256": "e1a0f8ec9fb49ee49668638d14220a3cff2932cbdee059d074085df8cf9f2493"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/splash2.png",
+          "bytes": 22509,
+          "sha256": "0f7a379b8d95e723cf89b00cc402d0019128e73ca078b5e9bf8bf46bffc2c8a0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/effects/star.png",
+          "bytes": 1991,
+          "sha256": "45ae395a06d3057bf63062debd98b050f0e598fb4bf6e8dd9eaa6b1759346caf"
+        },
+        {
+          "path": "pet-custom-system/public/pet/eyes/default.atlas",
+          "bytes": 105,
+          "sha256": "d5c9eaa8b6d2ec5df9febfdadd792a10dcbb197d7fed5ffd3b7ac19aab23c034"
+        },
+        {
+          "path": "pet-custom-system/public/pet/eyes/default.png",
+          "bytes": 1231,
+          "sha256": "c63851a2f914d3e628c31bde9a4b2adf4a6e2e84611a9692d919dc69ec492e3b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/01.atlas",
+          "bytes": 106,
+          "sha256": "4d94de836113dd32d112d041516c379a25beaef61dea7dbaf65d0f350ca262a7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/01.png",
+          "bytes": 8633,
+          "sha256": "cb1b67d43ca129b17dd4dc261165ccbe374948ada8f5db2515b4fdb1ac039768"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/02.atlas",
+          "bytes": 106,
+          "sha256": "7ec206f1f0de2d9fcab90ae00f61b4024e549e890da9a770173f21621dd234b3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/02.png",
+          "bytes": 12914,
+          "sha256": "976207420b8d0e450353c3bc50a38bba8aa98b628826deacee2f912b53c3d19a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/03.atlas",
+          "bytes": 106,
+          "sha256": "d565ae0ca3e20941f43fd0e2ba93083e3f9a00e4f744e55a6b0581b81aaf5dae"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/03.png",
+          "bytes": 8262,
+          "sha256": "229efb835a481aaca433b6f2cbff9ff69686b9ac55ee7ca51320b826618c0e9c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/04.atlas",
+          "bytes": 106,
+          "sha256": "90a9a15fdabcacd9d52ba8cc78b6158621d96139015e70fd32700b42071a78ad"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/04.png",
+          "bytes": 8201,
+          "sha256": "bc9a248d2d528c1064551709661242b6b597cb053bd9cfb947a63a893fbfd1ae"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/05.atlas",
+          "bytes": 106,
+          "sha256": "8eff9f9824e40f4e69509ddc370c0c7fc691b7745d581598f0b3dd102d68fa6d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/05.png",
+          "bytes": 8647,
+          "sha256": "6f50564c28ada659e47bb41e315fb5d99f432c06ff087b73090e63ad5d58148e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/06.atlas",
+          "bytes": 106,
+          "sha256": "d462670c0ab180154117d79be7ac829818ae078f6a98d91fe248f5f02abded25"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/06.png",
+          "bytes": 8201,
+          "sha256": "bc9a248d2d528c1064551709661242b6b597cb053bd9cfb947a63a893fbfd1ae"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/07.atlas",
+          "bytes": 106,
+          "sha256": "d9c258cb6c41a4adca105e6117f2ed16e820da22f14b16d835c848780ca270da"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/07.png",
+          "bytes": 8583,
+          "sha256": "908d435a063352db90437813993641e58a86d7950d77cc4cbb98a950416bf56c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/08.atlas",
+          "bytes": 106,
+          "sha256": "6de115835834bbda3301bc73fede8140332a5f7c1f3492eff84f9033e56fd275"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/08.png",
+          "bytes": 8688,
+          "sha256": "97b39976b6a3a4ce0694887b70234c449990f293058866ae0cb801fc126bedec"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/09.atlas",
+          "bytes": 106,
+          "sha256": "37710a7e08d5c1a55166eaa5fbb872702a3ef2de4306c5dc79fd85357fc96ce6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/09.png",
+          "bytes": 8404,
+          "sha256": "bd1693543287ea7eaa2bb5b6ac167c29a550f2d31fd5f29c5aee73748b5f0019"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/10.atlas",
+          "bytes": 106,
+          "sha256": "9941f900fe7c4e72217b489fc41434ed0ed9a108cb06642372544d36282edaf3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/10.png",
+          "bytes": 8303,
+          "sha256": "710e9092a3722e1831b28a96485537e8a73771af48ffdb90f17a7ca606706d34"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/11.atlas",
+          "bytes": 106,
+          "sha256": "700b84be4d386376addfd4971460cf98003adc34c890311202226b737d3b4cbf"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/11.png",
+          "bytes": 12945,
+          "sha256": "a25fc9aa25a4c9d5a13e8cabebecbb16a1dff95c02fbabc6ba0a77681c37564d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/12.atlas",
+          "bytes": 106,
+          "sha256": "ca5599c43b04a3197cc430d5f05a0443b0451c4e552a0078a6f3a52b43c10934"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/12.png",
+          "bytes": 8466,
+          "sha256": "4745c482555856512b26e3362cc37e22ede3fd9ad4f6e8d66fbf6154d7743279"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/13.atlas",
+          "bytes": 106,
+          "sha256": "7fe90afd03ceb9f6dff3d5f0e3f52e0e9c5a0f98707039556898c0bc2e07c33c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/13.png",
+          "bytes": 8477,
+          "sha256": "fa1c0883de7df16e3b374bc48d5462eefd2762a7723f189021d4c66b384bb7d5"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/14.atlas",
+          "bytes": 106,
+          "sha256": "1e66894b8cbc348c8cbb52b37f72d84ff6ca3b039d7d7625b82869f491661cc9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/14.png",
+          "bytes": 8518,
+          "sha256": "566fe593c2632ee6cdfb15b09df5abf883af85139a80ac80422b2f0c5eef1390"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/15.atlas",
+          "bytes": 106,
+          "sha256": "57b4a72756b1471f1fd0fa4456d0624003f56bc7a9f0ba164abc0620ab539962"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/15.png",
+          "bytes": 7625,
+          "sha256": "a27d6b415d38d26133cdb1058c92a17d6341300f164d3d0209415d80e9e614b9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/16.atlas",
+          "bytes": 106,
+          "sha256": "268475fd52f8d8e20b749a7598dd560ba35d544fcff13fffc7a92be9dc744a06"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/16.png",
+          "bytes": 7984,
+          "sha256": "10160ecab3d2d9e560ca47091c822de5b768b848ace499ebd78bf0c6a3751cbe"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/17.atlas",
+          "bytes": 106,
+          "sha256": "940b1107a9256b52933b7074bd7a72cb204a0426c041dd82e48eda2bd932b4fc"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/17.png",
+          "bytes": 8420,
+          "sha256": "87b0b35a34b6b7e7d7f1c39df3d1360dcc7734fb511a2d3af964afa24a27506d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/18.atlas",
+          "bytes": 106,
+          "sha256": "1ac6f1f9b2dd0f247d273e06c755e5dcae1c6d89e70442bd5f25f664ee001c2a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/18.png",
+          "bytes": 12343,
+          "sha256": "c9cad8a6bb5dde280f7858dc175937fc94c63a2b69483353796d706a9584b682"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/19.atlas",
+          "bytes": 106,
+          "sha256": "87ead6d585a6969ed8b10c86710780f4a3926396fdf47ad5e6758fe102b85f19"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/19.png",
+          "bytes": 8801,
+          "sha256": "9703ceb098951c8cd2dacf1c52eca91e0c8cad22de6a6d465fe8da9b7afc78dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/20.atlas",
+          "bytes": 106,
+          "sha256": "de9d1f3b4f7741dac6d00faa367d4fa8b02c99e7fb309570c2a4c455dc432169"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/20.png",
+          "bytes": 12867,
+          "sha256": "8a4ae66d79b38e82b5703f22c828a6fe6f48ee56496c02f8feaf4d6aa1b6450e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/21.atlas",
+          "bytes": 106,
+          "sha256": "4b31b48b26c65e21fcc466896022c400d3ef26a5f7e5ad2f01413dfd0988e628"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/21.png",
+          "bytes": 8115,
+          "sha256": "2055847934924755540a46b9a1e3cf640dfa80ab05c3ea398e9fc3eba75ccd9a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/22.atlas",
+          "bytes": 106,
+          "sha256": "5a14e2be527ef51eb6350fb9fb5640b7611a667d54e325200055676485dec59b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/22.png",
+          "bytes": 8810,
+          "sha256": "2b625da7a3d926eeb50900f3828a592606d7d33a38db5f3444e3154d6f3da54d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/23.atlas",
+          "bytes": 106,
+          "sha256": "f7159a62ca2e7767e898db0d83fba4e8912b57f97007893ea0d41bc2dffe9c05"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/23.png",
+          "bytes": 8120,
+          "sha256": "e2bec9e4686077da43830f5156916d6950014e0db2030f01c0769ec7c8c21a82"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/24.atlas",
+          "bytes": 106,
+          "sha256": "ded1f283120abd9e6d81c2c09035f06bba1974d615213b904650d16fa010067c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/24.png",
+          "bytes": 8400,
+          "sha256": "14e060f2e3c32b95a8d81614ca0e4a5588fa1f3c256c72ff119c371f9d1ebd2c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/25.atlas",
+          "bytes": 106,
+          "sha256": "67305fe2ff84e4d78186cdfd0172d208196751bb73fa02cae7b11cc2d17d654c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/25.png",
+          "bytes": 8795,
+          "sha256": "0a4906f08690a571ff1b573d94aa3e3d624efeb69b9c6ca71bc3331b3abd26d0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/26.atlas",
+          "bytes": 106,
+          "sha256": "a484a04a5e00a97d1af6b7f6b3e2170ae9cb851fa565b530b00afe662a2aa892"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/26.png",
+          "bytes": 8613,
+          "sha256": "b62613cfdff3b9eba74dcbadd8716308dd87c8acd7b674448c9af09e1ac96c2f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/27.atlas",
+          "bytes": 106,
+          "sha256": "5ba64e9c96c13030bea32b3376c017d16a86cf161ea2b500bff4c5c42ffbaa3b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/27.png",
+          "bytes": 8810,
+          "sha256": "2b625da7a3d926eeb50900f3828a592606d7d33a38db5f3444e3154d6f3da54d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/28.atlas",
+          "bytes": 106,
+          "sha256": "3288db879c05e84eb81b781b80894fa9796fa1fc0225b2ba833dc89cf07bc745"
+        },
+        {
+          "path": "pet-custom-system/public/pet/glasses/28.png",
+          "bytes": 8613,
+          "sha256": "b62613cfdff3b9eba74dcbadd8716308dd87c8acd7b674448c9af09e1ac96c2f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/01.atlas",
+          "bytes": 206,
+          "sha256": "edb97fc76d7fee5f3108d39dbf31759f166329b6107733f8a808af4670e98b58"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/01.png",
+          "bytes": 3350,
+          "sha256": "72a7f0630072e36c3adbeaef55aa40f3007395b3fd14add330837bf593f8a38c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/01_b.png",
+          "bytes": 3344,
+          "sha256": "f44608118ac81b2a89b22c985733d3dc2288b495a8aa548b62b14e78d6360d07"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/02.atlas",
+          "bytes": 206,
+          "sha256": "ed7ba50d52e8d94646185f1004054d53849492a7c7f480bc8231e349ebfa6c1e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/02.png",
+          "bytes": 3413,
+          "sha256": "4d5f618754db4714510e0ccb26a2442593a9a69fadd9ed97a7cc3386d591815b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/02_b.png",
+          "bytes": 3327,
+          "sha256": "8ac2037d8cf47e7aecc21be769071eeb438e51535562705e96ed307699175f48"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/03.atlas",
+          "bytes": 206,
+          "sha256": "d3b7daed1949ed5d8ae6323d4c3617be314df2a49180a91bb4292b2b42cfce50"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/03.png",
+          "bytes": 3567,
+          "sha256": "176ce66f6921c09287464c6ba605197fd0eb8fff55375e3bfb42f59a2174927c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/03_b.png",
+          "bytes": 3462,
+          "sha256": "4a9567d7c60975d72b8ffdbf5d4d8bdd07c3b14fe8d731664a79c269f819fe06"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/04.atlas",
+          "bytes": 206,
+          "sha256": "8f43c4ae7c8ae647070085ced81958af20ea0a9237274ebc2ba385fa460189ea"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/04.png",
+          "bytes": 3526,
+          "sha256": "a5349ef03acea06037d8b6511ee006abe7cb11e7cdf5f55717584c18349d82ba"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/04_b.png",
+          "bytes": 3441,
+          "sha256": "87122b7f67b2a770075e24a8b438ba20e683064e2eded19794bc7137591ece69"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/05.atlas",
+          "bytes": 206,
+          "sha256": "7b052980e73a3f12694d439f4757d5e6f4e30b1824056164953a916a0e93ce97"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/05.png",
+          "bytes": 3486,
+          "sha256": "b85e1a56c47c1f2ba9cfa40beb02311bb1e72520488854924c5f3aaab3795d15"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/05_b.png",
+          "bytes": 3441,
+          "sha256": "7e7d7d884461ad89b7d2eb234dc4254944144e67441cff8fec6613aa5610df7c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/06.atlas",
+          "bytes": 206,
+          "sha256": "1a89ca4a74b0794f18047b4204df2fe2aecda5ad7b9366249b4111b6c0dc11c7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/06.png",
+          "bytes": 3558,
+          "sha256": "136f945431c4073f5c8226cdc943b5d2a299b5a6750a541e3ced9de92c4c335c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/06_b.png",
+          "bytes": 3468,
+          "sha256": "271d6fd1d9acb7c883efb14cde0b6b15de82125b79fc2938d14a48a54f3b3d15"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/07.atlas",
+          "bytes": 206,
+          "sha256": "43671c8a404722baea50e5b7a63d19995bc8908b36705fffaecb8359ef38a849"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/07.png",
+          "bytes": 3403,
+          "sha256": "a7f11a3518812f5c8d9637cc480e1568f817aff485b035f7761735215304baf9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/07_b.png",
+          "bytes": 3345,
+          "sha256": "3b3d896c452868b496374b6b9c1563528d0fa48455fa65cb66e716f9ecf8e3e3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/08.atlas",
+          "bytes": 206,
+          "sha256": "ab34136b8a300f8d3a887855b1de4ccd2b27e1f909bb8a6e681c3e08c0aa7321"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/08.png",
+          "bytes": 3526,
+          "sha256": "a5349ef03acea06037d8b6511ee006abe7cb11e7cdf5f55717584c18349d82ba"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/08_b.png",
+          "bytes": 3441,
+          "sha256": "87122b7f67b2a770075e24a8b438ba20e683064e2eded19794bc7137591ece69"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/09.atlas",
+          "bytes": 206,
+          "sha256": "41946ba5d54287d41419a1a37911ae342004fd88fefb15d5a6497d037ce7e9a2"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/09.png",
+          "bytes": 3585,
+          "sha256": "e41729f9c723dc9b63e693f662c8331ff37d6c4ae727f7a511ad83cba742dc14"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hands/09_b.png",
+          "bytes": 3514,
+          "sha256": "c5fed293ee937f91488b3878d90f5e3f40d063b5792df05a22589f70bbc794c6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/01.atlas",
+          "bytes": 105,
+          "sha256": "3e4e0dc733bcc146c6ebd2547584f9a4ff9174a1ffcebbc3070a6c5db1bf32ee"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/01.png",
+          "bytes": 29084,
+          "sha256": "04c458e50ebc19b20851343081b7b66c808d3d367eb3394954f35312ebade36b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/02.atlas",
+          "bytes": 105,
+          "sha256": "28ba779f6c6d52195b8faa2a879dcef0ed6812a01c5f235badeedece940827d8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/02.png",
+          "bytes": 30806,
+          "sha256": "eb8c1feaa26187d744e99630c2b854d6a64aec6e5d113c5ad81b7905236fb7e0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/03.atlas",
+          "bytes": 105,
+          "sha256": "b04c645f5920850585d17bae88ed1904c86b561b8ab099e468acb97fd5eaf63f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/03.png",
+          "bytes": 26645,
+          "sha256": "04499ec82b51565d3227e74d0ee8868c59baac23a0d5722079e7896393f5fa2a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/04.atlas",
+          "bytes": 105,
+          "sha256": "60e277238cacdc140fd1c4c41fdb568342fa6f5d0149a7fed1159a45d7ecab8f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/04.png",
+          "bytes": 29084,
+          "sha256": "04c458e50ebc19b20851343081b7b66c808d3d367eb3394954f35312ebade36b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/05.atlas",
+          "bytes": 105,
+          "sha256": "19fcd97e0630d0027c0e1fc531802a67470451f85025d07bc4075e30f939bff0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/05.png",
+          "bytes": 22523,
+          "sha256": "cbafbf2d0737f9eebedf846322c03f9672977fbe727c7bcde64888b88c7564dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/06.atlas",
+          "bytes": 105,
+          "sha256": "861a726bdf50ebdc90001f7baa63319916d0c9de2bcfa711b4297e17951f714f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/06.png",
+          "bytes": 23647,
+          "sha256": "20a5af49171a91305d00626a23e789d520b550211f89c1e1484eea77f485bd4f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/07.atlas",
+          "bytes": 105,
+          "sha256": "34b711cd2105110680855c8fc18895ac51d3285195241ac1caa313bc1d380a0b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/07.png",
+          "bytes": 23767,
+          "sha256": "516ab42b5ab3084c72571b37e9ce45f98310d0f5aeb95246c25df39a0af09e2e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/08.atlas",
+          "bytes": 105,
+          "sha256": "d2e96f7040b7cc8d9d67885d68588b07916d701c15ca113d0b121dc77df5f4cc"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/08.png",
+          "bytes": 21162,
+          "sha256": "065ef12bba51d7df0ca0529e6b143b63392bc2fbaeaab5b4f264a345d3a307f4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/09.atlas",
+          "bytes": 105,
+          "sha256": "bf7ab6d886727732ad6bc09f252d016e513530debfa7ad923149280e80a2700c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/09.png",
+          "bytes": 23364,
+          "sha256": "1ec49c48d1294e16e178978149c35ebdeaa6d7ebf0738b2cfd38219ed41bf61b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/10.atlas",
+          "bytes": 105,
+          "sha256": "f543ae104a130687e3697518730148f934a6912f86090b595ed83f44104fb88e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/10.png",
+          "bytes": 16677,
+          "sha256": "c5171ce73e203ec9f2ffa16cfab2bcb1faaf6495e17ef9c4b41d1e362e808038"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/11.atlas",
+          "bytes": 105,
+          "sha256": "dc16db47e5ce7981b4e9f16aae9aff5444dcb5cf120c073a9e09c9d2e6243284"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/11.png",
+          "bytes": 15083,
+          "sha256": "5ff8a5f3064eacd349ed4b976999639279db1138bbbdd0ac5650c6bc8a281eb2"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/12.atlas",
+          "bytes": 105,
+          "sha256": "555074b326b24aeffdb9d45e067f4b8986a4095ac8788347a931a0678a5fec01"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/12.png",
+          "bytes": 17626,
+          "sha256": "366b15e7ac68044204c616c9317be77b0fcc286f33d76d504a936053750e2151"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/13.atlas",
+          "bytes": 105,
+          "sha256": "89adc4de68d91a42253dcb4c33d3c6f87f2790f62b4ad57a56a20722f4894ce4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/13.png",
+          "bytes": 21252,
+          "sha256": "c639810ad6dd922a13169b763491c9628d0ad7db22fba12d089e387845034468"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/14.atlas",
+          "bytes": 105,
+          "sha256": "93f3c78b6c9c59981bf425f0c74924667410de66153209f59e332c51a138ae14"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/14.png",
+          "bytes": 19863,
+          "sha256": "111af1f6a0311f43ed06086581a3503334034f6d34b915d726aa20bf3e19f8f9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/15.atlas",
+          "bytes": 105,
+          "sha256": "f7a7fb577396c24b13c818980e0ec9a2ad626fc6748db5723e41a1289ce605ef"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/15.png",
+          "bytes": 19322,
+          "sha256": "23ff130d4f529d41588bf8375dd2a7b5fb1b95d4fa8983348a075a5cf7d8575b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/16.atlas",
+          "bytes": 105,
+          "sha256": "f3a302e260f2b04d036d24e57aaece37f8c37b2c51653ff500bcef0922cdefa5"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/16.png",
+          "bytes": 19123,
+          "sha256": "6ed09c0d9fc0a2d52e3b95a174bb500a72d2886dfdb2708b00bed3413f5e903a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/17.atlas",
+          "bytes": 105,
+          "sha256": "51e4bd462abf29938a91fa4ec03825936871f7de930a423efefe4189ab8d4d85"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/17.png",
+          "bytes": 22710,
+          "sha256": "633928c5d253b0a40c6a6eaf85725c4776d7cf20243b43ec9163ed7597d754c3"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/18.atlas",
+          "bytes": 105,
+          "sha256": "fd93255e2a00db4ed98f1f38fd7a88ac5e520fa963c945e049a36b420558df37"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/18.png",
+          "bytes": 24435,
+          "sha256": "788054c0f793e9608b0ef3d557bdf26cf9c5b4bf4a404cfc5048d4c0d4c66643"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/19.atlas",
+          "bytes": 105,
+          "sha256": "b61dac78c6fdb7623c58aaf6dda3b9c28ad1c09bee51fba4ae14e942d5e25f88"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/19.png",
+          "bytes": 24357,
+          "sha256": "fcbb9e96ce455c79a77eddf6d6aabf275d15b951c46d6a94f9ea058aafe1b739"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/20.atlas",
+          "bytes": 105,
+          "sha256": "a7f80759af48980984b04d953e30993f68f325176bc775e34d78ee54e53807ef"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/20.png",
+          "bytes": 25751,
+          "sha256": "b54eb7c4f9997b9a0a6b29581c88a97b7a8cee0a430b5a00b53e49e182f2f121"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/21.atlas",
+          "bytes": 105,
+          "sha256": "174ee3c785bfda8c53647f98c0d652cc662919bda448d9c72009b3715fd60ac2"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/21.png",
+          "bytes": 22642,
+          "sha256": "a6228e749d81eea501aad5c0c02b841eea9962b6bc02afdbed22732865434780"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/22.atlas",
+          "bytes": 105,
+          "sha256": "a2c316791eaeb9d4c0d14ce1a450160207ea96be09ec30f61e6418dea5303ac5"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/22.png",
+          "bytes": 26762,
+          "sha256": "de262b7be879a798e907949cff3a1bccf89c4bd05d8332ad60428f692e39c181"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/23.atlas",
+          "bytes": 105,
+          "sha256": "68acc54255b6eb643728206481b406123cfb130a58f0977d8cb25154758d6ae1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/23.png",
+          "bytes": 25513,
+          "sha256": "07e10b918459924d98f78573220384a1280b29a239e68cc167fba2dcd599e7d2"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/24.atlas",
+          "bytes": 105,
+          "sha256": "da757a1d1f87374f84ef8cadb41361f7c3498b31bf51ae6fe22a50efc3d7f056"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/24.png",
+          "bytes": 22810,
+          "sha256": "cd3b2746db5db532adcb72ec100f99a5fe6705a92b0be7a7302212ccfeaff64c"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/25.atlas",
+          "bytes": 105,
+          "sha256": "f4949a213f0cd2cdbfdbd0c37b4dbab2a18d9afbe73ef3aff79fc7fd102f4a98"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/25.png",
+          "bytes": 24420,
+          "sha256": "c3f051fee5d4dec25b9fc9965cdb0d3fe9e0edbdc1632d93f08703692b7c1473"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/26.atlas",
+          "bytes": 105,
+          "sha256": "c8cf855d3c26cb332e2fe93038d5d6f56d653dc29098c50a87c725abc4ea7936"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/26.png",
+          "bytes": 22483,
+          "sha256": "f1b7e4f0617c878d9face27311c2b8239e8d47f5d4e60987d9b2d883e059c849"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/27.atlas",
+          "bytes": 105,
+          "sha256": "e6e76ac8402ff933a39622fb653743540895d917c27ea85b2ccfdcb7bbd72cad"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/27.png",
+          "bytes": 24858,
+          "sha256": "cdd71c7435f45c6b93ee731784c761dbbfd5f07bf27946ef29c3d835b6810720"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/28.atlas",
+          "bytes": 105,
+          "sha256": "acab440169dc1b638660edb5301af8f6e3b7939c1403cecff6432a1d33a68c15"
+        },
+        {
+          "path": "pet-custom-system/public/pet/hats/28.png",
+          "bytes": 21990,
+          "sha256": "92ee8bec2f6eab8954995f3c325ee47c40545d855e003a549efe1e5ecb3e8ab7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/01.atlas",
+          "bytes": 106,
+          "sha256": "6b2e052b5e28c5abdfee78e7d2241042bce8ec949736b3817e634ca5c3fedda1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/01.png",
+          "bytes": 12209,
+          "sha256": "55f9a9efdc1a6a7471d6de3ca89385f00a2ff9dc3323ea0cdef795a186ab3f31"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/02.atlas",
+          "bytes": 106,
+          "sha256": "b301d42f2c5ffde877e70902b4ee06bf6ae4a38cbd3b51667cd2b5c9a727df32"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/02.png",
+          "bytes": 13118,
+          "sha256": "c87560fb4194c6e3f9b27275937fe3fb9853be4cdbe3047a179aeefd345e9477"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/03.atlas",
+          "bytes": 106,
+          "sha256": "5701826d04259f7ac93e6be20fea22558b0f103531719113b1ce423caa8eb932"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/03.png",
+          "bytes": 14362,
+          "sha256": "a3b6c7aae70ef99a12858413f5f8d424ee075ef5c5b623e64906c17677d148ea"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/04.atlas",
+          "bytes": 106,
+          "sha256": "cbf5c93b14ff8bf1e6d4906bf8e46d54fbb34ada0e7557f5d4696b2c6b59fdc8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/04.png",
+          "bytes": 12460,
+          "sha256": "66a27716b5e8266a3f0d9155ef02ac0b4b161698b417e8486d4b1ea8aeeb1593"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/05.atlas",
+          "bytes": 106,
+          "sha256": "3859b366bef663c43778fa53b4219a9f606ebfe26e0068ed19d03029819d63bf"
+        },
+        {
+          "path": "pet-custom-system/public/pet/heads/05.png",
+          "bytes": 12629,
+          "sha256": "ef18185e40f9256653db89e4ea7ac626441d46f657272377c3084a0bbc2b9b85"
+        },
+        {
+          "path": "pet-custom-system/public/pet/legs/01.atlas",
+          "bytes": 204,
+          "sha256": "8143b2facd99ccb352a61855932cc26322bae048d829d1d6a31c01dc071c6808"
+        },
+        {
+          "path": "pet-custom-system/public/pet/legs/01.png",
+          "bytes": 1379,
+          "sha256": "09ca98d0728cd434143f30adff741f22b7eb2bccb02794e55753a5af63775a93"
+        },
+        {
+          "path": "pet-custom-system/public/pet/legs/01_b.png",
+          "bytes": 1172,
+          "sha256": "aeedbf7c3a2f305e1d9dcd6cf44f15e698e537e96cd6866651d7fb53dc62d755"
+        },
+        {
+          "path": "pet-custom-system/public/pet/manifest.json",
+          "bytes": 45605,
+          "sha256": "2284d5ebd71d5784014c853a0c7df29e21e86e5b0b8d9e3d7abadbb0c139112a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/skeleton/All Characters.png",
+          "bytes": 287315,
+          "sha256": "83ef311c2850b101675eef806413663cefa0cae50c2f8e24fec0d0797a0118e7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/skeleton/Characters.atlas",
+          "bytes": 21462,
+          "sha256": "ff0fb3bedfd9770650c3f0ed0f3d8dd6d49cd453d37fbf3161fec842fb9f0111"
+        },
+        {
+          "path": "pet-custom-system/public/pet/skeleton/Characters.json",
+          "bytes": 180067,
+          "sha256": "0912789584d19534621386e38ceb2fad965297f564912e34581815e65ae7edb8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/02.atlas",
+          "bytes": 101,
+          "sha256": "7ca6635faafa4423876bdbde29370f3c8232a34d63efd601ae64246273a1c9c0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/02.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/03.atlas",
+          "bytes": 101,
+          "sha256": "93bf5e18a00cd2339d5fc0c864a580935948d525b79495c3a445282651bfa436"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/03.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/04.atlas",
+          "bytes": 101,
+          "sha256": "c30915f594383118fa18cdbb6b891321e87022da0400c12b276347f74eacd621"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/04.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/05.atlas",
+          "bytes": 101,
+          "sha256": "561f2b8fa0d4a86ab1cefd6fef9293304ce4cb2bb9f3191b6dc2e766b2d7729e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/05.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/06.atlas",
+          "bytes": 101,
+          "sha256": "efac7352f7a8078a31d3a7f903c6da9df22f42fe7b04ac89fa28f99f1c4fcee9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/06.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/07.atlas",
+          "bytes": 101,
+          "sha256": "fa79d90cc3f1ab730925633c76c16af4d38416fda0eb06765889e571bfc1d65d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/07.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/08.atlas",
+          "bytes": 101,
+          "sha256": "a2489fd855b971262d5fcbfd90373c37591c498d1d70ccd8e9cd680e149c25c6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/08.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/09.atlas",
+          "bytes": 101,
+          "sha256": "b0af133a6577b351fa4a83377f2f918d287b5e38a7475af4017155b944ac577b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/09.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/10.atlas",
+          "bytes": 101,
+          "sha256": "f62a05ed330eb5baa4393b1287b5112ecba4405a90c9a6157740662debbf67d7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/10.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/11.atlas",
+          "bytes": 101,
+          "sha256": "aa41ecdfa72fe421098cdf81f3a6c1c27d9f17d5ae796d3957e6a3fd34d22cd7"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/11.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/12.atlas",
+          "bytes": 101,
+          "sha256": "dcafef107a784ab818d10d654ca8198fee29c29ac6581ab8470c214123cdcc21"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/12.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/13.atlas",
+          "bytes": 101,
+          "sha256": "1c0fd242ba02dbc5b5ea8e05cb0fc09f06ca65da9cfdbfe25cde5e7b09d8fb75"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/13.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/14.atlas",
+          "bytes": 101,
+          "sha256": "8175017e6a2eeccd8eefb827d88624fc870b89071737cf69f3a060c7370c1e44"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/14.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/15.atlas",
+          "bytes": 101,
+          "sha256": "b962b3b83594d16b51ef0e0088cf6864f93152f8ab1830c5b94eacfd2724b6e8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/15.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/16.atlas",
+          "bytes": 101,
+          "sha256": "a794a02757fdbfea796ba4a67ed273a4dbe98e713d386a278e0aa974fe5e6a3a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/16.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/17.atlas",
+          "bytes": 101,
+          "sha256": "ad84e6ad712498e7722c69040ded10e61d9c4ce5ec08a7d221299d2e540b86eb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/17.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/18.atlas",
+          "bytes": 101,
+          "sha256": "e4b47a97737d950502612d50b1b2967e0a877c7e9a09aee95bda25d8aa778a82"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/18.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/19.atlas",
+          "bytes": 101,
+          "sha256": "f39214676a54c85a1b0ee922875fb29e331bf18fdcde7d9504857c4bf7f92534"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/19.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/20.atlas",
+          "bytes": 101,
+          "sha256": "0fe9c46d5a3418267baeeef3e27f53dd5cc472a8c7f111be726812de6706e766"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/20.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/21.atlas",
+          "bytes": 101,
+          "sha256": "b0c00b18be4ee36cbeb5525052b229404090d9db1eb433207baa852b57720d59"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/21.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/22.atlas",
+          "bytes": 101,
+          "sha256": "25d2a160231b9a983749f53b836e6c4423fc98c42a0d13294aedf378769846b0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/22.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/23.atlas",
+          "bytes": 101,
+          "sha256": "7336b07afd5d5baa818f5821de89f92700b819210bfe496814d1e6d48a1f6864"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/23.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/24.atlas",
+          "bytes": 101,
+          "sha256": "0735628bcd7621584b70979fc1e8a19b14e6c2a0766ff915adb46b6af276b45a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/24.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/25.atlas",
+          "bytes": 101,
+          "sha256": "a6499c025e02d0279daa438b5c7bd8de1c247d2e8c8b471de169da78c7341ddd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/25.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/26.atlas",
+          "bytes": 101,
+          "sha256": "cc77deab5218fa5d84db2f0cd5b9185ee096dd323b2adfba26b1648dd3f4dd18"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/26.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/27.atlas",
+          "bytes": 101,
+          "sha256": "c4ce30ae07cef2fdb1ed902ffbcce83616fee724227767752d366a5b0acc41bd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/27.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/28.atlas",
+          "bytes": 101,
+          "sha256": "7acb300e69630bc97d32984b6a65f7929a153294d2e58c10263c63115b7d83f0"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/28.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/29.atlas",
+          "bytes": 101,
+          "sha256": "fb33404e21f8dacb0cc169c3fc5091deb672d34c0b975b47967ae9ecfc7b58ae"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/29.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/30.atlas",
+          "bytes": 101,
+          "sha256": "4ff9fe54d577b0c0aec8fdb19aac79b8405272e80b1b5089fa5d16f159da9bc1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/30.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/31.atlas",
+          "bytes": 101,
+          "sha256": "63ea3931c68b0b1289e8d33b38d8762668d170b3aca83bc88b11d781eea5b803"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/31.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/32.atlas",
+          "bytes": 101,
+          "sha256": "883e095a180820937bc12f7ad7d2c9152b29f372abaf08d31ab894c37c265d14"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/32.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/33.atlas",
+          "bytes": 101,
+          "sha256": "780c8cc8bd750b5ddd5eabba67424bbf3cf4b19d4aa8916340aa3318df6dad89"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/33.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/34.atlas",
+          "bytes": 101,
+          "sha256": "8bd3f7ecbf23597e48cdda114a3427c6b877442f07cdeea19de11eb968ae27dd"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/34.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/35.atlas",
+          "bytes": 101,
+          "sha256": "1701b3ba12978eb71431e4d098957c1bba95d8d5e2ea6e695d02da8b887cd186"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/35.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/36.atlas",
+          "bytes": 101,
+          "sha256": "9eb6931ad674a7e7da02adcd761dc3cb4e80c482fe7a2e9ccc7e1369dccc0b16"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/36.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/37.atlas",
+          "bytes": 101,
+          "sha256": "e13c6cdf3445884f343c16d286169bce8edca31069ac22daed7b4883dead82bb"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/37.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/38.atlas",
+          "bytes": 101,
+          "sha256": "13f32eee4c594f3016f05f4a19b599d6c33c463c0094a9136bc7aa230b23b34e"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/38.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/39.atlas",
+          "bytes": 101,
+          "sha256": "83874d2f75ae6869d6b04f42b72f03ea9753056c6940fa9b68d6b8ab17fcb171"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/39.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/40.atlas",
+          "bytes": 101,
+          "sha256": "a66e25443604bf1e5267b90e670ae03ba12f3364b1da7c97efbf9eb701d9910a"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/40.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/41.atlas",
+          "bytes": 101,
+          "sha256": "51d4000298306bb59072fcf1855e22b94017356a78e3b5664a40ef75389aa180"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/41.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/42.atlas",
+          "bytes": 101,
+          "sha256": "20b06659a65c8c483ca6d31a4c0505ad5c0487f0ebd59f93d73b343deef896c8"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/42.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/43.atlas",
+          "bytes": 101,
+          "sha256": "ca4a826a120fa0c346fac32a66e6ac624910aed7572d0fb5c9d40fc7755e4594"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/43.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/44.atlas",
+          "bytes": 101,
+          "sha256": "4b6d2616a7b438aa48135318b9d014f4b4d6a0859670631c3d29d59409cb223f"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/44.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/45.atlas",
+          "bytes": 101,
+          "sha256": "809b88070349a2b7979bcde2944705de80ab11dcfca9856f3434f929592bd3c1"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/45.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/46.atlas",
+          "bytes": 101,
+          "sha256": "f441a7bb8a489a508aed73c459ae2784f347b65ea1387682f239dbf05e9d3ca9"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/46.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/47.atlas",
+          "bytes": 101,
+          "sha256": "6f4b960aef93df9ad44cc4036bd58a8a3dfb2d16a24c894dd18baf06711d3a26"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/47.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/48.atlas",
+          "bytes": 101,
+          "sha256": "bf55e0f85a69938fda9616c0646d92ade43e7f23fb04b489ed6045cf0f3821ae"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/48.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/49.atlas",
+          "bytes": 101,
+          "sha256": "1502d2096db7f88dc65226356d20e7888d4965f7d693e93b16e483c4af433965"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/49.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/50.atlas",
+          "bytes": 101,
+          "sha256": "ffea6466afd52b74591ab1b97fda0332c2ba66cf7cbb5550d7dad6495b257905"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/50.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/51.atlas",
+          "bytes": 101,
+          "sha256": "0e2498aa0e22ad9f118ed841f598d3eab8361f370994aa1c4e1e0bd2d94b02a6"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/51.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/52.atlas",
+          "bytes": 101,
+          "sha256": "8789b7890459bde69c85a7ce4f799bf0e1745dbf93527c2f78b5bb562face07d"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/52.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/53.atlas",
+          "bytes": 101,
+          "sha256": "6c4d6935dc5aea2f31596a078af1490c0811b77b1408ea937dead05ffc963423"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/53.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/54.atlas",
+          "bytes": 101,
+          "sha256": "219e4ee5fe9ff0ca9606c90008113fa01399a7d45c015a78eec65cc55740dc02"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/54.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/55.atlas",
+          "bytes": 101,
+          "sha256": "6f05df70011ab5c99c60d2b35c53f0e2fcb26641c0b83a34e54b3ba728d0bea5"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/55.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/56.atlas",
+          "bytes": 101,
+          "sha256": "534540aa690e915119d7008bef8877bb92b96b819535872ce0ee96db9ecdd70b"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/56.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/57.atlas",
+          "bytes": 101,
+          "sha256": "87d58d315b0c9d3aaf6bd9f1b9dab225b982192975d577eb93e6c6db13ed0434"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/57.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/58.atlas",
+          "bytes": 101,
+          "sha256": "9cf242779bd4b380ab8e7cbe62f718ddc46e0477ad31a2a6eb46b48db722b285"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/58.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/59.atlas",
+          "bytes": 101,
+          "sha256": "1c9afc10d0223b0c36d945ef7e5ed6215aa3586edf126a39ee5abf20220dcc57"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/59.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/60.atlas",
+          "bytes": 101,
+          "sha256": "6f41f22f43f2cd7187dff86f06c1fdd1032078ca876c0ab566a8df356aec2f85"
+        },
+        {
+          "path": "pet-custom-system/public/pet/tails/60.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "pet-custom-system/public/pet/weapons/01.atlas",
+          "bytes": 228,
+          "sha256": "1782b0c0b5f7028986d05f2868d2e19ba3e16f80b8a4ae48783baa5bf4a866de"
+        },
+        {
+          "path": "pet-custom-system/public/pet/weapons/candy.png",
+          "bytes": 23111,
+          "sha256": "985e4dd23e672f62acf8e7901d197e5ac8fb715247e719db792e6caa564bd676"
+        },
+        {
+          "path": "pet-custom-system/public/pet/weapons/umbrella.png",
+          "bytes": 21385,
+          "sha256": "4a3c9b707c15c500b4cad538a0405d5122ecc5291966d76e03d3ba084ff5fa6e"
+        }
+      ],
+      "suggestedAction": "remove-after-aa-avatar-cutover-and-reference-scan"
+    },
+    {
+      "root": "server/sites/default/pet",
+      "kind": "legacy-spine-server-copy",
+      "consumers": [
+        "Salvo vhost static /pet",
+        "loader/web/underlay resource base URL"
+      ],
+      "files": 404,
+      "bytes": 2392858,
+      "fileHashes": [
+        {
+          "path": "server/sites/default/pet/bodies/01.atlas",
+          "bytes": 103,
+          "sha256": "676d0d89976b6abd26e7ad2fbbd5378b93123e6bee922c5ec6c85d35aef60742"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/01.png",
+          "bytes": 8181,
+          "sha256": "992c7fd638ae381eae636907be8146259f7d7b8f07f5f7b1415d1d31cb26a8b8"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/02.atlas",
+          "bytes": 103,
+          "sha256": "4f0ac7ce911e579fa9eb2ef9daa9ab1c69393a25b0526b187359e48d621bcfed"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/02.png",
+          "bytes": 10580,
+          "sha256": "5712c6ba11f708d94b70129ace31269b234142174a7831d25778e27b52e82145"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/03.atlas",
+          "bytes": 103,
+          "sha256": "69e2cbf9fb9f65f22ba2c2f3c842d84669d26367e0705ba41b721a09b3a05843"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/03.png",
+          "bytes": 10284,
+          "sha256": "41d5c655bf67c26707011cff6ae58ae0dd8a683aca876b6ab78032c5ba3f4ea0"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/04.atlas",
+          "bytes": 103,
+          "sha256": "5a2b2ab3240aa45ec9adf9432927560330a607e6a7af822320e9033b1fdb33cb"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/04.png",
+          "bytes": 9345,
+          "sha256": "42668ea8645b1d51b742b48c433e282435243d285df3ceffb4274818a85d4764"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/05.atlas",
+          "bytes": 103,
+          "sha256": "d2cc2bf7f47c317253f64d05870a66b55130cd565631b1c1848c15b95b9ac90d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/05.png",
+          "bytes": 9635,
+          "sha256": "1cf9261a093bfbe58a030e05467e14d8d8e7a5715e93995a28a335cffb667dde"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/06.atlas",
+          "bytes": 103,
+          "sha256": "f344cee4449d8eb4c306de9c21ef3b5838249cbbcc2f1a87fe3a4c6a65ff18c0"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/06.png",
+          "bytes": 9536,
+          "sha256": "7fc92ae657f60c9f9fcdd470d8f20e09c491ff4a3780372c16a81c8758be685f"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/07.atlas",
+          "bytes": 103,
+          "sha256": "a5e7d6b933f0c552c21b1b0feb2cc367972ad0cde5e6f859addfa0d3cebfbd42"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/07.png",
+          "bytes": 11565,
+          "sha256": "6241625667847f27648a7728ab81fa0870ee3c69fda775c148f30efe00e7adf3"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/08.atlas",
+          "bytes": 103,
+          "sha256": "8d30c7d33762acfa619830546bd92bfa3cb523d8f6018ee3ef17dca4b95f5b68"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/08.png",
+          "bytes": 9278,
+          "sha256": "184375432a009c8bf4e843f15cfd4063a16443b80479458eff3725085d927fcb"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/09.atlas",
+          "bytes": 103,
+          "sha256": "b952b39907597b55b28cf4f34c92c0a8576168d7bbd6bd4faea4867cc339c846"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/09.png",
+          "bytes": 10389,
+          "sha256": "1792ea54bcadf91ccae3be3f6c111d8fbce8d4defb4a01a72fb23fca625aa659"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/10.atlas",
+          "bytes": 103,
+          "sha256": "defd209ea4181ce93580cdccfda59fbeed49199036df41d7927ff2df82e99f5e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/10.png",
+          "bytes": 11495,
+          "sha256": "b2e616f5009a527e347fce03fc50ced5b43b96bb836f3476287ed9d13dab70de"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/11.atlas",
+          "bytes": 103,
+          "sha256": "20576aa02637e8d10c4aff5bbbdaec86f46396aa3664cd31201e0f1dc1e1c320"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/11.png",
+          "bytes": 11546,
+          "sha256": "9f9822e62a23d5dd7d56afddae3bd5133502658de4290283be2f420b1e25ca1d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/12.atlas",
+          "bytes": 103,
+          "sha256": "22e368d5480f93eddd39759fada978231e8240c68ffd88dbf9e00ab6e9d63152"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/12.png",
+          "bytes": 11526,
+          "sha256": "a039c341cc44f8c411c92fa7d4c08772cefb2e964830b8e37d37fbd057586bd4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/13.atlas",
+          "bytes": 103,
+          "sha256": "844f183c3026308f641e37fdf9154a74f06ebd042f516bf12022af07777332a4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/13.png",
+          "bytes": 12081,
+          "sha256": "f90940e4f0a80db82a27fbaa71a4af3f2a1bdab3440dabef0b465979ba012ad4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/14.atlas",
+          "bytes": 103,
+          "sha256": "b6eabe23dde1fb0db32c03d4a7bd2143a1e1a9369e9eacd2fdcc924df035b466"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/14.png",
+          "bytes": 11297,
+          "sha256": "27a779dcbff099f641498459c710fc8258b45a17b170b088509bd5e745733785"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/15.atlas",
+          "bytes": 103,
+          "sha256": "24b619e484a6154a7405d62915bb97b59718371d297644703aa2f7b297c1abf7"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/15.png",
+          "bytes": 8727,
+          "sha256": "1b6cea44a6a11330c38bd2043569b56576c6524a64024c1edd08c220827c508e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/16.atlas",
+          "bytes": 103,
+          "sha256": "f126617ce42033c142a76d46eadbde414463425051b86e0558864fe45b046117"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/16.png",
+          "bytes": 8264,
+          "sha256": "65bb30b92e9bd23b810c3e30f636224b57c780a9c33b6a1a3c2c89b27cd44e43"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/17.atlas",
+          "bytes": 103,
+          "sha256": "ba8b0f1d96980d26d8557c86bcdf80705a456a2ec418d6fe935d78cfe4d294e4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/17.png",
+          "bytes": 7761,
+          "sha256": "084eecc9eaf3d913852e6abd860a7cf33ff5b0afc98c910d67f24d0c023a3116"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/18.atlas",
+          "bytes": 103,
+          "sha256": "4cb84520a82877b9548caf7301e0a0604ed56ab4c64b9c79c45a367e0d3d717d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/18.png",
+          "bytes": 8542,
+          "sha256": "89f1094b0d08a74d8f6cdd68c31335c2c8d4ce92fc091459301c9de7e2059c63"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/19.atlas",
+          "bytes": 103,
+          "sha256": "d9a8b8cce2c3b834b1140683173532ec45bc4883e83365bbb0d9ea4dc41bbc5b"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/19.png",
+          "bytes": 10713,
+          "sha256": "4c081898ab91464020a977342333b11c956d862eaa68a935627c67b8b0385119"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/20.atlas",
+          "bytes": 103,
+          "sha256": "687e2e5890ca07924b7d19da3910cb31e7623a59e4325013106b0273b1548a98"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/20.png",
+          "bytes": 10558,
+          "sha256": "fbb796e4a667f19a1529264b58c7574d6b611620e92e7962680e82a53f21952e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/21.atlas",
+          "bytes": 103,
+          "sha256": "91b663e2ed632bf782d0bd70143afe2ef807340cb19236ce6d52c23a55093e6d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/21.png",
+          "bytes": 9890,
+          "sha256": "f620f844f8b6fc082ad3ad9074c62136994136c50e60574a928bc250359bcd45"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/22.atlas",
+          "bytes": 103,
+          "sha256": "d3c5382235b00dec18cbc28ec330bf2587d35078716bb7ecabb34d5eb23427a3"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/22.png",
+          "bytes": 9077,
+          "sha256": "1c7516cf0212ef579792568de82ad4ce00abefa9a4f0f6e81b62dac53bbd8aa3"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/23.atlas",
+          "bytes": 103,
+          "sha256": "7a3fd98b9eb373ba53663240afa2a02fa29195649b22bf6e6c973f53200210f3"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/23.png",
+          "bytes": 10545,
+          "sha256": "bb871f0068cbc8ce7074784ebf6b8765376f3340eb62a2e4e8d51de88eb106ce"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/24.atlas",
+          "bytes": 103,
+          "sha256": "d6a0d6aa78409093cf67b6dd70739f9a0c1767b643c1541ab4b6236b800a260d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/24.png",
+          "bytes": 8668,
+          "sha256": "25a0678cad63d091ce0e02da3ce5928f1b6568d8aa396ab7c330d76c96c6fdeb"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/25.atlas",
+          "bytes": 103,
+          "sha256": "c35f7e701650c3982daa35da7cb96eba0d500ac3bdd4c2f1977ab1b485517368"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/25.png",
+          "bytes": 11741,
+          "sha256": "ad46d38cfdef4f55c2df937847ef94842eefa9933b0dfa34ceabe21673796d5f"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/26.atlas",
+          "bytes": 103,
+          "sha256": "ad2c344a92ab5ab891e47272e1d7887a76357401470e13fdafe682a2b4231521"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/26.png",
+          "bytes": 10373,
+          "sha256": "4fd54d63ee78ad0b67d803bffc990f173b9ef665192b539ec549989efc47eec9"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/27.atlas",
+          "bytes": 103,
+          "sha256": "bbd4abcc4eae6b7dbd5eb2bfb30d40701b512712f290d8c98f6e13eea1e04ba6"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/27.png",
+          "bytes": 11151,
+          "sha256": "3624187a1956fb901e16917d319233242159cbe9ed31df5bd9a69909c18aa8a6"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/28.atlas",
+          "bytes": 103,
+          "sha256": "77888d4135841b08e767b9e02e112410d81de5bf3a19ec95f0da518999ec9eb8"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/28.png",
+          "bytes": 8895,
+          "sha256": "6d44b14cd2955a65dcaf5a6eaaf6ec45474fc08ca23244c5f68846ec3931f384"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/29.atlas",
+          "bytes": 103,
+          "sha256": "8a092732eb4969c41ca9566069d3bf32f2b94dc44fa5a63428c74e4767c30b7e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/29.png",
+          "bytes": 8701,
+          "sha256": "cfe8fd881af79ae3a7d99761d2a46015d2808741e6746ac1aa6dba1d065c3174"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/30.atlas",
+          "bytes": 103,
+          "sha256": "2935a6ec3571239f258efa847d63296d28143184a81b68b64ba136a0b4e59441"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/30.png",
+          "bytes": 10039,
+          "sha256": "888c648147b8f73aa9331857986fbdf576b8e092723dc4bd46d1f6773d78d359"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/31.atlas",
+          "bytes": 103,
+          "sha256": "3877e4153621f9ad3a7fbfdcf7b86b28e753a367798cbabc6693a8eb5c2a2a31"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/31.png",
+          "bytes": 11346,
+          "sha256": "df9d70e56193ec6f26945aca44c8ed587debe7d8c775d173886561ce3af7428c"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/32.atlas",
+          "bytes": 103,
+          "sha256": "e39cc69029ccc95176a3f1eb75fb3e0a24e6c1669be741482d8a0f60d817feb7"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/32.png",
+          "bytes": 8631,
+          "sha256": "3c2f355a38767ef7bd49638a961c346caa9480838d0d09c1489b8ab341255254"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/33.atlas",
+          "bytes": 103,
+          "sha256": "ec790412283a22cac2a3cdc0b71b0855976151e06419b15135b7c9a08c8526c9"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/33.png",
+          "bytes": 9637,
+          "sha256": "82d46c2f283e239d8f2903f28bc96ef9b0b747d81fa39d3ea0e2756900e02feb"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/34.atlas",
+          "bytes": 103,
+          "sha256": "4a3a629c50577120887efa8dd8953a4632a3078f48aede7344439a1ab021813d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/34.png",
+          "bytes": 10206,
+          "sha256": "0eed4124f7ceca0fc8575582d8b9d655de79f89b987f399a668dce01035b3945"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/35.atlas",
+          "bytes": 103,
+          "sha256": "65fd32e262502f5f51c1df2b9002fa000f227612586eec7d2d7d6b2a4425e315"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/35.png",
+          "bytes": 9935,
+          "sha256": "0e373009dcb883844eb416eab4dd45ee0a9dc105a7d233ce4dd8112903738909"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/36.atlas",
+          "bytes": 103,
+          "sha256": "26cbfa7eb06756bee9b1df238441305b7455ab447b126a90bdc591c79163cc75"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/36.png",
+          "bytes": 10558,
+          "sha256": "15a5a9f6b41ad7732b879b614006aa94b31528fd2f70027524e3eb2bf9c1690f"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/37.atlas",
+          "bytes": 103,
+          "sha256": "0b864e8ab3ceffef284109db058827550f28cb8fddf8488ce658b7e30b6fe123"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/37.png",
+          "bytes": 7579,
+          "sha256": "fed6a8a37fc0998144a69159ff84e7e50b8e0469b5d0241c5f86ce1a49dda124"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/38.atlas",
+          "bytes": 103,
+          "sha256": "f88234969a9b934cc04c08b3b24392fb74f98a4c9c5c31d6bd9d898f9b891528"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/38.png",
+          "bytes": 9610,
+          "sha256": "9e5b1b72c3eb69bb6f49ad99e5e29d2c2150bde9c706bf10d13559a41c0b34bf"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/39.atlas",
+          "bytes": 103,
+          "sha256": "c824329858681c168265efff422b9f9070959944f30c13228eec21d5af1684f1"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/39.png",
+          "bytes": 11766,
+          "sha256": "65c3009d6e80a6576222159bd4106a21ce686752aa2b450fb2fc2e4d96c32d8f"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/40.atlas",
+          "bytes": 103,
+          "sha256": "9b1a864b09dd657821043a48a7424650df496fe3d2f455ac12742ac91c9ffba4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/40.png",
+          "bytes": 9940,
+          "sha256": "bb9488d1d6ca982fe63761691fdd60a85d8ca0c5993f09d04725125a9d7144c1"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/41.atlas",
+          "bytes": 103,
+          "sha256": "e7c1772455a5b5a5a1efdc12c8939f156115cb90652dcd2c1bb54c258f71c9e1"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/41.png",
+          "bytes": 12117,
+          "sha256": "4ef310fbe8e06826d5b9db3ce63356a680830a9a5aafac6768578473e64f590d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/42.atlas",
+          "bytes": 103,
+          "sha256": "65742fac4ec4c4422894864c8fe04af8e16e9f7bd7e330c739d5249eaff44800"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/42.png",
+          "bytes": 11110,
+          "sha256": "01dc66566e7f64c8d6b930a50f774a1c3e1400efa21619cda58fd8944ca1ffee"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/43.atlas",
+          "bytes": 103,
+          "sha256": "f781e1bb9e7de749e9343dd5c16132b0aba0273074ccd6be45f37a40f03c1c81"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/43.png",
+          "bytes": 10728,
+          "sha256": "86b8851b1256ea7ed1d06210b258c73eaf3b3505d57a8ead90a17f05097f699d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/44.atlas",
+          "bytes": 103,
+          "sha256": "2a2ad24b0580236083e3a644397b4f4e5bb70dc7df6138ce1cf9fe95c41df619"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/44.png",
+          "bytes": 8590,
+          "sha256": "c9198c83a9f648dcb76ecc96d554782437e6af449f8b2a3f77fb5e347331ba2a"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/45.atlas",
+          "bytes": 103,
+          "sha256": "d3a64cf7cf9165734bee49c9ecf033d1935e9f50586cb898e656c1ac70e70bd3"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/45.png",
+          "bytes": 7418,
+          "sha256": "7ac4ffdb83e7cba975d960ff2e794f769508338a0e0cfc812d19277698a3af8e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/46.atlas",
+          "bytes": 103,
+          "sha256": "db686eb8596a39c957d693413ab2f8d3cc045e8b18d3ef6d2ccec91f764bffb8"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/46.png",
+          "bytes": 10062,
+          "sha256": "720852e318d8cb38423b0553318a09526905c8c7ace7e91b90589630d285bb58"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/47.atlas",
+          "bytes": 103,
+          "sha256": "17f7b6b3b7808743773a7116d90d53b2d206ebbfc8fe8944a7c9da56129ab863"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/47.png",
+          "bytes": 11407,
+          "sha256": "eb7b563ce3e37ecb3c372b8fab32220c80a1cf158eba24a404bd6a91c4d5305a"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/48.atlas",
+          "bytes": 103,
+          "sha256": "ff9a61c10324b546628363aa80d4e1ca1d03cc319ec46dbd92bdd11fc484a2a1"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/48.png",
+          "bytes": 11224,
+          "sha256": "d3e61005575942c8cd5b38e8728d5690ae0f7148b18ef77cfe5d4f3aa4cf54ab"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/49.atlas",
+          "bytes": 103,
+          "sha256": "fa69cc697332fe08f687893ed4145f48a3ffcd442fefa341e4747f0a0eb9faf0"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/49.png",
+          "bytes": 10396,
+          "sha256": "5386ad011b6845e391f9e42b54b35779575f91aee0356d0c1833fca49d2aee53"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/50.atlas",
+          "bytes": 103,
+          "sha256": "a3e5ad80605db919441b833c1c90904f1366688973f38090c2541136e0e35c6d"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/50.png",
+          "bytes": 11952,
+          "sha256": "1c8a620f7aaf2cc83bedc1edea81acdc6618adbf083a924d092d9a7202d144a2"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/51.atlas",
+          "bytes": 103,
+          "sha256": "b15f2640d9e3ab418fd9c08ca32498f81653fb3dc3afcf52bd119a4799ba6a6e"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/51.png",
+          "bytes": 10646,
+          "sha256": "0099c6a1fdf824500efc6c502b13379f06222f9e085056a38ffdd67c5148be27"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/52.atlas",
+          "bytes": 103,
+          "sha256": "8a94b330dab263bf5c7e9ec741b34c903878005bcb893ea9bd758988cac722d4"
+        },
+        {
+          "path": "server/sites/default/pet/bodies/52.png",
+          "bytes": 9877,
+          "sha256": "895b7cfd933bfc4fb9643920b7d9bf0e23cd3d8e935d746963718d0330b2e0f6"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/01.atlas",
+          "bytes": 104,
+          "sha256": "7370d934a78e0ff5391f115efdd2c69250911dce504c14948ff01ff27abb58fd"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/01.png",
+          "bytes": 7195,
+          "sha256": "df21d982bf9b37c65e9fd71961838d73c757bded474961f554f8e6a1b0fe03cd"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/02.atlas",
+          "bytes": 104,
+          "sha256": "ff72992f38cf11b43f6b5bd1592a62bb0e3d42b4150f9ece062cb1d995a1372e"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/02.png",
+          "bytes": 7270,
+          "sha256": "4e5fdf701ba6bd73ab21b69e48342dee0eebeb2db428d5021808bd604503253c"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/03.atlas",
+          "bytes": 104,
+          "sha256": "7dfd2c760425c1b183ea617f52ef20b46b43313e2d79543e5112248f8ad899fa"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/03.png",
+          "bytes": 6284,
+          "sha256": "de472e98b8496c4070308a69de441d0c64d4a7d6a92d3f6984f75a0e3da572a3"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/04.atlas",
+          "bytes": 104,
+          "sha256": "c23398eaf0af119796e9945d2bdb8a2504e96268ee59b09e4aba3d0489e2a5b8"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/04.png",
+          "bytes": 6435,
+          "sha256": "2a5b7269ea24c2997c6fa3f178abcc2d632ac244f515ce88ad3508b5e34948d6"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/05.atlas",
+          "bytes": 104,
+          "sha256": "4772db1f339005186ac7fb6add571f9d0245d943ce242feb1aa340c103dc233c"
+        },
+        {
+          "path": "server/sites/default/pet/clothes/05.png",
+          "bytes": 5814,
+          "sha256": "49b6267755a26399c1fff830320db2708f0a122eb0fd0b3742704cd801fe9bf6"
+        },
+        {
+          "path": "server/sites/default/pet/config.json",
+          "bytes": 11492,
+          "sha256": "3c57baddd3b5e3b9cb070999f9d7a9003a8add0846d336b8d105314cd4f173e1"
+        },
+        {
+          "path": "server/sites/default/pet/effects/01.atlas",
+          "bytes": 1158,
+          "sha256": "4472fd5bb6c16f3e0cab943873bb19f64302cf066df65b86d6986eb51cad3a77"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx1.png",
+          "bytes": 3107,
+          "sha256": "c5ed3efc516a3aff36bfed3c5e31fae0a7437ab31a428c9182337cb5d9aa5dcd"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx2.png",
+          "bytes": 5616,
+          "sha256": "dc0b745d7cefcf0e859b0f7fc6cfb47783e10d57ddcc4bdb8fc4258a9919dc2b"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx3.png",
+          "bytes": 3089,
+          "sha256": "87a35ea4cf4abf9cec779018bbde3572159e519d708a5fb5bf74e040fe8f9bf8"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx4.png",
+          "bytes": 2738,
+          "sha256": "3995e970571dbe38305f55aaaed69691426394c6d6c4effda1c865280fedefe8"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx5.png",
+          "bytes": 5137,
+          "sha256": "c4bae3b621e3166bc2295565bed06ab37129aa89a46c818d2987ca80b0aa01d8"
+        },
+        {
+          "path": "server/sites/default/pet/effects/confuse_fx6.png",
+          "bytes": 2938,
+          "sha256": "f33e4b327a924c873e14f3f1c6412b07c9814e4946ec9c575ccbc75a69b5376c"
+        },
+        {
+          "path": "server/sites/default/pet/effects/shadow.png",
+          "bytes": 1909,
+          "sha256": "b568761c940db2979c93939fab9e46e6068c0ebec40fb839a42d53671b52b2b5"
+        },
+        {
+          "path": "server/sites/default/pet/effects/splash.png",
+          "bytes": 22509,
+          "sha256": "0f7a379b8d95e723cf89b00cc402d0019128e73ca078b5e9bf8bf46bffc2c8a0"
+        },
+        {
+          "path": "server/sites/default/pet/effects/splash2.png",
+          "bytes": 22509,
+          "sha256": "0f7a379b8d95e723cf89b00cc402d0019128e73ca078b5e9bf8bf46bffc2c8a0"
+        },
+        {
+          "path": "server/sites/default/pet/effects/star.png",
+          "bytes": 1991,
+          "sha256": "45ae395a06d3057bf63062debd98b050f0e598fb4bf6e8dd9eaa6b1759346caf"
+        },
+        {
+          "path": "server/sites/default/pet/eyes/default.atlas",
+          "bytes": 105,
+          "sha256": "d5c9eaa8b6d2ec5df9febfdadd792a10dcbb197d7fed5ffd3b7ac19aab23c034"
+        },
+        {
+          "path": "server/sites/default/pet/eyes/default.png",
+          "bytes": 1231,
+          "sha256": "c63851a2f914d3e628c31bde9a4b2adf4a6e2e84611a9692d919dc69ec492e3b"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/01.atlas",
+          "bytes": 106,
+          "sha256": "4d94de836113dd32d112d041516c379a25beaef61dea7dbaf65d0f350ca262a7"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/01.png",
+          "bytes": 8633,
+          "sha256": "cb1b67d43ca129b17dd4dc261165ccbe374948ada8f5db2515b4fdb1ac039768"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/02.atlas",
+          "bytes": 106,
+          "sha256": "7ec206f1f0de2d9fcab90ae00f61b4024e549e890da9a770173f21621dd234b3"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/02.png",
+          "bytes": 12914,
+          "sha256": "976207420b8d0e450353c3bc50a38bba8aa98b628826deacee2f912b53c3d19a"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/03.atlas",
+          "bytes": 106,
+          "sha256": "d565ae0ca3e20941f43fd0e2ba93083e3f9a00e4f744e55a6b0581b81aaf5dae"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/03.png",
+          "bytes": 8262,
+          "sha256": "229efb835a481aaca433b6f2cbff9ff69686b9ac55ee7ca51320b826618c0e9c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/04.atlas",
+          "bytes": 106,
+          "sha256": "90a9a15fdabcacd9d52ba8cc78b6158621d96139015e70fd32700b42071a78ad"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/04.png",
+          "bytes": 8201,
+          "sha256": "bc9a248d2d528c1064551709661242b6b597cb053bd9cfb947a63a893fbfd1ae"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/05.atlas",
+          "bytes": 106,
+          "sha256": "8eff9f9824e40f4e69509ddc370c0c7fc691b7745d581598f0b3dd102d68fa6d"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/05.png",
+          "bytes": 8647,
+          "sha256": "6f50564c28ada659e47bb41e315fb5d99f432c06ff087b73090e63ad5d58148e"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/06.atlas",
+          "bytes": 106,
+          "sha256": "d462670c0ab180154117d79be7ac829818ae078f6a98d91fe248f5f02abded25"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/06.png",
+          "bytes": 8201,
+          "sha256": "bc9a248d2d528c1064551709661242b6b597cb053bd9cfb947a63a893fbfd1ae"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/07.atlas",
+          "bytes": 106,
+          "sha256": "d9c258cb6c41a4adca105e6117f2ed16e820da22f14b16d835c848780ca270da"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/07.png",
+          "bytes": 8583,
+          "sha256": "908d435a063352db90437813993641e58a86d7950d77cc4cbb98a950416bf56c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/08.atlas",
+          "bytes": 106,
+          "sha256": "6de115835834bbda3301bc73fede8140332a5f7c1f3492eff84f9033e56fd275"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/08.png",
+          "bytes": 8688,
+          "sha256": "97b39976b6a3a4ce0694887b70234c449990f293058866ae0cb801fc126bedec"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/09.atlas",
+          "bytes": 106,
+          "sha256": "37710a7e08d5c1a55166eaa5fbb872702a3ef2de4306c5dc79fd85357fc96ce6"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/09.png",
+          "bytes": 8404,
+          "sha256": "bd1693543287ea7eaa2bb5b6ac167c29a550f2d31fd5f29c5aee73748b5f0019"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/10.atlas",
+          "bytes": 106,
+          "sha256": "9941f900fe7c4e72217b489fc41434ed0ed9a108cb06642372544d36282edaf3"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/10.png",
+          "bytes": 8303,
+          "sha256": "710e9092a3722e1831b28a96485537e8a73771af48ffdb90f17a7ca606706d34"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/11.atlas",
+          "bytes": 106,
+          "sha256": "700b84be4d386376addfd4971460cf98003adc34c890311202226b737d3b4cbf"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/11.png",
+          "bytes": 12945,
+          "sha256": "a25fc9aa25a4c9d5a13e8cabebecbb16a1dff95c02fbabc6ba0a77681c37564d"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/12.atlas",
+          "bytes": 106,
+          "sha256": "ca5599c43b04a3197cc430d5f05a0443b0451c4e552a0078a6f3a52b43c10934"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/12.png",
+          "bytes": 8466,
+          "sha256": "4745c482555856512b26e3362cc37e22ede3fd9ad4f6e8d66fbf6154d7743279"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/13.atlas",
+          "bytes": 106,
+          "sha256": "7fe90afd03ceb9f6dff3d5f0e3f52e0e9c5a0f98707039556898c0bc2e07c33c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/13.png",
+          "bytes": 8477,
+          "sha256": "fa1c0883de7df16e3b374bc48d5462eefd2762a7723f189021d4c66b384bb7d5"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/14.atlas",
+          "bytes": 106,
+          "sha256": "1e66894b8cbc348c8cbb52b37f72d84ff6ca3b039d7d7625b82869f491661cc9"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/14.png",
+          "bytes": 8518,
+          "sha256": "566fe593c2632ee6cdfb15b09df5abf883af85139a80ac80422b2f0c5eef1390"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/15.atlas",
+          "bytes": 106,
+          "sha256": "57b4a72756b1471f1fd0fa4456d0624003f56bc7a9f0ba164abc0620ab539962"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/15.png",
+          "bytes": 7625,
+          "sha256": "a27d6b415d38d26133cdb1058c92a17d6341300f164d3d0209415d80e9e614b9"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/16.atlas",
+          "bytes": 106,
+          "sha256": "268475fd52f8d8e20b749a7598dd560ba35d544fcff13fffc7a92be9dc744a06"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/16.png",
+          "bytes": 7984,
+          "sha256": "10160ecab3d2d9e560ca47091c822de5b768b848ace499ebd78bf0c6a3751cbe"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/17.atlas",
+          "bytes": 106,
+          "sha256": "940b1107a9256b52933b7074bd7a72cb204a0426c041dd82e48eda2bd932b4fc"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/17.png",
+          "bytes": 8420,
+          "sha256": "87b0b35a34b6b7e7d7f1c39df3d1360dcc7734fb511a2d3af964afa24a27506d"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/18.atlas",
+          "bytes": 106,
+          "sha256": "1ac6f1f9b2dd0f247d273e06c755e5dcae1c6d89e70442bd5f25f664ee001c2a"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/18.png",
+          "bytes": 12343,
+          "sha256": "c9cad8a6bb5dde280f7858dc175937fc94c63a2b69483353796d706a9584b682"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/19.atlas",
+          "bytes": 106,
+          "sha256": "87ead6d585a6969ed8b10c86710780f4a3926396fdf47ad5e6758fe102b85f19"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/19.png",
+          "bytes": 8801,
+          "sha256": "9703ceb098951c8cd2dacf1c52eca91e0c8cad22de6a6d465fe8da9b7afc78dd"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/20.atlas",
+          "bytes": 106,
+          "sha256": "de9d1f3b4f7741dac6d00faa367d4fa8b02c99e7fb309570c2a4c455dc432169"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/20.png",
+          "bytes": 12867,
+          "sha256": "8a4ae66d79b38e82b5703f22c828a6fe6f48ee56496c02f8feaf4d6aa1b6450e"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/21.atlas",
+          "bytes": 106,
+          "sha256": "4b31b48b26c65e21fcc466896022c400d3ef26a5f7e5ad2f01413dfd0988e628"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/21.png",
+          "bytes": 8115,
+          "sha256": "2055847934924755540a46b9a1e3cf640dfa80ab05c3ea398e9fc3eba75ccd9a"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/22.atlas",
+          "bytes": 106,
+          "sha256": "5a14e2be527ef51eb6350fb9fb5640b7611a667d54e325200055676485dec59b"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/22.png",
+          "bytes": 8810,
+          "sha256": "2b625da7a3d926eeb50900f3828a592606d7d33a38db5f3444e3154d6f3da54d"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/23.atlas",
+          "bytes": 106,
+          "sha256": "f7159a62ca2e7767e898db0d83fba4e8912b57f97007893ea0d41bc2dffe9c05"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/23.png",
+          "bytes": 8120,
+          "sha256": "e2bec9e4686077da43830f5156916d6950014e0db2030f01c0769ec7c8c21a82"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/24.atlas",
+          "bytes": 106,
+          "sha256": "ded1f283120abd9e6d81c2c09035f06bba1974d615213b904650d16fa010067c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/24.png",
+          "bytes": 8400,
+          "sha256": "14e060f2e3c32b95a8d81614ca0e4a5588fa1f3c256c72ff119c371f9d1ebd2c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/25.atlas",
+          "bytes": 106,
+          "sha256": "67305fe2ff84e4d78186cdfd0172d208196751bb73fa02cae7b11cc2d17d654c"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/25.png",
+          "bytes": 8795,
+          "sha256": "0a4906f08690a571ff1b573d94aa3e3d624efeb69b9c6ca71bc3331b3abd26d0"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/26.atlas",
+          "bytes": 106,
+          "sha256": "a484a04a5e00a97d1af6b7f6b3e2170ae9cb851fa565b530b00afe662a2aa892"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/26.png",
+          "bytes": 8613,
+          "sha256": "b62613cfdff3b9eba74dcbadd8716308dd87c8acd7b674448c9af09e1ac96c2f"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/27.atlas",
+          "bytes": 106,
+          "sha256": "5ba64e9c96c13030bea32b3376c017d16a86cf161ea2b500bff4c5c42ffbaa3b"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/27.png",
+          "bytes": 8810,
+          "sha256": "2b625da7a3d926eeb50900f3828a592606d7d33a38db5f3444e3154d6f3da54d"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/28.atlas",
+          "bytes": 106,
+          "sha256": "3288db879c05e84eb81b781b80894fa9796fa1fc0225b2ba833dc89cf07bc745"
+        },
+        {
+          "path": "server/sites/default/pet/glasses/28.png",
+          "bytes": 8613,
+          "sha256": "b62613cfdff3b9eba74dcbadd8716308dd87c8acd7b674448c9af09e1ac96c2f"
+        },
+        {
+          "path": "server/sites/default/pet/hands/01.atlas",
+          "bytes": 206,
+          "sha256": "edb97fc76d7fee5f3108d39dbf31759f166329b6107733f8a808af4670e98b58"
+        },
+        {
+          "path": "server/sites/default/pet/hands/01.png",
+          "bytes": 3350,
+          "sha256": "72a7f0630072e36c3adbeaef55aa40f3007395b3fd14add330837bf593f8a38c"
+        },
+        {
+          "path": "server/sites/default/pet/hands/01_b.png",
+          "bytes": 3344,
+          "sha256": "f44608118ac81b2a89b22c985733d3dc2288b495a8aa548b62b14e78d6360d07"
+        },
+        {
+          "path": "server/sites/default/pet/hands/02.atlas",
+          "bytes": 206,
+          "sha256": "ed7ba50d52e8d94646185f1004054d53849492a7c7f480bc8231e349ebfa6c1e"
+        },
+        {
+          "path": "server/sites/default/pet/hands/02.png",
+          "bytes": 3413,
+          "sha256": "4d5f618754db4714510e0ccb26a2442593a9a69fadd9ed97a7cc3386d591815b"
+        },
+        {
+          "path": "server/sites/default/pet/hands/02_b.png",
+          "bytes": 3327,
+          "sha256": "8ac2037d8cf47e7aecc21be769071eeb438e51535562705e96ed307699175f48"
+        },
+        {
+          "path": "server/sites/default/pet/hands/03.atlas",
+          "bytes": 206,
+          "sha256": "d3b7daed1949ed5d8ae6323d4c3617be314df2a49180a91bb4292b2b42cfce50"
+        },
+        {
+          "path": "server/sites/default/pet/hands/03.png",
+          "bytes": 3567,
+          "sha256": "176ce66f6921c09287464c6ba605197fd0eb8fff55375e3bfb42f59a2174927c"
+        },
+        {
+          "path": "server/sites/default/pet/hands/03_b.png",
+          "bytes": 3462,
+          "sha256": "4a9567d7c60975d72b8ffdbf5d4d8bdd07c3b14fe8d731664a79c269f819fe06"
+        },
+        {
+          "path": "server/sites/default/pet/hands/04.atlas",
+          "bytes": 206,
+          "sha256": "8f43c4ae7c8ae647070085ced81958af20ea0a9237274ebc2ba385fa460189ea"
+        },
+        {
+          "path": "server/sites/default/pet/hands/04.png",
+          "bytes": 3526,
+          "sha256": "a5349ef03acea06037d8b6511ee006abe7cb11e7cdf5f55717584c18349d82ba"
+        },
+        {
+          "path": "server/sites/default/pet/hands/04_b.png",
+          "bytes": 3441,
+          "sha256": "87122b7f67b2a770075e24a8b438ba20e683064e2eded19794bc7137591ece69"
+        },
+        {
+          "path": "server/sites/default/pet/hands/05.atlas",
+          "bytes": 206,
+          "sha256": "7b052980e73a3f12694d439f4757d5e6f4e30b1824056164953a916a0e93ce97"
+        },
+        {
+          "path": "server/sites/default/pet/hands/05.png",
+          "bytes": 3486,
+          "sha256": "b85e1a56c47c1f2ba9cfa40beb02311bb1e72520488854924c5f3aaab3795d15"
+        },
+        {
+          "path": "server/sites/default/pet/hands/05_b.png",
+          "bytes": 3441,
+          "sha256": "7e7d7d884461ad89b7d2eb234dc4254944144e67441cff8fec6613aa5610df7c"
+        },
+        {
+          "path": "server/sites/default/pet/hands/06.atlas",
+          "bytes": 206,
+          "sha256": "1a89ca4a74b0794f18047b4204df2fe2aecda5ad7b9366249b4111b6c0dc11c7"
+        },
+        {
+          "path": "server/sites/default/pet/hands/06.png",
+          "bytes": 3558,
+          "sha256": "136f945431c4073f5c8226cdc943b5d2a299b5a6750a541e3ced9de92c4c335c"
+        },
+        {
+          "path": "server/sites/default/pet/hands/06_b.png",
+          "bytes": 3468,
+          "sha256": "271d6fd1d9acb7c883efb14cde0b6b15de82125b79fc2938d14a48a54f3b3d15"
+        },
+        {
+          "path": "server/sites/default/pet/hands/07.atlas",
+          "bytes": 206,
+          "sha256": "43671c8a404722baea50e5b7a63d19995bc8908b36705fffaecb8359ef38a849"
+        },
+        {
+          "path": "server/sites/default/pet/hands/07.png",
+          "bytes": 3403,
+          "sha256": "a7f11a3518812f5c8d9637cc480e1568f817aff485b035f7761735215304baf9"
+        },
+        {
+          "path": "server/sites/default/pet/hands/07_b.png",
+          "bytes": 3345,
+          "sha256": "3b3d896c452868b496374b6b9c1563528d0fa48455fa65cb66e716f9ecf8e3e3"
+        },
+        {
+          "path": "server/sites/default/pet/hands/08.atlas",
+          "bytes": 206,
+          "sha256": "ab34136b8a300f8d3a887855b1de4ccd2b27e1f909bb8a6e681c3e08c0aa7321"
+        },
+        {
+          "path": "server/sites/default/pet/hands/08.png",
+          "bytes": 3526,
+          "sha256": "a5349ef03acea06037d8b6511ee006abe7cb11e7cdf5f55717584c18349d82ba"
+        },
+        {
+          "path": "server/sites/default/pet/hands/08_b.png",
+          "bytes": 3441,
+          "sha256": "87122b7f67b2a770075e24a8b438ba20e683064e2eded19794bc7137591ece69"
+        },
+        {
+          "path": "server/sites/default/pet/hands/09.atlas",
+          "bytes": 206,
+          "sha256": "41946ba5d54287d41419a1a37911ae342004fd88fefb15d5a6497d037ce7e9a2"
+        },
+        {
+          "path": "server/sites/default/pet/hands/09.png",
+          "bytes": 3585,
+          "sha256": "e41729f9c723dc9b63e693f662c8331ff37d6c4ae727f7a511ad83cba742dc14"
+        },
+        {
+          "path": "server/sites/default/pet/hands/09_b.png",
+          "bytes": 3514,
+          "sha256": "c5fed293ee937f91488b3878d90f5e3f40d063b5792df05a22589f70bbc794c6"
+        },
+        {
+          "path": "server/sites/default/pet/hats/01.atlas",
+          "bytes": 105,
+          "sha256": "3e4e0dc733bcc146c6ebd2547584f9a4ff9174a1ffcebbc3070a6c5db1bf32ee"
+        },
+        {
+          "path": "server/sites/default/pet/hats/01.png",
+          "bytes": 29084,
+          "sha256": "04c458e50ebc19b20851343081b7b66c808d3d367eb3394954f35312ebade36b"
+        },
+        {
+          "path": "server/sites/default/pet/hats/02.atlas",
+          "bytes": 105,
+          "sha256": "28ba779f6c6d52195b8faa2a879dcef0ed6812a01c5f235badeedece940827d8"
+        },
+        {
+          "path": "server/sites/default/pet/hats/02.png",
+          "bytes": 30806,
+          "sha256": "eb8c1feaa26187d744e99630c2b854d6a64aec6e5d113c5ad81b7905236fb7e0"
+        },
+        {
+          "path": "server/sites/default/pet/hats/03.atlas",
+          "bytes": 105,
+          "sha256": "b04c645f5920850585d17bae88ed1904c86b561b8ab099e468acb97fd5eaf63f"
+        },
+        {
+          "path": "server/sites/default/pet/hats/03.png",
+          "bytes": 26645,
+          "sha256": "04499ec82b51565d3227e74d0ee8868c59baac23a0d5722079e7896393f5fa2a"
+        },
+        {
+          "path": "server/sites/default/pet/hats/04.atlas",
+          "bytes": 105,
+          "sha256": "60e277238cacdc140fd1c4c41fdb568342fa6f5d0149a7fed1159a45d7ecab8f"
+        },
+        {
+          "path": "server/sites/default/pet/hats/04.png",
+          "bytes": 29084,
+          "sha256": "04c458e50ebc19b20851343081b7b66c808d3d367eb3394954f35312ebade36b"
+        },
+        {
+          "path": "server/sites/default/pet/hats/05.atlas",
+          "bytes": 105,
+          "sha256": "19fcd97e0630d0027c0e1fc531802a67470451f85025d07bc4075e30f939bff0"
+        },
+        {
+          "path": "server/sites/default/pet/hats/05.png",
+          "bytes": 22523,
+          "sha256": "cbafbf2d0737f9eebedf846322c03f9672977fbe727c7bcde64888b88c7564dd"
+        },
+        {
+          "path": "server/sites/default/pet/hats/06.atlas",
+          "bytes": 105,
+          "sha256": "861a726bdf50ebdc90001f7baa63319916d0c9de2bcfa711b4297e17951f714f"
+        },
+        {
+          "path": "server/sites/default/pet/hats/06.png",
+          "bytes": 23647,
+          "sha256": "20a5af49171a91305d00626a23e789d520b550211f89c1e1484eea77f485bd4f"
+        },
+        {
+          "path": "server/sites/default/pet/hats/07.atlas",
+          "bytes": 105,
+          "sha256": "34b711cd2105110680855c8fc18895ac51d3285195241ac1caa313bc1d380a0b"
+        },
+        {
+          "path": "server/sites/default/pet/hats/07.png",
+          "bytes": 23767,
+          "sha256": "516ab42b5ab3084c72571b37e9ce45f98310d0f5aeb95246c25df39a0af09e2e"
+        },
+        {
+          "path": "server/sites/default/pet/hats/08.atlas",
+          "bytes": 105,
+          "sha256": "d2e96f7040b7cc8d9d67885d68588b07916d701c15ca113d0b121dc77df5f4cc"
+        },
+        {
+          "path": "server/sites/default/pet/hats/08.png",
+          "bytes": 21162,
+          "sha256": "065ef12bba51d7df0ca0529e6b143b63392bc2fbaeaab5b4f264a345d3a307f4"
+        },
+        {
+          "path": "server/sites/default/pet/hats/09.atlas",
+          "bytes": 105,
+          "sha256": "bf7ab6d886727732ad6bc09f252d016e513530debfa7ad923149280e80a2700c"
+        },
+        {
+          "path": "server/sites/default/pet/hats/09.png",
+          "bytes": 23364,
+          "sha256": "1ec49c48d1294e16e178978149c35ebdeaa6d7ebf0738b2cfd38219ed41bf61b"
+        },
+        {
+          "path": "server/sites/default/pet/hats/10.atlas",
+          "bytes": 105,
+          "sha256": "f543ae104a130687e3697518730148f934a6912f86090b595ed83f44104fb88e"
+        },
+        {
+          "path": "server/sites/default/pet/hats/10.png",
+          "bytes": 16677,
+          "sha256": "c5171ce73e203ec9f2ffa16cfab2bcb1faaf6495e17ef9c4b41d1e362e808038"
+        },
+        {
+          "path": "server/sites/default/pet/hats/11.atlas",
+          "bytes": 105,
+          "sha256": "dc16db47e5ce7981b4e9f16aae9aff5444dcb5cf120c073a9e09c9d2e6243284"
+        },
+        {
+          "path": "server/sites/default/pet/hats/11.png",
+          "bytes": 15083,
+          "sha256": "5ff8a5f3064eacd349ed4b976999639279db1138bbbdd0ac5650c6bc8a281eb2"
+        },
+        {
+          "path": "server/sites/default/pet/hats/12.atlas",
+          "bytes": 105,
+          "sha256": "555074b326b24aeffdb9d45e067f4b8986a4095ac8788347a931a0678a5fec01"
+        },
+        {
+          "path": "server/sites/default/pet/hats/12.png",
+          "bytes": 17626,
+          "sha256": "366b15e7ac68044204c616c9317be77b0fcc286f33d76d504a936053750e2151"
+        },
+        {
+          "path": "server/sites/default/pet/hats/13.atlas",
+          "bytes": 105,
+          "sha256": "89adc4de68d91a42253dcb4c33d3c6f87f2790f62b4ad57a56a20722f4894ce4"
+        },
+        {
+          "path": "server/sites/default/pet/hats/13.png",
+          "bytes": 21252,
+          "sha256": "c639810ad6dd922a13169b763491c9628d0ad7db22fba12d089e387845034468"
+        },
+        {
+          "path": "server/sites/default/pet/hats/14.atlas",
+          "bytes": 105,
+          "sha256": "93f3c78b6c9c59981bf425f0c74924667410de66153209f59e332c51a138ae14"
+        },
+        {
+          "path": "server/sites/default/pet/hats/14.png",
+          "bytes": 19863,
+          "sha256": "111af1f6a0311f43ed06086581a3503334034f6d34b915d726aa20bf3e19f8f9"
+        },
+        {
+          "path": "server/sites/default/pet/hats/15.atlas",
+          "bytes": 105,
+          "sha256": "f7a7fb577396c24b13c818980e0ec9a2ad626fc6748db5723e41a1289ce605ef"
+        },
+        {
+          "path": "server/sites/default/pet/hats/15.png",
+          "bytes": 19322,
+          "sha256": "23ff130d4f529d41588bf8375dd2a7b5fb1b95d4fa8983348a075a5cf7d8575b"
+        },
+        {
+          "path": "server/sites/default/pet/hats/16.atlas",
+          "bytes": 105,
+          "sha256": "f3a302e260f2b04d036d24e57aaece37f8c37b2c51653ff500bcef0922cdefa5"
+        },
+        {
+          "path": "server/sites/default/pet/hats/16.png",
+          "bytes": 19123,
+          "sha256": "6ed09c0d9fc0a2d52e3b95a174bb500a72d2886dfdb2708b00bed3413f5e903a"
+        },
+        {
+          "path": "server/sites/default/pet/hats/17.atlas",
+          "bytes": 105,
+          "sha256": "51e4bd462abf29938a91fa4ec03825936871f7de930a423efefe4189ab8d4d85"
+        },
+        {
+          "path": "server/sites/default/pet/hats/17.png",
+          "bytes": 22710,
+          "sha256": "633928c5d253b0a40c6a6eaf85725c4776d7cf20243b43ec9163ed7597d754c3"
+        },
+        {
+          "path": "server/sites/default/pet/hats/18.atlas",
+          "bytes": 105,
+          "sha256": "fd93255e2a00db4ed98f1f38fd7a88ac5e520fa963c945e049a36b420558df37"
+        },
+        {
+          "path": "server/sites/default/pet/hats/18.png",
+          "bytes": 24435,
+          "sha256": "788054c0f793e9608b0ef3d557bdf26cf9c5b4bf4a404cfc5048d4c0d4c66643"
+        },
+        {
+          "path": "server/sites/default/pet/hats/19.atlas",
+          "bytes": 105,
+          "sha256": "b61dac78c6fdb7623c58aaf6dda3b9c28ad1c09bee51fba4ae14e942d5e25f88"
+        },
+        {
+          "path": "server/sites/default/pet/hats/19.png",
+          "bytes": 24357,
+          "sha256": "fcbb9e96ce455c79a77eddf6d6aabf275d15b951c46d6a94f9ea058aafe1b739"
+        },
+        {
+          "path": "server/sites/default/pet/hats/20.atlas",
+          "bytes": 105,
+          "sha256": "a7f80759af48980984b04d953e30993f68f325176bc775e34d78ee54e53807ef"
+        },
+        {
+          "path": "server/sites/default/pet/hats/20.png",
+          "bytes": 25751,
+          "sha256": "b54eb7c4f9997b9a0a6b29581c88a97b7a8cee0a430b5a00b53e49e182f2f121"
+        },
+        {
+          "path": "server/sites/default/pet/hats/21.atlas",
+          "bytes": 105,
+          "sha256": "174ee3c785bfda8c53647f98c0d652cc662919bda448d9c72009b3715fd60ac2"
+        },
+        {
+          "path": "server/sites/default/pet/hats/21.png",
+          "bytes": 22642,
+          "sha256": "a6228e749d81eea501aad5c0c02b841eea9962b6bc02afdbed22732865434780"
+        },
+        {
+          "path": "server/sites/default/pet/hats/22.atlas",
+          "bytes": 105,
+          "sha256": "a2c316791eaeb9d4c0d14ce1a450160207ea96be09ec30f61e6418dea5303ac5"
+        },
+        {
+          "path": "server/sites/default/pet/hats/22.png",
+          "bytes": 26762,
+          "sha256": "de262b7be879a798e907949cff3a1bccf89c4bd05d8332ad60428f692e39c181"
+        },
+        {
+          "path": "server/sites/default/pet/hats/23.atlas",
+          "bytes": 105,
+          "sha256": "68acc54255b6eb643728206481b406123cfb130a58f0977d8cb25154758d6ae1"
+        },
+        {
+          "path": "server/sites/default/pet/hats/23.png",
+          "bytes": 25513,
+          "sha256": "07e10b918459924d98f78573220384a1280b29a239e68cc167fba2dcd599e7d2"
+        },
+        {
+          "path": "server/sites/default/pet/hats/24.atlas",
+          "bytes": 105,
+          "sha256": "da757a1d1f87374f84ef8cadb41361f7c3498b31bf51ae6fe22a50efc3d7f056"
+        },
+        {
+          "path": "server/sites/default/pet/hats/24.png",
+          "bytes": 22810,
+          "sha256": "cd3b2746db5db532adcb72ec100f99a5fe6705a92b0be7a7302212ccfeaff64c"
+        },
+        {
+          "path": "server/sites/default/pet/hats/25.atlas",
+          "bytes": 105,
+          "sha256": "f4949a213f0cd2cdbfdbd0c37b4dbab2a18d9afbe73ef3aff79fc7fd102f4a98"
+        },
+        {
+          "path": "server/sites/default/pet/hats/25.png",
+          "bytes": 24420,
+          "sha256": "c3f051fee5d4dec25b9fc9965cdb0d3fe9e0edbdc1632d93f08703692b7c1473"
+        },
+        {
+          "path": "server/sites/default/pet/hats/26.atlas",
+          "bytes": 105,
+          "sha256": "c8cf855d3c26cb332e2fe93038d5d6f56d653dc29098c50a87c725abc4ea7936"
+        },
+        {
+          "path": "server/sites/default/pet/hats/26.png",
+          "bytes": 22483,
+          "sha256": "f1b7e4f0617c878d9face27311c2b8239e8d47f5d4e60987d9b2d883e059c849"
+        },
+        {
+          "path": "server/sites/default/pet/hats/27.atlas",
+          "bytes": 105,
+          "sha256": "e6e76ac8402ff933a39622fb653743540895d917c27ea85b2ccfdcb7bbd72cad"
+        },
+        {
+          "path": "server/sites/default/pet/hats/27.png",
+          "bytes": 24858,
+          "sha256": "cdd71c7435f45c6b93ee731784c761dbbfd5f07bf27946ef29c3d835b6810720"
+        },
+        {
+          "path": "server/sites/default/pet/hats/28.atlas",
+          "bytes": 105,
+          "sha256": "acab440169dc1b638660edb5301af8f6e3b7939c1403cecff6432a1d33a68c15"
+        },
+        {
+          "path": "server/sites/default/pet/hats/28.png",
+          "bytes": 21990,
+          "sha256": "92ee8bec2f6eab8954995f3c325ee47c40545d855e003a549efe1e5ecb3e8ab7"
+        },
+        {
+          "path": "server/sites/default/pet/heads/01.atlas",
+          "bytes": 106,
+          "sha256": "6b2e052b5e28c5abdfee78e7d2241042bce8ec949736b3817e634ca5c3fedda1"
+        },
+        {
+          "path": "server/sites/default/pet/heads/01.png",
+          "bytes": 12209,
+          "sha256": "55f9a9efdc1a6a7471d6de3ca89385f00a2ff9dc3323ea0cdef795a186ab3f31"
+        },
+        {
+          "path": "server/sites/default/pet/heads/02.atlas",
+          "bytes": 106,
+          "sha256": "b301d42f2c5ffde877e70902b4ee06bf6ae4a38cbd3b51667cd2b5c9a727df32"
+        },
+        {
+          "path": "server/sites/default/pet/heads/02.png",
+          "bytes": 13118,
+          "sha256": "c87560fb4194c6e3f9b27275937fe3fb9853be4cdbe3047a179aeefd345e9477"
+        },
+        {
+          "path": "server/sites/default/pet/heads/03.atlas",
+          "bytes": 106,
+          "sha256": "5701826d04259f7ac93e6be20fea22558b0f103531719113b1ce423caa8eb932"
+        },
+        {
+          "path": "server/sites/default/pet/heads/03.png",
+          "bytes": 14362,
+          "sha256": "a3b6c7aae70ef99a12858413f5f8d424ee075ef5c5b623e64906c17677d148ea"
+        },
+        {
+          "path": "server/sites/default/pet/heads/04.atlas",
+          "bytes": 106,
+          "sha256": "cbf5c93b14ff8bf1e6d4906bf8e46d54fbb34ada0e7557f5d4696b2c6b59fdc8"
+        },
+        {
+          "path": "server/sites/default/pet/heads/04.png",
+          "bytes": 12460,
+          "sha256": "66a27716b5e8266a3f0d9155ef02ac0b4b161698b417e8486d4b1ea8aeeb1593"
+        },
+        {
+          "path": "server/sites/default/pet/heads/05.atlas",
+          "bytes": 106,
+          "sha256": "3859b366bef663c43778fa53b4219a9f606ebfe26e0068ed19d03029819d63bf"
+        },
+        {
+          "path": "server/sites/default/pet/heads/05.png",
+          "bytes": 12629,
+          "sha256": "ef18185e40f9256653db89e4ea7ac626441d46f657272377c3084a0bbc2b9b85"
+        },
+        {
+          "path": "server/sites/default/pet/legs/01.atlas",
+          "bytes": 204,
+          "sha256": "8143b2facd99ccb352a61855932cc26322bae048d829d1d6a31c01dc071c6808"
+        },
+        {
+          "path": "server/sites/default/pet/legs/01.png",
+          "bytes": 1379,
+          "sha256": "09ca98d0728cd434143f30adff741f22b7eb2bccb02794e55753a5af63775a93"
+        },
+        {
+          "path": "server/sites/default/pet/legs/01_b.png",
+          "bytes": 1172,
+          "sha256": "aeedbf7c3a2f305e1d9dcd6cf44f15e698e537e96cd6866651d7fb53dc62d755"
+        },
+        {
+          "path": "server/sites/default/pet/skeleton/All Characters.png",
+          "bytes": 287315,
+          "sha256": "83ef311c2850b101675eef806413663cefa0cae50c2f8e24fec0d0797a0118e7"
+        },
+        {
+          "path": "server/sites/default/pet/skeleton/Characters.atlas",
+          "bytes": 21462,
+          "sha256": "ff0fb3bedfd9770650c3f0ed0f3d8dd6d49cd453d37fbf3161fec842fb9f0111"
+        },
+        {
+          "path": "server/sites/default/pet/skeleton/Characters.json",
+          "bytes": 180067,
+          "sha256": "0912789584d19534621386e38ceb2fad965297f564912e34581815e65ae7edb8"
+        },
+        {
+          "path": "server/sites/default/pet/tails/02.atlas",
+          "bytes": 101,
+          "sha256": "7ca6635faafa4423876bdbde29370f3c8232a34d63efd601ae64246273a1c9c0"
+        },
+        {
+          "path": "server/sites/default/pet/tails/02.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/03.atlas",
+          "bytes": 101,
+          "sha256": "93bf5e18a00cd2339d5fc0c864a580935948d525b79495c3a445282651bfa436"
+        },
+        {
+          "path": "server/sites/default/pet/tails/03.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/04.atlas",
+          "bytes": 101,
+          "sha256": "c30915f594383118fa18cdbb6b891321e87022da0400c12b276347f74eacd621"
+        },
+        {
+          "path": "server/sites/default/pet/tails/04.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/05.atlas",
+          "bytes": 101,
+          "sha256": "561f2b8fa0d4a86ab1cefd6fef9293304ce4cb2bb9f3191b6dc2e766b2d7729e"
+        },
+        {
+          "path": "server/sites/default/pet/tails/05.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/06.atlas",
+          "bytes": 101,
+          "sha256": "efac7352f7a8078a31d3a7f903c6da9df22f42fe7b04ac89fa28f99f1c4fcee9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/06.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/07.atlas",
+          "bytes": 101,
+          "sha256": "fa79d90cc3f1ab730925633c76c16af4d38416fda0eb06765889e571bfc1d65d"
+        },
+        {
+          "path": "server/sites/default/pet/tails/07.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/08.atlas",
+          "bytes": 101,
+          "sha256": "a2489fd855b971262d5fcbfd90373c37591c498d1d70ccd8e9cd680e149c25c6"
+        },
+        {
+          "path": "server/sites/default/pet/tails/08.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/09.atlas",
+          "bytes": 101,
+          "sha256": "b0af133a6577b351fa4a83377f2f918d287b5e38a7475af4017155b944ac577b"
+        },
+        {
+          "path": "server/sites/default/pet/tails/09.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/10.atlas",
+          "bytes": 101,
+          "sha256": "f62a05ed330eb5baa4393b1287b5112ecba4405a90c9a6157740662debbf67d7"
+        },
+        {
+          "path": "server/sites/default/pet/tails/10.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/11.atlas",
+          "bytes": 101,
+          "sha256": "aa41ecdfa72fe421098cdf81f3a6c1c27d9f17d5ae796d3957e6a3fd34d22cd7"
+        },
+        {
+          "path": "server/sites/default/pet/tails/11.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/12.atlas",
+          "bytes": 101,
+          "sha256": "dcafef107a784ab818d10d654ca8198fee29c29ac6581ab8470c214123cdcc21"
+        },
+        {
+          "path": "server/sites/default/pet/tails/12.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/13.atlas",
+          "bytes": 101,
+          "sha256": "1c0fd242ba02dbc5b5ea8e05cb0fc09f06ca65da9cfdbfe25cde5e7b09d8fb75"
+        },
+        {
+          "path": "server/sites/default/pet/tails/13.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/14.atlas",
+          "bytes": 101,
+          "sha256": "8175017e6a2eeccd8eefb827d88624fc870b89071737cf69f3a060c7370c1e44"
+        },
+        {
+          "path": "server/sites/default/pet/tails/14.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/15.atlas",
+          "bytes": 101,
+          "sha256": "b962b3b83594d16b51ef0e0088cf6864f93152f8ab1830c5b94eacfd2724b6e8"
+        },
+        {
+          "path": "server/sites/default/pet/tails/15.png",
+          "bytes": 3289,
+          "sha256": "aea6fbdb141e414f76afc0f4f931f5929224f170b614554f5f3c9f9e6c37f091"
+        },
+        {
+          "path": "server/sites/default/pet/tails/16.atlas",
+          "bytes": 101,
+          "sha256": "a794a02757fdbfea796ba4a67ed273a4dbe98e713d386a278e0aa974fe5e6a3a"
+        },
+        {
+          "path": "server/sites/default/pet/tails/16.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/17.atlas",
+          "bytes": 101,
+          "sha256": "ad84e6ad712498e7722c69040ded10e61d9c4ce5ec08a7d221299d2e540b86eb"
+        },
+        {
+          "path": "server/sites/default/pet/tails/17.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/18.atlas",
+          "bytes": 101,
+          "sha256": "e4b47a97737d950502612d50b1b2967e0a877c7e9a09aee95bda25d8aa778a82"
+        },
+        {
+          "path": "server/sites/default/pet/tails/18.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/19.atlas",
+          "bytes": 101,
+          "sha256": "f39214676a54c85a1b0ee922875fb29e331bf18fdcde7d9504857c4bf7f92534"
+        },
+        {
+          "path": "server/sites/default/pet/tails/19.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/20.atlas",
+          "bytes": 101,
+          "sha256": "0fe9c46d5a3418267baeeef3e27f53dd5cc472a8c7f111be726812de6706e766"
+        },
+        {
+          "path": "server/sites/default/pet/tails/20.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/21.atlas",
+          "bytes": 101,
+          "sha256": "b0c00b18be4ee36cbeb5525052b229404090d9db1eb433207baa852b57720d59"
+        },
+        {
+          "path": "server/sites/default/pet/tails/21.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/22.atlas",
+          "bytes": 101,
+          "sha256": "25d2a160231b9a983749f53b836e6c4423fc98c42a0d13294aedf378769846b0"
+        },
+        {
+          "path": "server/sites/default/pet/tails/22.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/23.atlas",
+          "bytes": 101,
+          "sha256": "7336b07afd5d5baa818f5821de89f92700b819210bfe496814d1e6d48a1f6864"
+        },
+        {
+          "path": "server/sites/default/pet/tails/23.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/24.atlas",
+          "bytes": 101,
+          "sha256": "0735628bcd7621584b70979fc1e8a19b14e6c2a0766ff915adb46b6af276b45a"
+        },
+        {
+          "path": "server/sites/default/pet/tails/24.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/25.atlas",
+          "bytes": 101,
+          "sha256": "a6499c025e02d0279daa438b5c7bd8de1c247d2e8c8b471de169da78c7341ddd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/25.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/26.atlas",
+          "bytes": 101,
+          "sha256": "cc77deab5218fa5d84db2f0cd5b9185ee096dd323b2adfba26b1648dd3f4dd18"
+        },
+        {
+          "path": "server/sites/default/pet/tails/26.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/27.atlas",
+          "bytes": 101,
+          "sha256": "c4ce30ae07cef2fdb1ed902ffbcce83616fee724227767752d366a5b0acc41bd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/27.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/28.atlas",
+          "bytes": 101,
+          "sha256": "7acb300e69630bc97d32984b6a65f7929a153294d2e58c10263c63115b7d83f0"
+        },
+        {
+          "path": "server/sites/default/pet/tails/28.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/29.atlas",
+          "bytes": 101,
+          "sha256": "fb33404e21f8dacb0cc169c3fc5091deb672d34c0b975b47967ae9ecfc7b58ae"
+        },
+        {
+          "path": "server/sites/default/pet/tails/29.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/30.atlas",
+          "bytes": 101,
+          "sha256": "4ff9fe54d577b0c0aec8fdb19aac79b8405272e80b1b5089fa5d16f159da9bc1"
+        },
+        {
+          "path": "server/sites/default/pet/tails/30.png",
+          "bytes": 2515,
+          "sha256": "7998343da2628d71987410e603db57a6708b375171d1d3d1acafe471e27791dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/31.atlas",
+          "bytes": 101,
+          "sha256": "63ea3931c68b0b1289e8d33b38d8762668d170b3aca83bc88b11d781eea5b803"
+        },
+        {
+          "path": "server/sites/default/pet/tails/31.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/32.atlas",
+          "bytes": 101,
+          "sha256": "883e095a180820937bc12f7ad7d2c9152b29f372abaf08d31ab894c37c265d14"
+        },
+        {
+          "path": "server/sites/default/pet/tails/32.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/33.atlas",
+          "bytes": 101,
+          "sha256": "780c8cc8bd750b5ddd5eabba67424bbf3cf4b19d4aa8916340aa3318df6dad89"
+        },
+        {
+          "path": "server/sites/default/pet/tails/33.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/34.atlas",
+          "bytes": 101,
+          "sha256": "8bd3f7ecbf23597e48cdda114a3427c6b877442f07cdeea19de11eb968ae27dd"
+        },
+        {
+          "path": "server/sites/default/pet/tails/34.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/35.atlas",
+          "bytes": 101,
+          "sha256": "1701b3ba12978eb71431e4d098957c1bba95d8d5e2ea6e695d02da8b887cd186"
+        },
+        {
+          "path": "server/sites/default/pet/tails/35.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/36.atlas",
+          "bytes": 101,
+          "sha256": "9eb6931ad674a7e7da02adcd761dc3cb4e80c482fe7a2e9ccc7e1369dccc0b16"
+        },
+        {
+          "path": "server/sites/default/pet/tails/36.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/37.atlas",
+          "bytes": 101,
+          "sha256": "e13c6cdf3445884f343c16d286169bce8edca31069ac22daed7b4883dead82bb"
+        },
+        {
+          "path": "server/sites/default/pet/tails/37.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/38.atlas",
+          "bytes": 101,
+          "sha256": "13f32eee4c594f3016f05f4a19b599d6c33c463c0094a9136bc7aa230b23b34e"
+        },
+        {
+          "path": "server/sites/default/pet/tails/38.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/39.atlas",
+          "bytes": 101,
+          "sha256": "83874d2f75ae6869d6b04f42b72f03ea9753056c6940fa9b68d6b8ab17fcb171"
+        },
+        {
+          "path": "server/sites/default/pet/tails/39.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/40.atlas",
+          "bytes": 101,
+          "sha256": "a66e25443604bf1e5267b90e670ae03ba12f3364b1da7c97efbf9eb701d9910a"
+        },
+        {
+          "path": "server/sites/default/pet/tails/40.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/41.atlas",
+          "bytes": 101,
+          "sha256": "51d4000298306bb59072fcf1855e22b94017356a78e3b5664a40ef75389aa180"
+        },
+        {
+          "path": "server/sites/default/pet/tails/41.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/42.atlas",
+          "bytes": 101,
+          "sha256": "20b06659a65c8c483ca6d31a4c0505ad5c0487f0ebd59f93d73b343deef896c8"
+        },
+        {
+          "path": "server/sites/default/pet/tails/42.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/43.atlas",
+          "bytes": 101,
+          "sha256": "ca4a826a120fa0c346fac32a66e6ac624910aed7572d0fb5c9d40fc7755e4594"
+        },
+        {
+          "path": "server/sites/default/pet/tails/43.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/44.atlas",
+          "bytes": 101,
+          "sha256": "4b6d2616a7b438aa48135318b9d014f4b4d6a0859670631c3d29d59409cb223f"
+        },
+        {
+          "path": "server/sites/default/pet/tails/44.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/45.atlas",
+          "bytes": 101,
+          "sha256": "809b88070349a2b7979bcde2944705de80ab11dcfca9856f3434f929592bd3c1"
+        },
+        {
+          "path": "server/sites/default/pet/tails/45.png",
+          "bytes": 2662,
+          "sha256": "fb4fbd9dc8329a37eb1035d4cddf61ca3ea175e46614736f1cbba3781e6dcec9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/46.atlas",
+          "bytes": 101,
+          "sha256": "f441a7bb8a489a508aed73c459ae2784f347b65ea1387682f239dbf05e9d3ca9"
+        },
+        {
+          "path": "server/sites/default/pet/tails/46.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/47.atlas",
+          "bytes": 101,
+          "sha256": "6f4b960aef93df9ad44cc4036bd58a8a3dfb2d16a24c894dd18baf06711d3a26"
+        },
+        {
+          "path": "server/sites/default/pet/tails/47.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/48.atlas",
+          "bytes": 101,
+          "sha256": "bf55e0f85a69938fda9616c0646d92ade43e7f23fb04b489ed6045cf0f3821ae"
+        },
+        {
+          "path": "server/sites/default/pet/tails/48.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/49.atlas",
+          "bytes": 101,
+          "sha256": "1502d2096db7f88dc65226356d20e7888d4965f7d693e93b16e483c4af433965"
+        },
+        {
+          "path": "server/sites/default/pet/tails/49.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/50.atlas",
+          "bytes": 101,
+          "sha256": "ffea6466afd52b74591ab1b97fda0332c2ba66cf7cbb5550d7dad6495b257905"
+        },
+        {
+          "path": "server/sites/default/pet/tails/50.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/51.atlas",
+          "bytes": 101,
+          "sha256": "0e2498aa0e22ad9f118ed841f598d3eab8361f370994aa1c4e1e0bd2d94b02a6"
+        },
+        {
+          "path": "server/sites/default/pet/tails/51.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/52.atlas",
+          "bytes": 101,
+          "sha256": "8789b7890459bde69c85a7ce4f799bf0e1745dbf93527c2f78b5bb562face07d"
+        },
+        {
+          "path": "server/sites/default/pet/tails/52.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/53.atlas",
+          "bytes": 101,
+          "sha256": "6c4d6935dc5aea2f31596a078af1490c0811b77b1408ea937dead05ffc963423"
+        },
+        {
+          "path": "server/sites/default/pet/tails/53.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/54.atlas",
+          "bytes": 101,
+          "sha256": "219e4ee5fe9ff0ca9606c90008113fa01399a7d45c015a78eec65cc55740dc02"
+        },
+        {
+          "path": "server/sites/default/pet/tails/54.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/55.atlas",
+          "bytes": 101,
+          "sha256": "6f05df70011ab5c99c60d2b35c53f0e2fcb26641c0b83a34e54b3ba728d0bea5"
+        },
+        {
+          "path": "server/sites/default/pet/tails/55.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/56.atlas",
+          "bytes": 101,
+          "sha256": "534540aa690e915119d7008bef8877bb92b96b819535872ce0ee96db9ecdd70b"
+        },
+        {
+          "path": "server/sites/default/pet/tails/56.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/57.atlas",
+          "bytes": 101,
+          "sha256": "87d58d315b0c9d3aaf6bd9f1b9dab225b982192975d577eb93e6c6db13ed0434"
+        },
+        {
+          "path": "server/sites/default/pet/tails/57.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/58.atlas",
+          "bytes": 101,
+          "sha256": "9cf242779bd4b380ab8e7cbe62f718ddc46e0477ad31a2a6eb46b48db722b285"
+        },
+        {
+          "path": "server/sites/default/pet/tails/58.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/59.atlas",
+          "bytes": 101,
+          "sha256": "1c9afc10d0223b0c36d945ef7e5ed6215aa3586edf126a39ee5abf20220dcc57"
+        },
+        {
+          "path": "server/sites/default/pet/tails/59.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/tails/60.atlas",
+          "bytes": 101,
+          "sha256": "6f41f22f43f2cd7187dff86f06c1fdd1032078ca876c0ab566a8df356aec2f85"
+        },
+        {
+          "path": "server/sites/default/pet/tails/60.png",
+          "bytes": 2718,
+          "sha256": "bccabb9380d4dc91ba3daef43ef6834a4ea011e068e97244ccc84f1873bc9af4"
+        },
+        {
+          "path": "server/sites/default/pet/weapons/01.atlas",
+          "bytes": 228,
+          "sha256": "1782b0c0b5f7028986d05f2868d2e19ba3e16f80b8a4ae48783baa5bf4a866de"
+        },
+        {
+          "path": "server/sites/default/pet/weapons/candy.png",
+          "bytes": 23111,
+          "sha256": "985e4dd23e672f62acf8e7901d197e5ac8fb715247e719db792e6caa564bd676"
+        },
+        {
+          "path": "server/sites/default/pet/weapons/umbrella.png",
+          "bytes": 21385,
+          "sha256": "4a3c9b707c15c500b4cad538a0405d5122ecc5291966d76e03d3ba084ff5fa6e"
+        }
+      ],
+      "suggestedAction": "remove-after-aa-avatar-cutover-and-reference-scan"
+    },
+    {
+      "root": "client/packages/bone-doll/assets",
+      "kind": "legacy-bone-doll-source",
+      "consumers": [
+        "BoneDoll demo/editor"
+      ],
+      "files": 36,
+      "bytes": 171464,
+      "fileHashes": [
+        {
+          "path": "client/packages/bone-doll/assets/base-grid-preview.png",
+          "bytes": 17435,
+          "sha256": "1076c7c75386b7299ad6947659476144f318b757e3c5ca73bd100b97c4d5abf8"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/base-grid.json",
+          "bytes": 862,
+          "sha256": "e2f8eba691830434fe9ae85f65bf17c5795c02985fc4e469b2ff14311837a9a1"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/palette.json",
+          "bytes": 602,
+          "sha256": "d6758e18aa83e0d2bf8c0b678dd57e26eb085a65ed6bac823d50e8597b07ac9a"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armL/down.png",
+          "bytes": 122,
+          "sha256": "e07e0f42bedfb93a6f7d110c267ef40345f3e2e59b2dfd6ac363b679e649a611"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armL/right.png",
+          "bytes": 123,
+          "sha256": "be0f7022a2849316dcbfb768086d6b2c49c7940541b223658cfabf3dfcc5eb0f"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armL/up.png",
+          "bytes": 122,
+          "sha256": "e07e0f42bedfb93a6f7d110c267ef40345f3e2e59b2dfd6ac363b679e649a611"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armR/down.png",
+          "bytes": 122,
+          "sha256": "5143e926865be01350dd549d5065e2a46e7f3f2754a39867a344167af2e01f6e"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armR/right.png",
+          "bytes": 123,
+          "sha256": "26b63d1a32b4c061ae1749163f8b848b09c7dcc1daf1972cb6c14ca8cb247a8c"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/armR/up.png",
+          "bytes": 122,
+          "sha256": "5143e926865be01350dd549d5065e2a46e7f3f2754a39867a344167af2e01f6e"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/cape/red/down.png",
+          "bytes": 135,
+          "sha256": "2b09a19209bb4f788c5d5f9057d68a2cad82991398c6201f8b74bab0255eadbc"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/cape/red/right.png",
+          "bytes": 136,
+          "sha256": "05f7bb4f2882759fa68933e465f6090f0510b8a4b3b055ac9499dafe53be65bb"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/cape/red/up.png",
+          "bytes": 135,
+          "sha256": "2b09a19209bb4f788c5d5f9057d68a2cad82991398c6201f8b74bab0255eadbc"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/face/down.png",
+          "bytes": 119,
+          "sha256": "ad53803b9f0bef865ab5907c55052000682168bdff17332593ffae06eb8e0e2b"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/face/right.png",
+          "bytes": 122,
+          "sha256": "5709bb05ff339e6cd02b75eeef6b202461e5d67488b9d43da4269d48e4c886e7"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/hat/kerchief/down.png",
+          "bytes": 155,
+          "sha256": "99d2f7a24f5e739a1fda20053d0ea6096f73b8f3e003c6061e91a067ff783b5d"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/hat/kerchief/right.png",
+          "bytes": 155,
+          "sha256": "e7b2436cd9aa7dd8debdafcd0caf1db9376032025aad2339338a5b4118dfe5d8"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/hat/kerchief/up.png",
+          "bytes": 155,
+          "sha256": "99d2f7a24f5e739a1fda20053d0ea6096f73b8f3e003c6061e91a067ff783b5d"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/head/down.png",
+          "bytes": 146,
+          "sha256": "d22f014899072eeecc4ec774a35e5bb052aef10a591d171da8c82325cf40360c"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/head/right.png",
+          "bytes": 143,
+          "sha256": "d7e883d184fb2301816a290cd94a845bc2bd30850abcc217c91cd2b0a4560e8b"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/head/up.png",
+          "bytes": 146,
+          "sha256": "d22f014899072eeecc4ec774a35e5bb052aef10a591d171da8c82325cf40360c"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legL/down.png",
+          "bytes": 122,
+          "sha256": "4c5949947f36e45b4cbfee51a26ab95898fed6625c2d25d100ce0f29cb7025cb"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legL/right.png",
+          "bytes": 122,
+          "sha256": "eda058bd042cdb9b22d018d5031f3c03ad01594c86f60ce709e774c01c3a6b2d"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legL/up.png",
+          "bytes": 122,
+          "sha256": "4c5949947f36e45b4cbfee51a26ab95898fed6625c2d25d100ce0f29cb7025cb"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legR/down.png",
+          "bytes": 121,
+          "sha256": "32ec39c0d891ff6aa47f3b7672c9db7f94f719d0853b8e3a578076e99990a984"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legR/right.png",
+          "bytes": 121,
+          "sha256": "be3eb5ba4e8e8972c4c7083f84dabdb100cd5ffa03a9f307ded3badaebb80098"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/legR/up.png",
+          "bytes": 121,
+          "sha256": "32ec39c0d891ff6aa47f3b7672c9db7f94f719d0853b8e3a578076e99990a984"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/torso/down.png",
+          "bytes": 121,
+          "sha256": "c4eb4c13b7b15fe60a714c47dd4d8345b9e29accd43b4799045759e97af0b981"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/torso/right.png",
+          "bytes": 130,
+          "sha256": "4cdff2969cf1df207bf6e9c79efd3d71431302fdae1f663bba1d1e3d25a76e87"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/torso/up.png",
+          "bytes": 121,
+          "sha256": "c4eb4c13b7b15fe60a714c47dd4d8345b9e29accd43b4799045759e97af0b981"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/weapon/sword-wood/down.png",
+          "bytes": 143,
+          "sha256": "1d51c2ff43eb093dd31533cf2bed38194997188e951ee184cc302ac665eb9834"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/weapon/sword-wood/right.png",
+          "bytes": 143,
+          "sha256": "9dc08d7f831bb2108ff84b048c5ad35f4326b960950a4e6ab43f6b3a519c288e"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/parts/weapon/sword-wood/up.png",
+          "bytes": 143,
+          "sha256": "b34da05bef45ccb9799e7557593298bdd0c05892a61ff8313d99cbba9f2ee5cb"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/skeleton.json",
+          "bytes": 17151,
+          "sha256": "ca5ee79da227b530054aeba3e882eb4d80be9d7d14e41f96d6f6197f905a90f5"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/spine/doll.atlas",
+          "bytes": 1216,
+          "sha256": "17fd825c4f2e2c6b14a00b48bd307dc1c25b5d0160cc3ec278f4728c77dcfc8f"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/spine/doll.json",
+          "bytes": 129882,
+          "sha256": "3cc6c22f2339e3fc1318798f900d78589f48a17f4a9820e1968b546ad45c47a8"
+        },
+        {
+          "path": "client/packages/bone-doll/assets/spine/doll.png",
+          "bytes": 505,
+          "sha256": "a1dd3ab5e94a88136a3dcab2b3560b7d5d8d851421f9e28c8146abe47767a7be"
+        }
+      ],
+      "suggestedAction": "remove-after-aa-avatar-cutover-and-reference-scan"
+    },
+    {
+      "root": "client/src/underlay-ui/public/pet/doll2",
+      "kind": "legacy-bone-doll-runtime",
+      "consumers": [
+        "underlay UserAvatar via DollAvatar"
+      ],
+      "files": 31,
+      "bytes": 21564,
+      "fileHashes": [
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/palette.json",
+          "bytes": 602,
+          "sha256": "d6758e18aa83e0d2bf8c0b678dd57e26eb085a65ed6bac823d50e8597b07ac9a"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armL/down.png",
+          "bytes": 122,
+          "sha256": "e07e0f42bedfb93a6f7d110c267ef40345f3e2e59b2dfd6ac363b679e649a611"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armL/right.png",
+          "bytes": 123,
+          "sha256": "be0f7022a2849316dcbfb768086d6b2c49c7940541b223658cfabf3dfcc5eb0f"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armL/up.png",
+          "bytes": 122,
+          "sha256": "e07e0f42bedfb93a6f7d110c267ef40345f3e2e59b2dfd6ac363b679e649a611"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armR/down.png",
+          "bytes": 122,
+          "sha256": "5143e926865be01350dd549d5065e2a46e7f3f2754a39867a344167af2e01f6e"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armR/right.png",
+          "bytes": 123,
+          "sha256": "26b63d1a32b4c061ae1749163f8b848b09c7dcc1daf1972cb6c14ca8cb247a8c"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/armR/up.png",
+          "bytes": 122,
+          "sha256": "5143e926865be01350dd549d5065e2a46e7f3f2754a39867a344167af2e01f6e"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/cape/red/down.png",
+          "bytes": 135,
+          "sha256": "2b09a19209bb4f788c5d5f9057d68a2cad82991398c6201f8b74bab0255eadbc"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/cape/red/right.png",
+          "bytes": 136,
+          "sha256": "05f7bb4f2882759fa68933e465f6090f0510b8a4b3b055ac9499dafe53be65bb"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/cape/red/up.png",
+          "bytes": 135,
+          "sha256": "2b09a19209bb4f788c5d5f9057d68a2cad82991398c6201f8b74bab0255eadbc"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/face/down.png",
+          "bytes": 119,
+          "sha256": "ad53803b9f0bef865ab5907c55052000682168bdff17332593ffae06eb8e0e2b"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/face/right.png",
+          "bytes": 122,
+          "sha256": "5709bb05ff339e6cd02b75eeef6b202461e5d67488b9d43da4269d48e4c886e7"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/hat/kerchief/down.png",
+          "bytes": 155,
+          "sha256": "99d2f7a24f5e739a1fda20053d0ea6096f73b8f3e003c6061e91a067ff783b5d"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/hat/kerchief/right.png",
+          "bytes": 155,
+          "sha256": "e7b2436cd9aa7dd8debdafcd0caf1db9376032025aad2339338a5b4118dfe5d8"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/hat/kerchief/up.png",
+          "bytes": 155,
+          "sha256": "99d2f7a24f5e739a1fda20053d0ea6096f73b8f3e003c6061e91a067ff783b5d"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/head/down.png",
+          "bytes": 146,
+          "sha256": "d22f014899072eeecc4ec774a35e5bb052aef10a591d171da8c82325cf40360c"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/head/right.png",
+          "bytes": 143,
+          "sha256": "d7e883d184fb2301816a290cd94a845bc2bd30850abcc217c91cd2b0a4560e8b"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/head/up.png",
+          "bytes": 146,
+          "sha256": "d22f014899072eeecc4ec774a35e5bb052aef10a591d171da8c82325cf40360c"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legL/down.png",
+          "bytes": 122,
+          "sha256": "4c5949947f36e45b4cbfee51a26ab95898fed6625c2d25d100ce0f29cb7025cb"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legL/right.png",
+          "bytes": 122,
+          "sha256": "eda058bd042cdb9b22d018d5031f3c03ad01594c86f60ce709e774c01c3a6b2d"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legL/up.png",
+          "bytes": 122,
+          "sha256": "4c5949947f36e45b4cbfee51a26ab95898fed6625c2d25d100ce0f29cb7025cb"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legR/down.png",
+          "bytes": 121,
+          "sha256": "32ec39c0d891ff6aa47f3b7672c9db7f94f719d0853b8e3a578076e99990a984"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legR/right.png",
+          "bytes": 121,
+          "sha256": "be3eb5ba4e8e8972c4c7083f84dabdb100cd5ffa03a9f307ded3badaebb80098"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/legR/up.png",
+          "bytes": 121,
+          "sha256": "32ec39c0d891ff6aa47f3b7672c9db7f94f719d0853b8e3a578076e99990a984"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/torso/down.png",
+          "bytes": 121,
+          "sha256": "c4eb4c13b7b15fe60a714c47dd4d8345b9e29accd43b4799045759e97af0b981"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/torso/right.png",
+          "bytes": 130,
+          "sha256": "4cdff2969cf1df207bf6e9c79efd3d71431302fdae1f663bba1d1e3d25a76e87"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/torso/up.png",
+          "bytes": 121,
+          "sha256": "c4eb4c13b7b15fe60a714c47dd4d8345b9e29accd43b4799045759e97af0b981"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/weapon/sword-wood/down.png",
+          "bytes": 143,
+          "sha256": "1d51c2ff43eb093dd31533cf2bed38194997188e951ee184cc302ac665eb9834"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/weapon/sword-wood/right.png",
+          "bytes": 143,
+          "sha256": "9dc08d7f831bb2108ff84b048c5ad35f4326b960950a4e6ab43f6b3a519c288e"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/parts/weapon/sword-wood/up.png",
+          "bytes": 143,
+          "sha256": "b34da05bef45ccb9799e7557593298bdd0c05892a61ff8313d99cbba9f2ee5cb"
+        },
+        {
+          "path": "client/src/underlay-ui/public/pet/doll2/skeleton.json",
+          "bytes": 17151,
+          "sha256": "ca5ee79da227b530054aeba3e882eb4d80be9d7d14e41f96d6f6197f905a90f5"
+        }
+      ],
+      "suggestedAction": "remove-after-aa-avatar-cutover-and-reference-scan"
+    }
+  ],
+  "knownCodeReferences": [
+    "client/packages/shared/src/avatar/SpineAvatarRenderer.ts",
+    "client/src/loader-ui/src/lib/avatar/ResourceManager.ts",
+    "client/src/web-ui/src/infrastructure/account/avatarConfigAdapter.ts",
+    "client/src/underlay-ui/src/lib/avatar/UserAvatar.ts",
+    "client/src/underlay-ui/src/lib/avatar/DollAvatar.ts"
+  ],
+  "knownBuildReferences": [
+    "client/src/underlay-ui/vite.config.ts publicDir",
+    "client/src/loader-ui/vite.config.ts /pet proxy",
+    "pet-custom-system/server/routes/publish.ts"
+  ],
+  "databaseReferences": {
+    "status": "unverified",
+    "requiredScan": [
+      "member_profile.avatar_data",
+      "member_profile.avatar_snapshot",
+      "avatar blob pointers",
+      "release manifests",
+      "last-good graphs"
+    ]
+  }
+}

@@ -4,7 +4,6 @@ import { LogOut, RefreshCw, Coins, Crown, Gift } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { Button } from '@/component-library';
 import { requestCreditsTab } from '@/app/scenes/credits/creditsSceneEvents';
-import { DEFAULT_AI00_S_BASE_URL } from '@/infrastructure/config/constants';
 import {
   ConfigPageLayout,
   ConfigPageContent,
@@ -20,8 +19,7 @@ import {
 import DeviceBindingSection from './DeviceBindingSection';
 import ChatHistoryBackupSection from './ChatHistoryBackupSection';
 import { ProfileEditSection } from './ProfileEditSection';
-import { setBaseUrlResolver } from '@/infrastructure/account/avatarConfigAdapter';
-import { getMemberProfile } from '@/infrastructure/account/api';
+import { getMemberProfile, getMyProfile, type MemberProfileV1Response } from '@/infrastructure/account/api';
 
 interface UsageWindow {
   used: number;
@@ -52,13 +50,14 @@ interface AiMeData {
   birthdate?: string | null;
   gender?: string | null;
   preferred_language?: string | null;
-  avatar_data?: string | null;
 }
 
 const AccountConfig: React.FC = () => {
   const { t } = useTranslation('settings/account');
   const [authInfo, setAuthInfo] = useState<{ username?: string; plan_tier?: string } | null>(null);
   const [meData, setMeData] = useState<AiMeData | null>(null);
+  const [profile, setProfile] = useState<MemberProfileV1Response>();
+  const [profileError, setProfileError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const tier = authInfo?.plan_tier ? mapPlanTierToDisplay(authInfo.plan_tier) : null;
@@ -75,13 +74,9 @@ const AccountConfig: React.FC = () => {
       // ignore
     }
 
-    // Step 2: 注入 baseUrl resolver 给 ResourceManager(单例,内部会缓存)
+    // Step 2: 账号额度与新版资料分别加载，旧头像路径不再参与。
     try {
-      const { configManager } = await import('@/infrastructure/config/services/ConfigManager');
-      const url = (await configManager.getConfig<string>('app.ai00_s_base_url')) || DEFAULT_AI00_S_BASE_URL;
-      setBaseUrlResolver(async () => url);
-
-      // Step 3: 使用 getMemberProfile 走标准 API
+      // 使用 getMemberProfile 走标准 API
       // token 和 baseUrl 由 fetchWithAuth 内部处理(401 自动 refresh + 重试)
       const profile = await getMemberProfile();
       const m = profile.member || ({} as Record<string, unknown>);
@@ -106,14 +101,22 @@ const AccountConfig: React.FC = () => {
         birthdate: (m.birthdate as string | null) ?? null,
         gender: (m.gender as string | null) ?? null,
         preferred_language: (m.preferred_language as string | null) ?? null,
-        avatar_data: (m.avatar_data as string | null) ?? null,
       };
       setMeData(data);
       if (data.plan_tier) {
         setAuthInfo(prev => ({ ...prev, plan_tier: data.plan_tier, username: data.username || prev?.username }));
       }
     } catch {
-      // ignore (未登录或 token 失效)
+      // 未登录或额度接口失败时仍允许单独加载资料。
+    }
+
+    try {
+      const nextProfile = await getMyProfile();
+      setProfile(nextProfile);
+      setProfileError('');
+    } catch (reason) {
+      setProfile(undefined);
+      setProfileError(reason instanceof Error ? reason.message : String(reason));
     }
   };
 
@@ -213,24 +216,24 @@ const AccountConfig: React.FC = () => {
           </ConfigPageRow>
         </ConfigPageSection>
 
-        {meData && (
-          <ConfigPageSection title={t('profileEdit.title', { defaultValue: 'Edit Profile' })}>
+        <ConfigPageSection title={t('profileEdit.title', { defaultValue: 'Edit Profile' })}>
+          {profile ? (
             <ProfileEditSection
-              initialProfile={{
-                nickname: meData.nickname,
-                bio: meData.bio,
-                phone: meData.phone,
-                location: meData.location,
-                website: meData.website,
-                birthdate: meData.birthdate,
-                gender: meData.gender,
-                preferred_language: meData.preferred_language,
-                avatar_data: meData.avatar_data,
-              }}
+              key={profile.avatarRevision}
+              profile={profile}
+              details={meData ?? undefined}
               onUpdated={loadInfo}
             />
-          </ConfigPageSection>
-        )}
+          ) : (
+            <div className="ai00-x-account-config__profile-error" role="alert">
+              <p>{t('profileEdit.loadFailed', { defaultValue: 'Could not load your profile.' })}</p>
+              {profileError && <p className="ai00-x-account-config__value">{profileError}</p>}
+              <Button variant="secondary" size="small" onClick={handleRefresh} disabled={loading}>
+                {t('profileEdit.retry', { defaultValue: 'Retry' })}
+              </Button>
+            </div>
+          )}
+        </ConfigPageSection>
 
         {meData?.rate_limits && (
           <ConfigPageSection

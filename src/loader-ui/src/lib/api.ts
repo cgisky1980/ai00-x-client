@@ -3,6 +3,7 @@ import { getMachineCode, getDeviceName } from "./auth";
 import { fetchWithAuth, AuthError, getInternalToken } from "./fetchWithAuth";
 import { solvePow, type ChallengeResponse } from "./pow";
 import { isApiError, unwrapApiResponse, type ApiError } from "@ai00-x/shared";
+import type { AvatarProfilePatch, AvatarProfilePatchResponse } from "aa-avatar-host";
 export type { ApiError };
 
 // P4-L2: 设备绑定错误码
@@ -95,8 +96,6 @@ export interface MemberProfileResponse {
     created_at: string;
     invite_code?: string;
     invite_by?: number | null;
-    // P3-14: 扩展资料字段（可选，未设置时为 null）
-    avatar_data?: string | null;
     nickname?: string | null;
     bio?: string | null;
     phone?: string | null;
@@ -118,7 +117,6 @@ export interface MemberProfileResponse {
 
 // /ai00-s/api/ai/profile_update 请求字段（任意子集）
 export interface ProfileUpdateFields {
-  avatar_data?: string;
   nickname?: string;
   bio?: string;
   phone?: string;
@@ -133,7 +131,6 @@ export interface ProfileUpdateFields {
 
 // /ai00-s/api/ai/profile_update 返回的 profile 数据
 export interface ProfileUpdateResponse {
-  avatar_data: string | null;
   nickname: string | null;
   bio: string | null;
   phone: string | null;
@@ -153,6 +150,104 @@ export interface VerifyResponse {
   email: string;
   created_at: string;
 }
+
+/** Strict profile shape returned by GET /api/v1/me/profile. */
+export interface MemberProfileV1Response {
+  memberId: number;
+  username: string;
+  email: string;
+  planTier: string;
+  createdAt: string;
+  nickname: string | null;
+  bio: string | null;
+  avatarData: string | null;
+  avatarSnapshot: string | null;
+  avatarRevision: number;
+  avatarSetupRequired: boolean;
+  profileTheme: string | null;
+  location: string | null;
+  website: string | null;
+  coverPath: string | null;
+}
+
+export type ProfilePatchFields = Partial<{
+  expectedAvatarRevision: number;
+  nickname: string | null;
+  bio: string | null;
+  avatarData: AvatarProfilePatch['avatarData'] | null;
+  avatarGraph: AvatarProfilePatch['avatarGraph'] | null;
+  avatarSnapshot: string | null;
+}>;
+
+export class AvatarProfileConflictError extends Error {
+  constructor() {
+    super("Profile revision mismatch");
+    this.name = "AvatarProfileConflictError";
+  }
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+function assertMemberProfile(value: unknown): asserts value is MemberProfileV1Response {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Member profile response is invalid');
+  }
+  const profile = value as Record<string, unknown>;
+  const valid =
+    Number.isSafeInteger(profile.memberId) && (profile.memberId as number) >= 1 &&
+    typeof profile.username === 'string' && typeof profile.email === 'string' &&
+    typeof profile.planTier === 'string' && typeof profile.createdAt === 'string' &&
+    isNullableString(profile.nickname) && isNullableString(profile.bio) &&
+    isNullableString(profile.location) && isNullableString(profile.website) &&
+    isNullableString(profile.coverPath) &&
+    Number.isSafeInteger(profile.avatarRevision) && (profile.avatarRevision as number) >= 0 &&
+    typeof profile.avatarSetupRequired === 'boolean';
+  if (!valid) throw new Error('Member profile response is invalid');
+}
+
+function unwrapProfileResponse<T>(data: { code?: unknown; message?: unknown; data?: unknown }): T {
+  if (data.code !== 0 || !('data' in data)) {
+    throw new Error(typeof data.message === 'string' ? data.message : 'Failed to load member profile');
+  }
+  return data.data as T;
+}
+
+export async function getMyProfile(signal?: AbortSignal): Promise<MemberProfileV1Response> {
+  const data = await fetchWithAuth<{ code?: unknown; message?: unknown; data?: unknown }>(
+    '/api/v1/me/profile',
+    { signal },
+  );
+  const profile = unwrapProfileResponse<unknown>(data);
+  assertMemberProfile(profile);
+  return profile;
+}
+
+/** Exact partial PATCH. Omitted keys stay omitted; only explicit null clears. */
+export async function patchMyProfile(
+  fields: ProfilePatchFields,
+  signal?: AbortSignal,
+): Promise<AvatarProfilePatchResponse> {
+  if (!Number.isSafeInteger(fields.expectedAvatarRevision) || fields.expectedAvatarRevision! < 0) {
+    throw new Error('expectedAvatarRevision is required');
+  }
+  const data = await fetchWithAuth<{ code?: unknown; message?: unknown; data?: unknown }>(
+    '/api/v1/me/profile',
+    {
+      method: 'PATCH',
+      body: JSON.stringify(fields),
+      signal,
+    },
+  );
+  if (data.code === 409) throw new AvatarProfileConflictError();
+  return unwrapProfileResponse<AvatarProfilePatchResponse>(data);
+}
+
+export const commitAvatarProfile: (
+  patch: AvatarProfilePatch,
+  signal?: AbortSignal,
+) => Promise<AvatarProfilePatchResponse> = patchMyProfile;
 
 export const authApi = {
   // 会员登录：POST /ai00-s/api/auth/login {identifier, password, machine_code, device_name}

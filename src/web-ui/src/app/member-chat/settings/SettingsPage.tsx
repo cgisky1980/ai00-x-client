@@ -2,19 +2,18 @@
  * SettingsPage — 个人设置页（rail settings 态整页替换聊天区）
  *
  * 左分类导航（账号资料/安全/外观/通知与隐私/关于）+ 右内容区。
- * - 资料 头像（统一动画形象，AvatarCustomizer 编辑）/昵称/签名，只读账号信息
+ * - 资料 aa-avatar 头像（共用编辑器与快照事务）/昵称/签名，只读账号信息
  * - 安全 修改密码（成功后吊销 token 强制重登）/退出登录
  * - 外观 主题三选：跟随系统 / 宣纸（亮）/ 墨（暗）
  * - 通知与隐私 桌面通知开关（非当前会话新消息触发）+ 隐私说明
  * - 关于 版本与服务器地址（只读）
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useI18n } from '@/infrastructure/i18n';
 import {
   Button,
   confirmDialog,
   Input,
-  Modal,
   Switch,
   Tag,
   toastError,
@@ -26,8 +25,6 @@ import {
   LogOut,
   Palette,
   ShieldCheck,
-  Sparkles,
-  Trash2,
   User,
 } from 'lucide-react';
 import {
@@ -39,11 +36,9 @@ import {
 } from '@/infrastructure/theme';
 import { formatVersion, getVersionInfo } from '@/shared/utils/version';
 import { tokenManager } from '@/infrastructure/auth/TokenManager';
-import { AvatarCustomizer, type AvatarValue } from '@/infrastructure/account/AvatarCustomizer';
+import { AvatarProfileEditor } from '@/infrastructure/config/components/AvatarProfileEditor';
 import { changeMemberPassword, memberLogout } from '../chatApi';
 import { MemberAvatar } from '../components/MemberAvatar';
-import { renderSpineSnapshot } from '@/infrastructure/account/spineSnapshot';
-import { parseAvatarData } from '../components/avatarData';
 import { NOTIFY_DESKTOP_KEY, useMemberChatStore } from '../store/memberChatStore';
 
 type SettingsSection = 'profile' | 'security' | 'appearance' | 'notifications' | 'about';
@@ -52,75 +47,36 @@ type SettingsSection = 'profile' | 'security' | 'appearance' | 'notifications' |
 const ProfileSection: React.FC = () => {
   const { t } = useI18n();
   const myProfile = useMemberChatStore((s) => s.myProfile);
+  const loadMyProfile = useMemberChatStore((s) => s.loadMyProfile);
   const saveMyProfile = useMemberChatStore((s) => s.saveMyProfile);
 
   const [nickname, setNickname] = useState('');
   const [bio, setBio] = useState('');
-  const [avatar, setAvatar] = useState<string | null>(null);
-  /** 头像快照（迁移 029）：与 avatarData 成对生成/提交，列表出参零渲染直显 */
-  const [avatarSnapshot, setAvatarSnapshot] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [saving, setSaving] = useState(false);
-  /** 动画形象编辑（AvatarSelection JSON，与 loader/主应用形象同一格式，落同一 avatarData 字段） */
-  const [spineOpen, setSpineOpen] = useState(false);
-  const [spineDraft, setSpineDraft] = useState<AvatarValue | null>(null);
 
-  // 服务端资料到达后水合一次（之后本地自由编辑）
+  // 服务端资料到达后水合一次；头像由共用编辑器独立提交并刷新 revision。
   useEffect(() => {
     if (!hydrated && myProfile) {
-      setNickname(myProfile.nickname || '');
-      setBio(myProfile.bio || '');
-      setAvatar(myProfile.avatarData);
-      setAvatarSnapshot(myProfile.avatarSnapshot);
+      setNickname(myProfile.nickname ?? '');
+      setBio(myProfile.bio ?? '');
       setHydrated(true);
     }
   }, [myProfile, hydrated]);
 
-  const dirty = useMemo(() => {
-    if (!myProfile) return false;
-    return (
-      nickname !== (myProfile.nickname || '') ||
-      bio !== (myProfile.bio || '') ||
-      avatar !== myProfile.avatarData ||
-      avatarSnapshot !== myProfile.avatarSnapshot
-    );
-  }, [myProfile, nickname, bio, avatar, avatarSnapshot]);
+  const dirty = !!myProfile && (
+    nickname !== (myProfile.nickname ?? '') ||
+    bio !== (myProfile.bio ?? '')
+  );
 
   const save = async () => {
     setSaving(true);
     const ok = await saveMyProfile({
       nickname: nickname.trim() || null,
       bio: bio.trim() || null,
-      avatarData: avatar,
-      avatarSnapshot,
     });
     setSaving(false);
     if (ok) toastSuccess(t('memberChat.profileSaved', { defaultValue: '资料已保存' }));
-  };
-
-  const removeAvatar = () => {
-    setAvatar(null);
-    setAvatarSnapshot(null);
-  };
-
-  /** 打开动画形象编辑器：当前头像已是 Spine JSON 则作为初值，否则从默认形象开始 */
-  const openSpineEditor = () => {
-    const parsed = parseAvatarData(avatar);
-    setSpineDraft(parsed.kind === 'spine' ? parsed.selection : null);
-    setSpineOpen(true);
-  };
-
-  const applySpineSelection = () => {
-    if (spineDraft) {
-      const json = JSON.stringify(spineDraft);
-      setAvatar(json);
-      // 固化快照（迁移 029）：保存时成对提交，列表出参零渲染直显
-      setAvatarSnapshot(null);
-      void renderSpineSnapshot(spineDraft).then((snap) => {
-        if (snap) setAvatarSnapshot(snap);
-      });
-    }
-    setSpineOpen(false);
   };
 
   return (
@@ -137,51 +93,22 @@ const ProfileSection: React.FC = () => {
           <MemberAvatar
             name={myProfile?.username || '?'}
             size="xl"
-            data={avatar}
-            animated
+            snapshot={myProfile?.avatarSnapshot}
           />
-          <div className="member-chat__avatar-actions">
-            <Button variant="secondary" size="small" onClick={openSpineEditor}>
-              <Sparkles size={14} aria-hidden />
-              {t('memberChat.editSpineAvatar', { defaultValue: '编辑动画形象' })}
-            </Button>
-            {avatar && (
-              <Button variant="ghost" size="small" onClick={removeAvatar}>
-                <Trash2 size={14} aria-hidden />
-                {t('memberChat.removeAvatar', { defaultValue: '移除' })}
-              </Button>
-            )}
-          </div>
         </div>
         <p className="member-chat__settings-hint">
           {t('memberChat.avatarHint', {
-            defaultValue: '头像统一使用与桌宠一致的动画形象，点击「编辑动画形象」自定义。',
+            defaultValue: '使用 aa-avatar 新形象。朝向、分类、部位、款式、动作和颜色均通过按钮选择；保存头像与昵称简介相互独立。',
           })}
         </p>
-      </div>
-
-      {/* 动画形象编辑器（Spine，与 loader/主应用形象同一套部件与存储格式） */}
-      <Modal
-        isOpen={spineOpen}
-        onClose={() => setSpineOpen(false)}
-        title={t('memberChat.editSpineAvatar', { defaultValue: '编辑动画形象' })}
-        size="large"
-      >
-        <div className="member-chat__spine-editor">
-          <AvatarCustomizer
-            value={spineDraft ?? { parts: {}, colors: {} }}
-            onChange={setSpineDraft}
+        {myProfile && (
+          <AvatarProfileEditor
+            key={myProfile.avatarRevision}
+            profile={myProfile}
+            onUpdated={loadMyProfile}
           />
-        </div>
-        <div className="member-chat__spine-editor-actions">
-          <Button variant="ghost" onClick={() => setSpineOpen(false)}>
-            {t('common.cancel', { defaultValue: '取消' })}
-          </Button>
-          <Button variant="primary" onClick={applySpineSelection}>
-            {t('memberChat.applySpineAvatar', { defaultValue: '使用此形象' })}
-          </Button>
-        </div>
-      </Modal>
+        )}
+      </div>
 
       <div className="member-chat__settings-group">
         <label className="member-chat__settings-label" htmlFor="settings-nickname">

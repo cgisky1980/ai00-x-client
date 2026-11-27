@@ -17,6 +17,8 @@ import type { GardenManager } from './GardenManager';
 import type { ActiveVisitor, AvatarActivity } from './types';
 import { VisitorAvatar } from './VisitorAvatar';
 import { generateNpc, randomSeedType, NPC_ID_MIN, NPC_ID_MAX } from './npcGenerator';
+import { openNeighborAvatar } from '../avatar/avatarHostService';
+import { InstalledAvatarView } from '../avatar/InstalledAvatarView';
 
 /** 最大并发访客数 */
 const MAX_CONCURRENT_VISITORS = 3;
@@ -74,6 +76,7 @@ export class VisitorManager {
     private getGroundY: () => number;
     /** GardenManager 事件取消订阅（S6：主人活动变化时重新决策） */
     private unsubscribeGarden: (() => void) | null = null;
+    private readonly abortController = new AbortController();
 
     /** 访客到达回调 */
     onVisitorArrived?: (visitor: ActiveVisitor) => void;
@@ -125,6 +128,7 @@ export class VisitorManager {
             this.pollTimer = null;
         }
         this.removeAllVisitors();
+        this.abortController.abort();
     }
 
     private schedulePoll(delay: number): void {
@@ -212,6 +216,7 @@ export class VisitorManager {
             country: npc.country,
             gender: npc.gender,
             avatarData: npc.avatarData,
+            avatarPreset: npc.avatarPreset,
             broughtSeed: broughtSeed as ActiveVisitor['broughtSeed'],
             arrivedAt: now,
             leaveAt: now + stayDuration,
@@ -221,7 +226,28 @@ export class VisitorManager {
             y: startY,
         };
 
-        const avatar = new VisitorAvatar(this.app, visitor, this.layer);
+        let view: InstalledAvatarView;
+        try {
+            const source = await openNeighborAvatar(npc, this.abortController.signal);
+            if (!this.isRunning) return;
+            view = await InstalledAvatarView.open(this.app, source.source, source.selection, {
+                signal: this.abortController.signal,
+                direction: enterFromLeft ? 'R' : 'L',
+                onError: error => console.warn('[VisitorManager] installed avatar update failed:', error),
+            });
+            if (!this.isRunning) {
+                view.destroy();
+                return;
+            }
+        } catch (error) {
+            // 旧格式、未知预设或安装失败均不渲染；绝不降级到旧头像/emoji。
+            if (!this.abortController.signal.aborted) {
+                console.warn('[VisitorManager] skip visitor without a valid installed aa-avatar:', error);
+            }
+            return;
+        }
+
+        const avatar = new VisitorAvatar(this.app, visitor, view, this.layer);
         avatar.onClick = (v) => this.handleVisitorClick(v.instanceId);
         this.onVisitorArrived?.(visitor);
 

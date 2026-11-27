@@ -95,7 +95,15 @@
     "saved": "Saved",
     "saveFailed": "Save failed",
     "createAvatar": "Create Avatar",
-    "invalidUrl": "URL must start with http:// or https://"
+    "invalidUrl": "URL must start with http:// or https://",
+    "loadFailed": "Could not load your profile.",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "avatarLoading": "Loading installed avatar content…",
+    "avatarSaving": "Saving avatar…",
+    "avatarSaved": "Avatar saved.",
+    "avatarUnavailable": "Avatar editing is unavailable.",
+    "avatarConflict": "Profile changed elsewhere. Refresh before saving again."
   },
   "avatar": {
     "loading": "Loading...",

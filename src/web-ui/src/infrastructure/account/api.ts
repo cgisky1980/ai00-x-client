@@ -11,6 +11,10 @@
  */
 
 import { fetchWithAuth } from '@/infrastructure/auth/fetchWithAuth';
+import type {
+  AvatarProfilePatch,
+  AvatarProfilePatchResponse,
+} from './avatarProfileTransaction';
 
 // ai00-salvo /ai00-s/api/ai/me 返回结构
 export interface MemberProfileResponse {
@@ -23,8 +27,6 @@ export interface MemberProfileResponse {
     created_at: string;
     invite_code?: string;
     invite_by?: number | null;
-    // 扩展资料字段（可选，未设置时为 null）
-    avatar_data?: string | null;
     nickname?: string | null;
     bio?: string | null;
     phone?: string | null;
@@ -46,7 +48,6 @@ export interface MemberProfileResponse {
 
 // /ai00-s/api/ai/profile_update 请求字段（任意子集）
 export interface ProfileUpdateFields {
-  avatar_data?: string | null;
   nickname?: string;
   bio?: string;
   phone?: string;
@@ -61,7 +62,6 @@ export interface ProfileUpdateFields {
 
 // /ai00-s/api/ai/profile_update 返回的 profile 数据
 export interface ProfileUpdateResponse {
-  avatar_data: string | null;
   nickname: string | null;
   bio: string | null;
   phone: string | null;
@@ -162,3 +162,89 @@ export async function updateMemberProfile(
   }
   return data.data;
 }
+
+/** Strict profile shape returned by GET /api/v1/me/profile. */
+export interface MemberProfileV1Response {
+  memberId: number;
+  username: string;
+  email: string;
+  planTier: string;
+  createdAt: string;
+  nickname: string | null;
+  bio: string | null;
+  avatarData: string | null;
+  avatarSnapshot: string | null;
+  avatarRevision: number;
+  avatarSetupRequired: boolean;
+  profileTheme: string;
+  location: string | null;
+  website: string | null;
+  coverPath: string;
+}
+
+export type ProfilePatchFields = Partial<{
+  expectedAvatarRevision: number;
+  nickname: string | null;
+  bio: string | null;
+  avatarData: AvatarProfilePatch['avatarData'] | null;
+  avatarGraph: AvatarProfilePatch['avatarGraph'] | null;
+  avatarSnapshot: string | null;
+  profileTheme: string;
+  location: string | null;
+  website: string | null;
+  coverPath: string;
+}>;
+
+export interface MemberProfilePatchResponse extends AvatarProfilePatchResponse {
+  profileTheme: string;
+  location: string | null;
+  website: string | null;
+  coverPath: string;
+}
+
+export class AvatarProfileConflictError extends Error {
+  constructor() {
+    super('Profile revision mismatch');
+    this.name = 'AvatarProfileConflictError';
+  }
+}
+
+function unwrapProfileResponse<T>(data: { code?: unknown; message?: unknown; data?: unknown }): T {
+  if (data.code !== 0 || !('data' in data)) {
+    throw new Error(typeof data.message === 'string' ? data.message : 'Failed to update profile');
+  }
+  return data.data as T;
+}
+
+export async function getMyProfile(signal?: AbortSignal): Promise<MemberProfileV1Response> {
+  const data = await fetchWithAuth<{ code?: unknown; message?: unknown; data?: unknown }>(
+    '/api/v1/me/profile',
+    { signal },
+  );
+  return unwrapProfileResponse<MemberProfileV1Response>(data);
+}
+
+/** Exact partial PATCH. Omitted keys stay omitted; only explicit null clears. */
+export async function patchMyProfile(
+  fields: ProfilePatchFields,
+  signal?: AbortSignal,
+): Promise<MemberProfilePatchResponse> {
+  if (!Number.isSafeInteger(fields.expectedAvatarRevision) || fields.expectedAvatarRevision! < 0) {
+    throw new Error('expectedAvatarRevision is required');
+  }
+  const data = await fetchWithAuth<{ code?: unknown; message?: unknown; data?: unknown }>(
+    '/api/v1/me/profile',
+    {
+      method: 'PATCH',
+      body: JSON.stringify(fields),
+      signal,
+    },
+  );
+  if (data.code === 409) throw new AvatarProfileConflictError();
+  return unwrapProfileResponse<MemberProfilePatchResponse>(data);
+}
+
+export const commitAvatarProfile: (
+  patch: AvatarProfilePatch,
+  signal?: AbortSignal,
+) => Promise<AvatarProfilePatchResponse> = patchMyProfile;

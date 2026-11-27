@@ -95,7 +95,15 @@
     "saved": "已保存",
     "saveFailed": "保存失败",
     "createAvatar": "创建头像",
-    "invalidUrl": "网址必须以 http:// 或 https:// 开头"
+    "invalidUrl": "网址必须以 http:// 或 https:// 开头",
+    "loadFailed": "无法加载个人资料。",
+    "retry": "重试",
+    "refresh": "刷新",
+    "avatarLoading": "正在加载已安装的头像内容…",
+    "avatarSaving": "正在保存头像…",
+    "avatarSaved": "头像已保存。",
+    "avatarUnavailable": "暂时无法编辑头像。",
+    "avatarConflict": "资料已在其他位置更改，请刷新后再保存。"
   },
   "avatar": {
     "loading": "加载中...",

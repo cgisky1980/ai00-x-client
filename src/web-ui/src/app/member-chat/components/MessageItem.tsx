@@ -154,7 +154,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
     >
       {isGroupStart && (
         <div className="member-chat__message-head">
-          <MemberAvatar name={message.sender_name} size="sm" data={message.sender_avatar} />
+          <MemberAvatar name={message.sender_name} size="sm" snapshot={message.sender_avatar} />
           <span className="member-chat__sender">{message.sender_name}</span>
           {isOnline && <span className="member-chat__online-dot" title="在线" />}
           {pinned && (

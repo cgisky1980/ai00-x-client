@@ -75,6 +75,13 @@ fn router() -> Router {
                 .push(crate::internal_api::router()),
         )
         .push(crate::dsh_proxy::router())
+        // Verified content-addressed avatar blobs only. The handler re-hashes
+        // the complete file and enforces no-store; no filesystem path is exposed.
+        .push(
+            Router::with_path("aa-avatar/blobs/{*path}")
+                .hoop(no_cache)
+                .get(crate::aa_avatar::serve_verified_blob),
+        )
         .push(
             Router::with_path("underlay/assets/{*path}")
                 .hoop(cache_headers)

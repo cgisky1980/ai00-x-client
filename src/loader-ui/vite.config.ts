@@ -15,6 +15,20 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
       "@ai00-x/shared": path.resolve(__dirname, "../../packages/shared/src/index.ts"),
     },
+    dedupe: ['react', 'react-dom'],
+  },
+  optimizeDeps: {
+    // Keep workspace TS sources and the encoder's bundled WASM URLs intact.
+    exclude: [
+      '@ai00-x/design-system',
+      '@ai00-x/shared',
+      'aa-avatar-contracts',
+      'aa-avatar-runtime',
+      'aa-avatar-installer',
+      'aa-avatar-editor',
+      'aa-avatar-host',
+      '@jsquash/webp',
+    ],
   },
   server: {
     port: localPorts.loaderDev,
@@ -25,14 +39,6 @@ export default defineConfig({
     proxy: {
       // 会员 API → Salvo（重写 Origin 绕过 CSRF 白名单）
       '/ai00-s': {
-        target: `http://localhost:${localPorts.ai00Salvo}`,
-        changeOrigin: true,
-        headers: {
-          Origin: 'http://localhost:3000',
-        },
-      },
-      // pet 资源 → Salvo（manifest.json/config.json/parts/...）
-      '/pet': {
         target: `http://localhost:${localPorts.ai00Salvo}`,
         changeOrigin: true,
         headers: {

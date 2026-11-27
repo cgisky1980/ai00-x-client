@@ -10,7 +10,10 @@ export interface Neighbor {
     gender: string;
     personality: Personality;
     activeWindow: ActiveWindow;
-    avatarData: AvatarData;
+    /** 服务端持久化的 aa-avatar selection JSON；与 avatarPreset 二选一。 */
+    avatarData: string | null;
+    /** 作者预设 ID；客户端只从已验证 bundled selection 派生固定颜色。 */
+    avatarPreset?: string;
 }
 
 /** 性格 */
@@ -25,12 +28,6 @@ export interface ActiveWindow {
     start: string;   // "09:00"
     end: string;     // "23:00"
     timezone: string; // "Asia/Tokyo"
-}
-
-/** 头像数据（复用 avatar-config.ts 的 AvatarSelection 格式） */
-export interface AvatarData {
-    parts: Record<string, string>;
-    colors: Record<string, string>;
 }
 
 /** 访客请求结果 */
