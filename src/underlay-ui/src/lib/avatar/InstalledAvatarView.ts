@@ -10,6 +10,15 @@ export const AVATAR_HEAD_ROOM = 16;
 /** 安装会话的逻辑画布尺寸（内容寻址内容按 64×64 设计）。 */
 const LOGICAL_SIZE = 64;
 
+/**
+ * 桌面世界朝向 → 运行时 Direction。
+ * 运行时按美术方向协议把 app L 映射到源右手视图（当前安装内容下屏幕朝向与 app 值相反），
+ * 桌宠世界沿用 GardenManager 的 1=右 / -1=左，因此在适配层翻一次。
+ */
+function toRuntimeDirection(direction: Direction): Direction {
+  return direction === 'L' ? 'R' : direction === 'R' ? 'L' : direction;
+}
+
 export interface AvatarRenderTarget {
   readonly view: PIXI.Container;
   /** 角色内容在屏幕上的实际高度（像素，脚底到头顶） */
@@ -71,10 +80,11 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     selection: AvatarSelection,
     options: { direction?: Direction; signal?: AbortSignal; onError?: (error: unknown) => void } = {},
   ): Promise<InstalledAvatarView> {
+    const direction = options.direction ?? 'R';
     const session = await openHostedAvatar(source, selection, {
       application: app,
       signal: options.signal,
-      direction: options.direction ?? 'R',
+      direction: toRuntimeDirection(direction),
       width: LOGICAL_SIZE,
       height: LOGICAL_SIZE,
       antialias: true,
@@ -82,7 +92,7 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     });
     return new InstalledAvatarView(
       session,
-      options.direction ?? 'R',
+      direction,
       options.onError ?? (error => console.error('[InstalledAvatarView]', error)),
     );
   }
@@ -99,7 +109,7 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     this.direction = direction;
     const task = this.queue.catch(() => undefined).then(async () => {
       if (this.destroyed || this.session.renderer.isDestroyed) return;
-      const look = { ...this.session.look, direction: this.direction };
+      const look = { ...this.session.look, direction: toRuntimeDirection(this.direction) };
       await this.session.renderer.setLook(look, this.action, 'Loop');
       if (!this.destroyed) {
         this.session.look = look;
