@@ -46,6 +46,8 @@ export class AvatarBehaviorController {
   private readonly runBaseSpeed = 4.5
   /** 没有 Run 资源时，用加速的 Walk 兜底 */
   private readonly runFallbackPlayback = 2
+  /** 上一次待机动作，避免连续重复同一变体 */
+  private lastIdleAction: string | null = null
   private activityEndsAt = 0
   private isExternalWalkPending = false
   private onArrivedCallback: (() => void) | null = null
@@ -101,7 +103,7 @@ export class AvatarBehaviorController {
     }
 
     this.setPlaybackSpeed(1)
-    this.playAnimation('Idle', true)
+    this.playIdle()
     this.bubble.showForActivity(this.currentActivity)
     this.scheduleNextDecision()
   }
@@ -403,7 +405,7 @@ export class AvatarBehaviorController {
     switch (state) {
       case 'Idle':
         this.setPlaybackSpeed(1)
-        this.playAnimation('Idle', true)
+        this.playIdle()
         break
       case 'Walk': this.playLocomotion(false); break
       case 'Run': this.playLocomotion(true); break
@@ -447,6 +449,29 @@ export class AvatarBehaviorController {
     if (!resolved) return
     void this.target.setAction(resolved, loop).catch(error => {
       console.warn('[AvatarBehaviorController] installed action failed:', error)
+    })
+  }
+
+  /**
+   * 待机组：Idle + 已安装的通用待机变体（IdleVariation* / IdleVar*）随机循环。
+   * 状态/健康类的 Idle*（IdleHunger、IdleLow* 等）不在候选内。
+   */
+  private playIdle(): void {
+    const candidates = this.target.availableActions.filter(action =>
+      /^idle(?:variation\d+|var[a-z]+)?$/i.test(action),
+    )
+    if (candidates.length === 0) {
+      this.playAnimation('Idle', true)
+      return
+    }
+    const pool = candidates.length > 1
+      ? candidates.filter(action => action !== this.lastIdleAction)
+      : candidates
+    const action = pool[Math.floor(Math.random() * pool.length)]
+    this.lastIdleAction = action
+    void this.target.setAction(action, true).catch(error => {
+      console.warn('[AvatarBehaviorController] idle action failed, fallback to Idle:', error)
+      this.playAnimation('Idle', true)
     })
   }
 
