@@ -3,12 +3,17 @@ import type { AvatarSelection } from 'aa-avatar-contracts';
 import { openHostedAvatar } from 'aa-avatar-host';
 import type { Direction, InstalledAvatarSession, InstalledAvatarSource } from 'aa-avatar-runtime';
 
-/** 64×64 逻辑画布放大到桌面角色尺寸；脚底锚点由 view 的 x/y 表示。 */
-export const UNDERLAY_AVATAR_SCALE = 1.75;
+/** 桌宠目标身高（屏幕像素）：按内容真实包围盒缩放，脚底贴 view 原点。 */
+export const UNDERLAY_AVATAR_HEIGHT = 140;
+/** 名字标签相对角色头顶的留白（屏幕像素）。 */
+export const AVATAR_HEAD_ROOM = 16;
+/** 安装会话的逻辑画布尺寸（内容寻址内容按 64×64 设计）。 */
 const LOGICAL_SIZE = 64;
 
 export interface AvatarRenderTarget {
   readonly view: PIXI.Container;
+  /** 角色内容在屏幕上的实际高度（像素，脚底到头顶） */
+  readonly height: number;
   readonly availableActions: readonly string[];
   setDirection(direction: Direction): void;
   setAction(action: string, loop?: boolean): Promise<void>;
@@ -23,6 +28,10 @@ export interface AvatarRenderTarget {
 export class InstalledAvatarView implements AvatarRenderTarget {
   readonly view = new PIXI.Container();
   readonly availableActions: readonly string[];
+  /** 角色内容屏幕高度（relayout 后 ≈ UNDERLAY_AVATAR_HEIGHT） */
+  height = UNDERLAY_AVATAR_HEIGHT;
+
+  private readonly root: PIXI.Container;
 
   private constructor(
     private readonly session: InstalledAvatarSession,
@@ -32,15 +41,28 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     this.direction = initialDirection;
     const root = session.renderer.view;
     if (!root) throw new Error('Avatar renderer did not expose a scene root');
-    this.mountRoot(root);
+    this.root = root;
+    this.view.addChild(root);
+    this.relayout();
     this.availableActions = [...new Set((session.dataset.animation.actions ?? []).map(action => action.name))];
     if (!this.availableActions.includes('Idle')) throw new Error('Installed avatar graph is missing the Idle action family');
   }
 
-  private mountRoot(root: PIXI.Container): void {
-    root.scale.set(UNDERLAY_AVATAR_SCALE);
-    root.y = -LOGICAL_SIZE * UNDERLAY_AVATAR_SCALE;
-    this.view.addChild(root);
+  /**
+   * 依据安装内容的真实包围盒锚定：水平居中、脚底贴 view 原点、身高固定。
+   * 64×64 画布里角色只占中间一小块（约 16×32），直接按画布尺寸缩放会又小又悬空。
+   */
+  private relayout(): void {
+    this.root.scale.set(1);
+    this.root.position.set(0, 0);
+    const bounds = this.root.getLocalBounds();
+    if (!(bounds.width > 0) || !(bounds.height > 0)) return;
+    const scale = UNDERLAY_AVATAR_HEIGHT / bounds.height;
+    this.root.scale.set(scale);
+    this.root.x = -(bounds.x + bounds.width / 2) * scale;
+    this.root.y = -(bounds.y + bounds.height) * scale;
+    this.height = bounds.height * scale;
+    this.layoutReady = true;
   }
 
   static async open(
@@ -69,6 +91,8 @@ export class InstalledAvatarView implements AvatarRenderTarget {
   private action = 'Idle';
   private destroyed = false;
   private queue: Promise<void> = Promise.resolve();
+  /** 首次渲染前包围盒可能为空，等首帧后再锚定 */
+  private layoutReady = false;
 
   setDirection(direction: Direction): void {
     if (this.destroyed || this.direction === direction) return;
@@ -77,7 +101,11 @@ export class InstalledAvatarView implements AvatarRenderTarget {
       if (this.destroyed || this.session.renderer.isDestroyed) return;
       const look = { ...this.session.look, direction: this.direction };
       await this.session.renderer.setLook(look, this.action, 'Loop');
-      if (!this.destroyed) this.session.look = look;
+      if (!this.destroyed) {
+        this.session.look = look;
+        // 换朝向会切换到另一组视图，内容包围盒可能变化，重新贴地居中
+        this.relayout();
+      }
     });
     this.queue = task;
     void task.catch(error => {
@@ -100,7 +128,10 @@ export class InstalledAvatarView implements AvatarRenderTarget {
   }
 
   update(deltaMS: number): void {
-    if (!this.destroyed) this.session.renderer.update(deltaMS);
+    if (this.destroyed) return;
+    this.session.renderer.update(deltaMS);
+    // 构造时若还没有可测内容（首帧未绘制），首帧后再补一次锚定
+    if (!this.layoutReady) this.relayout();
   }
 
   destroy(): void {

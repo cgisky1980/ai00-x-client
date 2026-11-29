@@ -4,8 +4,8 @@ import type { PhysicsSystem } from '../physics/PhysicsSystem'
 import type { GardenManager } from '../world/GardenManager'
 import type { AvatarActivity, AvatarMood } from '../world/types'
 import { SpeechBubbleSystem } from './SpeechBubbleSystem'
-import { NameTag, NAME_TAG_Y } from './NameTag'
-import type { AvatarRenderTarget } from './InstalledAvatarView'
+import { NameTag } from './NameTag'
+import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from './InstalledAvatarView'
 
 export type AvatarState = 'Idle' | 'Walk' | 'Jump' | 'Fly' | 'Roll'
 
@@ -49,7 +49,7 @@ export class AvatarBehaviorController {
     bubbleParent?: PIXI.Container,
   ) {
     const parent = bubbleParent ?? target.view.parent ?? new PIXI.Container()
-    this.bubble = new SpeechBubbleSystem(parent)
+    this.bubble = new SpeechBubbleSystem(parent, this.target.height + 60)
     this.nameTag = new NameTag({
       text: '我',
       fillColor: 0x333333,
@@ -111,7 +111,10 @@ export class AvatarBehaviorController {
     if (!this.isRunning) return
 
     if (this.nameTag) {
-      this.nameTag.setAnchor(this.target.view.x, this.target.view.y + NAME_TAG_Y)
+      this.nameTag.setAnchor(
+        this.target.view.x,
+        this.target.view.y - (this.target.height + AVATAR_HEAD_ROOM),
+      )
     }
     this.bubble.setAnchor(this.target.view.x, this.target.view.y)
 

@@ -1,8 +1,8 @@
 // 访客桌面渲染器：只展示服务端/本地预设对应的已安装 aa-avatar，不降级旧头像或 emoji。
 import * as PIXI from 'pixi.js';
-import { NameTag, NAME_TAG_Y } from '../avatar/NameTag';
+import { NameTag } from '../avatar/NameTag';
 import { SpeechBubbleSystem } from '../avatar/SpeechBubbleSystem';
-import type { AvatarRenderTarget } from '../avatar/InstalledAvatarView';
+import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from '../avatar/InstalledAvatarView';
 import type { ActiveVisitor, AvatarActivity, VisitorPhase } from './types';
 
 const PHASE_BUBBLE: Partial<Record<VisitorPhase, string>> = {
@@ -49,9 +49,9 @@ export class VisitorAvatar {
             country: visitor.country,
             gender: visitor.gender,
         });
-        this.nameTag.setAnchor(0, NAME_TAG_Y);
+        this.nameTag.setAnchor(0, -(target.height + AVATAR_HEAD_ROOM));
         this.container.addChild(this.nameTag.view);
-        this.bubble = new SpeechBubbleSystem(this.container);
+        this.bubble = new SpeechBubbleSystem(this.container, target.height + 60);
         this.bubble.setAnchor(0, 0);
 
         this.container.on('pointerdown', (event: PIXI.FederatedPointerEvent) => {

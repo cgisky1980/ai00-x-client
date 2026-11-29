@@ -3,14 +3,11 @@
 // ========================================================================
 // 主角和访客共用的头顶名字标签。
 // - 参数化样式：主角=金黄发光无国旗，访客=白色发光+国旗
-// - 统一 Y 偏移：NAME_TAG_Y（相对 spine root），主角访客高度一致
+// - 统一 Y 偏移：由调用方按角色实际高度传入（头顶高度 + 留白），不再写死
 // - 布局：[国旗?] [性别?] [名字] 居中排列，无背景框
 // ========================================================================
 
 import * as PIXI from 'pixi.js';
-
-/** 名字标签相对 spine root 的 Y 偏移（统一主角和访客的头顶高度） */
-export const NAME_TAG_Y = -170;
 
 /** 国家 → ISO 3166-1 alpha-2 代码（用于 flag-icons SVG 加载） */
 const COUNTRY_CODE: Record<string, string> = {
@@ -125,7 +122,7 @@ export class NameTag {
         return this.container;
     }
 
-    /** 设置锚点（相对父 container 的坐标，通常是 spine root 位置 + NAME_TAG_Y） */
+    /** 设置锚点（相对父 container 的坐标，通常在角色头顶上方） */
     setAnchor(x: number, y: number): void {
         this.container.x = x;
         this.container.y = y;

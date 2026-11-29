@@ -49,11 +49,12 @@ export class SpeechBubbleSystem {
     private anchorX = 0;
     private anchorY = 0;
 
-    /** 气泡在锚点上方的偏移（屏幕像素，相对 spine root；大于 NAME_TAG_Y 绝对值以位于名字上方） */
-    private readonly offsetY = 200;
+    /** 气泡在锚点上方的偏移（屏幕像素），由调用方按角色实际高度传入 */
+    private readonly offsetY: number;
 
-    constructor(parent: PIXI.Container) {
+    constructor(parent: PIXI.Container, offsetY = 200) {
         this.parent = parent;
+        this.offsetY = offsetY;
         this.bubble = new PIXI.Container();
         this.bubble.zIndex = 100;
         this.bubble.visible = false;

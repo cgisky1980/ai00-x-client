@@ -14,7 +14,8 @@ export const generateGroundGeometry = (width: number, height: number): GroundGeo
     const surfacePoints: { x: number, y: number }[] = [];
     const physicsPoints: { x: number, y: number }[] = [];
     const startY = 25;
-    const PHYSICS_OFFSET = 10;
+    // 物理地面必须与草地表面线重合：角色脚底锚点现在直接贴内容底边，不能再上抬
+    const PHYSICS_OFFSET = 0;
 
     const SAMPLE_STEP = 20;
     const numSamples = Math.ceil(width / SAMPLE_STEP) + 1;
