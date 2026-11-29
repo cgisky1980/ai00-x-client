@@ -15,7 +15,9 @@ pnpm --dir tools/avatar-action-studio run dev
 ```
 
 - 左侧按分类/关键词浏览全部可播放动作；点击行预览，勾选加入待选。
-- 前/后/左/右切换预览方向。
+- 切换动作复用同一个 Pixi 会话（只调用 `renderer.setAction`），不会重建 canvas/场景。
+- 前/后/左/右切换预览方向；动作没有的方向会自动禁用并切到可用方向。
+- 起/循环/收 阶段可切换，另有「重播」；只有 Start 的动作也能预览。
 - **保存到工程**：只写入 `packages/aa-avatar-packs/curated-actions.json`。
 - **应用并打包**：写入白名单并执行 `apply:actions`，重新生成桌宠 bootstrap。
 - 之后重新构建 underlay（`pnpm run build:underlay`）并重启客户端生效。

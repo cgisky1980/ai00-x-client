@@ -14,6 +14,7 @@ const DIRECTIONS = [
 ] as const;
 
 type Direction = (typeof DIRECTIONS)[number]['id'];
+type Phase = 'Start' | 'Loop' | 'End';
 type LoadStatus = 'loading' | 'ready' | 'error';
 type ActionStatus = 'idle' | 'saving' | 'applying' | 'saved' | 'applied' | 'error';
 
@@ -25,6 +26,7 @@ interface ActionRow {
   clipCount: number;
   phases: string[];
   directions: string[];
+  phasesByDirection?: Record<string, string[]>;
   ref: PackRef;
 }
 
@@ -36,6 +38,7 @@ interface CatalogAction {
   clipCount: number;
   phases: string[];
   directions: string[];
+  phasesByDirection?: Record<string, string[]>;
 }
 
 function readCurated(): Set<string> {
@@ -70,10 +73,40 @@ function readActionRows(host: ProfileAvatarHost, catalog: Map<string, CatalogAct
         clipCount: meta?.clipCount ?? 0,
         phases: meta?.phases ?? [],
         directions: meta?.directions ?? [],
+        phasesByDirection: meta?.phasesByDirection,
         ref: node.ref,
       };
     })
     .sort((left, right) => left.category.localeCompare(right.category) || left.name.localeCompare(right.name));
+}
+
+function phasesFor(row: ActionRow | undefined, direction: Direction): string[] {
+  if (!row) return [];
+  const byDirection = row.phasesByDirection?.[direction];
+  if (byDirection && byDirection.length > 0) return byDirection;
+  if (!row.phasesByDirection) return row.phases;
+  return [];
+}
+
+function supportsDirection(row: ActionRow | undefined, direction: Direction): boolean {
+  if (!row) return false;
+  return phasesFor(row, direction).length > 0;
+}
+
+function preferredPhase(row: ActionRow | undefined, direction: Direction): Phase {
+  const phases = phasesFor(row, direction);
+  if (phases.includes('Loop')) return 'Loop';
+  if (phases.includes('Start')) return 'Start';
+  if (phases.includes('End')) return 'End';
+  return 'Loop';
+}
+
+function preferredDirection(row: ActionRow | undefined): Direction {
+  if (!row) return 'R';
+  if (supportsDirection(row, 'R')) return 'R';
+  if (supportsDirection(row, 'F')) return 'F';
+  if (supportsDirection(row, 'B')) return 'B';
+  return 'L';
 }
 
 const studioHost = createProfileAvatarHost({
@@ -104,6 +137,8 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
   const [selectedKey, setSelectedKey] = useState<string>();
   const [direction, setDirection] = useState<Direction>('R');
+  const [phase, setPhase] = useState<Phase>('Loop');
+  const [playToken, setPlayToken] = useState(0);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('全部');
   const [curated, setCurated] = useState<Set<string>>(readCurated);
@@ -158,14 +193,27 @@ export default function App() {
     () => rows.find((row) => row.key === selectedKey) ?? rows[0],
     [rows, selectedKey],
   );
+
+  // Keep the preview on a supported direction/phase for the selected action.
+  useEffect(() => {
+    if (!selected) return;
+    if (!supportsDirection(selected, direction)) setDirection(preferredDirection(selected));
+    if (!phasesFor(selected, direction).includes(phase)) setPhase(preferredPhase(selected, direction));
+    setPlayToken((value) => value + 1);
+    // The action key is the only trigger; direction/phase changes are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.key]);
+
+  useEffect(() => {
+    if (!selected) return;
+    if (!phasesFor(selected, direction).includes(phase)) setPhase(preferredPhase(selected, direction));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [direction]);
+
   const previewSelection = useMemo<AvatarSelection | undefined>(() => {
     if (!host) return undefined;
-    return {
-      ...host.selection,
-      action: selected?.ref ?? host.selection.action,
-      graphRevision: host.graph.graphRevision,
-    };
-  }, [host, selected]);
+    return { ...host.selection, graphRevision: host.graph.graphRevision };
+  }, [host]);
 
   const toggle = useCallback((familyId: string) => {
     setCurated((previous) => {
@@ -319,6 +367,10 @@ export default function App() {
                 zoom={1.75}
                 antialias
                 textureScaleMode="linear"
+                switchActionInPlace
+                actionName={selected.name}
+                actionPhase={phase}
+                playToken={playToken}
                 onError={(reason: unknown) => {
                   setLoadStatus('error');
                   setLoadError(reason instanceof Error ? reason.message : String(reason));
@@ -333,11 +385,38 @@ export default function App() {
                   type="button"
                   className="studio__direction"
                   data-active={entry.id === direction}
+                  disabled={!supportsDirection(selected, entry.id)}
+                  title={supportsDirection(selected, entry.id) ? undefined : '该动作没有这个方向'}
                   onClick={() => setDirection(entry.id)}
                 >
                   {entry.label}
                 </button>
               ))}
+            </div>
+
+            <div className="studio__directions">
+              {([['Start', '起'], ['Loop', '循环'], ['End', '收']] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="studio__direction"
+                  data-active={value === phase}
+                  disabled={!phasesFor(selected, direction).includes(value)}
+                  onClick={() => {
+                    setPhase(value);
+                    setPlayToken((token) => token + 1);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="studio__direction"
+                onClick={() => setPlayToken((token) => token + 1)}
+              >
+                重播
+              </button>
             </div>
 
             <div className="studio__selected">

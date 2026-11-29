@@ -243,6 +243,16 @@ const catalogActions = [...kept.values()]
   .map((manifest) => {
     const metadata = actionMetadata(manifest) ?? {};
     const familyId = manifest.package.packageId.split('/').at(-1) ?? manifest.package.packageId;
+    const phasesByDirection: Record<string, string[]> = {};
+    const entries = Array.isArray(metadata.entries) ? metadata.entries as Array<{ direction?: unknown; phase?: unknown }> : [];
+    for (const entry of entries) {
+      if (typeof entry.direction !== 'string' || typeof entry.phase !== 'string') continue;
+      const directions = entry.direction === 'L' || entry.direction === 'R' ? ['L', 'R'] : [entry.direction];
+      for (const direction of directions) {
+        const phases = phasesByDirection[direction] ?? (phasesByDirection[direction] = []);
+        if (!phases.includes(entry.phase)) phases.push(entry.phase);
+      }
+    }
     return {
       packageId: manifest.package.packageId,
       familyId,
@@ -251,6 +261,7 @@ const catalogActions = [...kept.values()]
       clipCount: typeof metadata.clipCount === 'number' ? metadata.clipCount : 0,
       phases: Array.isArray(metadata.phases) ? metadata.phases : [],
       directions: Array.isArray(metadata.sourceDirections) ? metadata.sourceDirections : [],
+      phasesByDirection,
     };
   })
   .sort((left, right) => left.category.localeCompare(right.category) || left.name.localeCompare(right.name));

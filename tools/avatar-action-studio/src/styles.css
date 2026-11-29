@@ -231,6 +231,11 @@ input {
   color: var(--studio-accent);
 }
 
+.studio__direction:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .studio__selected {
   display: flex;
   flex-direction: column;
