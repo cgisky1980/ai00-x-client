@@ -61,39 +61,3 @@ export function useThemeEffects() {
   const { theme } = useTheme();
   return theme?.effects || null;
 }
-
-/**
- * 明暗切换 = 切到第一套相反档位的皮肤（皮肤单档化后不再有独立明暗轴）。
- * 标题栏的日/月按钮与 NavBar 的紧凑切换器复用这一语义。
- */
-export function useThemeToggle() {
-  const { skinId, skins, setSkin, isDark, isLight } = useTheme();
-
-  const currentIndex = skins.findIndex((s) => s.id === skinId);
-
-  const toggleTheme = () => {
-    const targetMode = isDark ? 'light' : 'dark';
-    const target = skins.find((s) => s.mode === targetMode);
-    if (target) void setSkin(target.id);
-  };
-
-  const nextTheme = () => {
-    if (!skins.length) return;
-    const nextIndex = (Math.max(0, currentIndex) + 1) % skins.length;
-    void setSkin(skins[nextIndex].id);
-  };
-
-  const prevTheme = () => {
-    if (!skins.length) return;
-    const prevIndex = (Math.max(0, currentIndex) - 1 + skins.length) % skins.length;
-    void setSkin(skins[prevIndex].id);
-  };
-
-  return {
-    toggleTheme,
-    nextTheme,
-    prevTheme,
-    isDark,
-    isLight,
-  };
-}

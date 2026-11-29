@@ -4,15 +4,14 @@
  * 配合 window_registry 的无边框窗口（decorations:false）：
  *
  *   ┌─ 窗口（直角矩形，DWM 系统阴影由 builder 默认 shadow(true) 提供）
- *   │ [灵印(动态)][标题][spacer 拖拽区，双击最大化][actions 插槽][钉住][风格][明暗][三键]
+ *   │ [灵印(动态)][标题][spacer 拖拽区，双击最大化][actions 插槽][钉住][皮肤][三键]
  *   │ [内容区：children]
  *
  * 拖拽用 data-tauri-drag-region；置顶走 setAlwaysOnTop（capabilities 已含
- * allow-set-always-on-top）；明暗切换复用 useThemeToggle、风格切换复用 useTheme
- * （与设置页同一持久化链路）。
+ * allow-set-always-on-top）；皮肤切换复用 useTheme（与设置页同一持久化链路）。
  */
 import { useState, type ReactNode } from 'react';
-import { Moon, Palette, Pin, Sun } from 'lucide-react';
+import { Palette, Pin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
@@ -27,7 +26,7 @@ import {
 } from '@/component-library';
 import { BrandMark } from '@ai00-x/design-system/react';
 import { useWindowControls } from '@/app/hooks/useWindowControls';
-import { useTheme, useThemeToggle } from '@/infrastructure/theme/hooks/useTheme';
+import { useTheme } from '@/infrastructure/theme/hooks/useTheme';
 import './WindowTitleBar.scss';
 
 export interface WindowTitleBarProps {
@@ -43,7 +42,6 @@ export interface WindowTitleBarProps {
 
 export function WindowTitleBar({ title, leading, actions, children }: WindowTitleBarProps) {
   const { handleMinimize, handleMaximize, handleClose, isMaximized } = useWindowControls();
-  const { toggleTheme, isDark } = useThemeToggle();
   const { t } = useTranslation('common');
   /** 皮肤：与设置页同一持久化链路 */
   const { skinId, skins, setSkin } = useTheme();
@@ -74,15 +72,6 @@ export function WindowTitleBar({ title, leading, actions, children }: WindowTitl
             onClick={handleTogglePin}
           >
             <Pin size={16} />
-          </IconButton>
-          <IconButton
-            variant="ghost"
-            size="small"
-            className="app-window-titlebar__tool-btn"
-            tooltip={isDark ? '切换亮色' : '切换暗色'}
-            onClick={() => toggleTheme()}
-          >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </IconButton>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -17,7 +17,6 @@ import { Tooltip, WindowControls } from '@/component-library';
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI';
 import { useI18n } from '../../../infrastructure/i18n';
 import { LanguageSelector } from '@/infrastructure/i18n/components/LanguageSelector';
-import { ThemeSelector } from '@/infrastructure/theme';
 import { useWindowControls } from '../../hooks/useWindowControls';
 import { useSceneStore } from '../../stores/sceneStore';
 import ModeTabs from '../ModeTabs/ModeTabs';
@@ -117,7 +116,6 @@ const NavBar: React.FC<NavBarProps> = ({
             <MessageSquare size={14} />
           </button>
         </Tooltip>
-        <ThemeSelector mode="compact" />
         <LanguageSelector mode="icon-only" />
       </div>
 

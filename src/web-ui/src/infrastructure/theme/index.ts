@@ -19,6 +19,4 @@ export {
   useThemeConfig,
   useThemeColors,
   useThemeEffects,
-  useThemeToggle,
 } from './hooks/useTheme';
-export { ThemeSelector } from './components/ThemeSelector';

@@ -1272,8 +1272,6 @@
     "dialogCompleted": "AI 助手已完成任务。"
   },
   "theme": {
-    "dark": "深色",
-    "light": "浅色",
     "skin": "界面皮肤",
     "skinTooltip": "切换界面皮肤"
   },

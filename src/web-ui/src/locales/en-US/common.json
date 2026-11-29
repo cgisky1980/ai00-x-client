@@ -1271,8 +1271,6 @@
     "dialogCompleted": "AI agent has finished the task."
   },
   "theme": {
-    "dark": "Dark",
-    "light": "Light",
     "skin": "Skin",
     "skinTooltip": "Switch skin"
   },

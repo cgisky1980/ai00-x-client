@@ -148,7 +148,7 @@ await api.invoke('your_command', { request: { ... } });
 ### 前端复用
 
 开发前端功能时，复用现有基础设施：
-- **主题**: `infrastructure/theme/` - useTheme, useThemeToggle
+- **主题**: `infrastructure/theme/` - useTheme（皮肤选择；明暗由皮肤自带）
 - **国际化**: `infrastructure/i18n/` + `locales/` - useI18n, t()
 - **组件**: `component-library/` - 共享 UI 组件
 - **状态**: 各模块内的 Zustand Store

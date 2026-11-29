@@ -357,7 +357,7 @@ await api.invoke('your_command', { request: { ... } });
 ### Frontend Reuse
 
 When developing frontend features, reuse existing infrastructure:
-- **Theme**: `infrastructure/theme/` - useTheme, useThemeToggle
+- **Theme**: `infrastructure/theme/` - useTheme (skin selection; 明暗由皮肤自带)
 - **I18n**: `infrastructure/i18n/` + `locales/` - useI18n, t()
 - **Components**: `component-library/` - shared UI components
 - **State**: Zustand stores in each module
