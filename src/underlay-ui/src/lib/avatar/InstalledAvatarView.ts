@@ -26,6 +26,8 @@ export interface AvatarRenderTarget {
   readonly availableActions: readonly string[];
   setDirection(direction: Direction): void;
   setAction(action: string, loop?: boolean): Promise<void>;
+  /** 动画播放速率（1 = 作者速度），用于让步态匹配移动速度 */
+  setPlaybackSpeed(speed: number): void;
   update(deltaMS: number): void;
   destroy(): void;
 }
@@ -135,6 +137,11 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     });
     this.queue = task;
     await task;
+  }
+
+  setPlaybackSpeed(speed: number): void {
+    if (this.destroyed) return;
+    this.session.renderer.setSpeed(speed);
   }
 
   update(deltaMS: number): void {

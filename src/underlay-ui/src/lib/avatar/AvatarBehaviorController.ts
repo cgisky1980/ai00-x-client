@@ -7,7 +7,7 @@ import { SpeechBubbleSystem } from './SpeechBubbleSystem'
 import { NameTag } from './NameTag'
 import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from './InstalledAvatarView'
 
-export type AvatarState = 'Idle' | 'Walk' | 'Jump' | 'Fly' | 'Roll'
+export type AvatarState = 'Idle' | 'Walk' | 'Run' | 'Jump' | 'Fly' | 'Roll'
 
 type BehaviorAction =
   | { type: 'explore'; targetX: number }
@@ -31,11 +31,22 @@ export class AvatarBehaviorController {
   private readonly transitionTimers = new Set<ReturnType<typeof setTimeout>>()
 
   private walkTargetX: number | null = null
-  private walkSpeedFactor = 0.5 + Math.random() * 0.5
+  private walkSpeedFactor = 0.85 + Math.random() * 0.15
+  /** 长距离探索用跑：有 Run 动作族就播 Run，没有则加速 Walk */
+  private runMode = false
+  /** 动作请求失败后的重试守卫（避免重建竞态导致「平移无动作」时反复弹错） */
+  private retryPending = false
   /** GardenManager 持久化口径仍是 1=右、-1=左；渲染方向由 target 单独表达。 */
   private facing: 1 | -1 = 1
   private readonly maxSpeedX = 12
-  private readonly walkBaseSpeed = 9.6
+  /**
+   * Matter 速度单位 = 屏幕像素/帧（60fps）。
+   * 步态匹配：Walk 侧视周期 2.5s，走路按 ≈120px/s、跑按 ≈270px/s。
+   */
+  private readonly walkBaseSpeed = 2
+  private readonly runBaseSpeed = 4.5
+  /** 没有 Run 资源时，用加速的 Walk 兜底 */
+  private readonly runFallbackPlayback = 2
   private activityEndsAt = 0
   private isExternalWalkPending = false
   private onArrivedCallback: (() => void) | null = null
@@ -90,6 +101,7 @@ export class AvatarBehaviorController {
       }
     }
 
+    this.setPlaybackSpeed(1)
     this.playAnimation('Idle', true)
     this.bubble.showForActivity(this.currentActivity)
     this.scheduleNextDecision()
@@ -159,7 +171,7 @@ export class AvatarBehaviorController {
 
   private activityToState(activity: AvatarActivity): AvatarState | null {
     switch (activity) {
-      case 'walking': return 'Walk'
+      case 'walking': return this.runMode ? 'Run' : 'Walk'
       case 'jumping': return 'Jump'
       case 'rolling': return 'Roll'
       case 'flying': return 'Fly'
@@ -202,7 +214,12 @@ export class AvatarBehaviorController {
   private async executeAction(action: BehaviorAction): Promise<void> {
     switch (action.type) {
       case 'explore':
-        this.walkTo(action.targetX)
+        // 长距离用跑，短距离走路
+        {
+          const screenPos = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y)
+          const distance = Math.abs(action.targetX - screenPos.x)
+          this.walkTo(action.targetX, distance > 700)
+        }
         await this.setActivity('walking', 'neutral')
         break
       case 'idle':
@@ -238,11 +255,12 @@ export class AvatarBehaviorController {
     }
   }
 
-  private walkTo(targetX: number): void {
+  private walkTo(targetX: number, run = false): void {
     this.walkTargetX = targetX
-    this.walkSpeedFactor = 0.4 + Math.random() * 0.6
+    this.runMode = run
+    this.walkSpeedFactor = 0.85 + Math.random() * 0.15
     Matter.Sleeping.set(this.body, false)
-    this.setState('Walk')
+    this.setState(run ? 'Run' : 'Walk')
   }
 
   private doJump(): void {
@@ -283,7 +301,7 @@ export class AvatarBehaviorController {
       return
     }
 
-    if (this.walkTargetX !== null && this.currentState === 'Walk') {
+    if (this.walkTargetX !== null && (this.currentState === 'Walk' || this.currentState === 'Run')) {
       const screenPos = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y)
       const dx = this.walkTargetX - screenPos.x
       if (Math.abs(dx) < 12) {
@@ -297,8 +315,11 @@ export class AvatarBehaviorController {
         const dir = dx > 0 ? 1 : -1
         this.setFacing(dir)
         Matter.Sleeping.set(this.body, false)
+        const speed = this.currentState === 'Run'
+          ? this.runBaseSpeed
+          : this.walkBaseSpeed * this.walkSpeedFactor
         Matter.Body.setVelocity(this.body, {
-          x: dir * this.walkBaseSpeed * this.walkSpeedFactor,
+          x: dir * speed,
           y: this.body.velocity.y,
         })
       }
@@ -315,32 +336,67 @@ export class AvatarBehaviorController {
   }
 
   private updateStateMachine(): void {
+    if (!this.isLocomotionActivity()) return
     const onGround = this.physicsSystem.isOnGround(this.body)
     const moving = Math.abs(this.body.velocity.x) > 0.5
-    if (
-      this.currentActivity !== 'walking' && this.currentActivity !== 'idle' &&
-      this.currentActivity !== 'jumping' && this.currentActivity !== 'rolling' &&
-      this.currentActivity !== 'flying'
-    ) return
-    if (!onGround && this.currentState !== 'Jump' && this.currentState !== 'Fly' && this.currentState !== 'Roll') {
-      this.setState('Fly')
+
+    if (!onGround) {
+      if (this.currentState !== 'Jump' && this.currentState !== 'Fly' && this.currentState !== 'Roll') {
+        this.setState('Fly')
+      }
       return
     }
-    if (onGround && this.currentState === 'Fly') this.setState(moving ? 'Walk' : 'Idle')
+
+    // Jump/Roll 由各自的计时器收尾；Fly 落地后立刻按真实速度恢复步态
+    if (this.currentState === 'Jump' || this.currentState === 'Roll') return
+    if (this.currentState === 'Fly') {
+      this.setState(moving ? this.locomotionState() : 'Idle')
+      return
+    }
+
+    // 关键修复：只要实际在平移，就必须处于 Walk/Run；停下就回 Idle。
+    // 之前只在 Fly 落地时切换，跳跃/翻滚后的残余速度会导致「只平移不播步态」。
+    if (moving) {
+      const desired = this.locomotionState()
+      if (this.currentState !== desired) this.setState(desired)
+    } else if (this.currentState === 'Walk' || this.currentState === 'Run') {
+      this.setState('Idle')
+    }
+  }
+
+  private locomotionState(): AvatarState {
+    return this.runMode ? 'Run' : 'Walk'
+  }
+
+  private isLocomotionActivity(): boolean {
+    return this.currentActivity === 'idle' ||
+      this.currentActivity === 'walking' ||
+      this.currentActivity === 'jumping' ||
+      this.currentActivity === 'rolling' ||
+      this.currentActivity === 'flying'
   }
 
   private setState(state: AvatarState): void {
     if (this.currentState === state) return
     this.currentState = state
     switch (state) {
-      case 'Idle': this.playAnimation('Idle', true); break
-      case 'Walk': this.playAnimation('Walk', true); break
+      case 'Idle':
+        this.setPlaybackSpeed(1)
+        this.playAnimation('Idle', true)
+        break
+      case 'Walk': this.playLocomotion(false); break
+      case 'Run': this.playLocomotion(true); break
       case 'Jump':
+        this.setPlaybackSpeed(1)
         this.playAnimation('Jump', false)
         this.scheduleTransition(800, () => this.setState(this.physicsSystem.isOnGround(this.body) ? 'Idle' : 'Fly'))
         break
-      case 'Fly': this.playAnimation('Fly', true); break
+      case 'Fly':
+        this.setPlaybackSpeed(1)
+        this.playAnimation('Fly', true)
+        break
       case 'Roll':
+        this.setPlaybackSpeed(1)
         this.playAnimation('Roll', false)
         this.scheduleTransition(1000, () => this.setState('Idle'))
         break
@@ -365,6 +421,47 @@ export class AvatarBehaviorController {
     if (!resolved) return
     void this.target.setAction(resolved, loop).catch(error => {
       console.warn('[AvatarBehaviorController] installed action failed:', error)
+    })
+  }
+
+  private setPlaybackSpeed(speed: number): void {
+    try {
+      this.target.setPlaybackSpeed(speed)
+    } catch {
+      /* 播放速率只是表现增强，失败不影响动作 */
+    }
+  }
+
+  /** 走路/跑：优先 Run 动作族；没有 Run 资源时用加速的 Walk 兜底 */
+  private playLocomotion(run: boolean): void {
+    const hasRun = this.target.availableActions.some(action => action.toLowerCase() === 'run')
+    if (run && hasRun) {
+      this.setPlaybackSpeed(1)
+      this.requestAction('Run')
+    } else {
+      this.setPlaybackSpeed(run ? this.runFallbackPlayback : 1)
+      this.requestAction('Walk')
+    }
+  }
+
+  /** 请求循环动作；失败时延迟重试，避免一次重建竞态后一直「平移无动作」 */
+  private requestAction(name: string): void {
+    const actions = this.target.availableActions
+    const resolved = actions.find(action => action === name)
+      ?? actions.find(action => action.toLowerCase().includes(name.toLowerCase()))
+    if (!resolved) return
+    void this.target.setAction(resolved, true).catch(error => {
+      console.warn('[AvatarBehaviorController] installed action failed:', error)
+      if (this.retryPending || !this.isRunning) return
+      if (this.currentState !== 'Walk' && this.currentState !== 'Run') return
+      this.retryPending = true
+      this.scheduleTransition(800, () => {
+        this.retryPending = false
+        if (!this.isRunning) return
+        if (this.currentState === 'Walk' || this.currentState === 'Run') {
+          this.playLocomotion(this.currentState === 'Run')
+        }
+      })
     })
   }
 

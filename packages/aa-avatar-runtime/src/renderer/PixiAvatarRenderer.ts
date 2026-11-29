@@ -1,5 +1,7 @@
 import { Application, Container, Texture } from 'pixi.js';
 import { AvatarActionState, actionClipView, heldDirection, heldEvents, heldItemState } from '../animation';
+import { artDirOf, expressionMesh } from '../fix16';
+import { FACE_STYLES } from '../faceExpressions';
 import { LayeredContainer } from '../layeredContainer';
 import { avatarColorNumber, createAvatarDyedTexture, dyedTextureKey } from '../coloring';
 import { buildPartPlan, deformPart, samplePartSkins, type PartBuild } from '../skinning';
@@ -26,6 +28,50 @@ export interface RendererRebuildDiagnostic {
   result: 'idle-fallback' | 'last-good-preserved';
 }
 
+/** Nodes that define a portrait's head bounds. HairBack is excluded on purpose:
+ * long braids hang past the body and would zoom the portrait out. */
+const PORTRAIT_NODES = new Set(['HeadSprite', 'HairSprite', 'HatSprite']);
+const PORTRAIT_SUPERSAMPLE = 4;
+const PORTRAIT_MIN_FRACTION = 0.25;
+const PORTRAIT_PADDING = 1.35;
+
+interface PortraitCrop {
+  x: number;
+  y: number;
+  size: number;
+}
+
+function portraitCrop(deformed: readonly DeformedPart[], width: number, height: number): PortraitCrop {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const part of deformed) {
+    if (!part.visible || !PORTRAIT_NODES.has(part.part.node)) continue;
+    const positions = part.positions;
+    for (let index = 0; index < positions.length; index += 2) {
+      const x = positions[index];
+      const y = positions[index + 1];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  const viewport = Math.min(width, height);
+  if (!Number.isFinite(minX)) return { x: 0, y: 0, size: viewport };
+  const span = Math.max(maxX - minX, maxY - minY) * PORTRAIT_PADDING;
+  const size = Math.min(Math.max(span, viewport * PORTRAIT_MIN_FRACTION), viewport);
+  const centerX = (minX + maxX) / 2;
+  // Sit the frame slightly below the head centre so a little neck line shows.
+  const centerY = (minY + maxY) / 2 + size * 0.05;
+  return {
+    x: Math.min(Math.max(centerX - size / 2, 0), width - size),
+    y: Math.min(Math.max(centerY - size / 2, 0), height - size),
+    size,
+  };
+}
+
 interface RebuildRecovery {
   status: 'rebuilt' | 'superseded' | 'idle-fallback' | 'last-good-preserved';
   error?: unknown;
@@ -35,7 +81,7 @@ interface RebuildRecovery {
 /** PixiJS 8 renderer with an explicitly driven clock; it never starts a ticker. */
 export class PixiAvatarRenderer {
   private readonly options: RendererOptions;
-  private readonly dataset: RuntimeDataset;
+  private dataset: RuntimeDataset;
   private app?: Application;
   private cache?: TextureCache;
   private root?: Container;
@@ -43,6 +89,8 @@ export class PixiAvatarRenderer {
   private build?: PartBuild;
   private look?: LookInput;
   private request?: SkinRequest;
+  /** 动画播放速率（1 = 作者速度）；宿主可按移动速度调速 */
+  private playbackSpeed = 1;
   private leases: TextureLease[] = [];
   private textures = new Map<string, Texture>();
   private dyedTextures = new Map<string, Texture>();
@@ -55,6 +103,7 @@ export class PixiAvatarRenderer {
   private readonly logicalWidth: number;
   private readonly logicalHeight: number;
   private readonly displayScale: number;
+  private readonly zoom: number;
 
   constructor(dataset: RuntimeDataset, options: RendererOptions) {
     this.dataset = dataset;
@@ -62,6 +111,10 @@ export class PixiAvatarRenderer {
     this.logicalWidth = options.width ?? 64;
     this.logicalHeight = options.height ?? 64;
     this.displayScale = options.scale ?? 1;
+    this.zoom = options.zoom ?? 1;
+    if (!Number.isFinite(this.zoom) || this.zoom <= 0) {
+      throw new Error('Avatar zoom must be positive');
+    }
     if (!Number.isFinite(this.logicalWidth) || this.logicalWidth <= 0 ||
       !Number.isFinite(this.logicalHeight) || this.logicalHeight <= 0) {
       throw new Error('Avatar logical dimensions must be positive');
@@ -159,7 +212,7 @@ export class PixiAvatarRenderer {
       height: this.logicalHeight,
       centerX: this.logicalWidth / 2,
       pivotY: this.logicalHeight / 2,
-      scale: 1,
+      scale: this.zoom,
     };
   }
 
@@ -196,6 +249,16 @@ export class PixiAvatarRenderer {
     this.draw();
   }
 
+  /**
+   * 设置动画播放速率（1 = 作者速度）。宿主可用它让步态与移动速度匹配：
+   * 例如没有 Run 动作族时，用加速的 Walk 表示跑步。
+   */
+  setSpeed(speed: number): void {
+    if (!Number.isFinite(speed) || speed <= 0) return;
+    this.playbackSpeed = speed;
+    this.build?.state.setSpeed(speed);
+  }
+
   private assertInitialized(): void {
     if (this.destroyed) throw new Error('Renderer is destroyed');
     this.options.signal?.throwIfAborted();
@@ -208,6 +271,19 @@ export class PixiAvatarRenderer {
   }
 
   /** Returns false only when a newer generation (or destroy) won the race. */
+  /** Swaps the assembled dataset while keeping the Pixi application, canvas and texture cache.
+   * The last committed build keeps animating until setLook() atomically commits the new look;
+   * a failed rebuild therefore freezes nothing and leaves the previous frame alive. */
+  replaceDataset(dataset: RuntimeDataset): void {
+    if (this.destroyed) throw new Error('Renderer is destroyed');
+    const current = this.dataset as RuntimeDataset & { graphRevision?: string };
+    const next = dataset as RuntimeDataset & { graphRevision?: string };
+    if (current.graphRevision !== next.graphRevision) {
+      throw new Error('Renderer dataset graph revision mismatch');
+    }
+    this.dataset = dataset;
+  }
+
   private async rebuild(request: SkinRequest, suppliedState?: AvatarActionState): Promise<boolean> {
     this.assertInitialized();
     const token = ++this.generation;
@@ -222,6 +298,7 @@ export class PixiAvatarRenderer {
       this.options.signal?.throwIfAborted();
       const state = suppliedState;
       const build = buildPartPlan(request, state);
+      build.state.setSpeed(this.playbackSpeed);
       if (!state) {
         build.state.setTime(request.time);
         build.state.setPlaying(true);
@@ -373,6 +450,20 @@ export class PixiAvatarRenderer {
       }
     }
 
+    // Face expressions are swapped per frame without rebuilding the plan, so
+    // every style used by a face event must be resident up front.
+    const expressionDirection = artDirOf(build.direction);
+    const expressionStyles = new Set<string>();
+    for (const style of Object.values(FACE_STYLES)) {
+      if (style.eyes) expressionStyles.add(style.eyes);
+      if (style.mouth) expressionStyles.add(style.mouth);
+    }
+    for (const style of expressionStyles) {
+      const hit = expressionMesh(this.dataset, style, expressionDirection);
+      if (hit?.entry.asset) assets.push(hit.entry.asset);
+      if (hit?.entry.maskAsset) assets.push(hit.entry.maskAsset);
+    }
+
     // Snapshot previews always use installed Idle at time zero, independently of playback.
     const idleRequest: SkinRequest = { ...request, action: 'Idle', phase: 'Loop', time: 0 };
     const idleBuild = buildPartPlan(idleRequest);
@@ -406,7 +497,11 @@ export class PixiAvatarRenderer {
 
   /** The only animation clock. deltaMS is milliseconds supplied by the host. */
   update(deltaMS: number): void {
-    this.assertLive();
+    this.options.signal?.throwIfAborted();
+    if (this.destroyed) throw new Error('Renderer is destroyed');
+    // A dataset swap briefly clears the build until its next look is ready;
+    // host clocks keep ticking through that window and must not die.
+    if (!this.build || !this.request) return;
     // Keep the committed mesh/state untouched until the transition rebuild succeeds.
     if (this.pendingTransition) return;
     const nextState = this.build!.state.clone();
@@ -438,7 +533,10 @@ export class PixiAvatarRenderer {
   }
 
   render(): void {
-    this.assertLive();
+    this.options.signal?.throwIfAborted();
+    if (this.destroyed) throw new Error('Renderer is destroyed');
+    // No-op while no look is committed; the host clock schedules the next frame.
+    if (!this.build || !this.request) return;
     this.draw();
   }
 
@@ -501,6 +599,17 @@ export class PixiAvatarRenderer {
       throw new Error('Snapshot quality must be between zero and one');
     }
 
+    const portrait = options.portrait === true;
+    if (portrait && width !== height) {
+      throw new Error('Portrait snapshots require square dimensions');
+    }
+    const supersample = portrait ? PORTRAIT_SUPERSAMPLE : 1;
+    const renderWidth = pixelWidth * supersample;
+    const renderHeight = pixelHeight * supersample;
+    if (renderWidth * renderHeight > 16_000_000) {
+      throw new Error('Invalid portrait snapshot dimensions');
+    }
+
     const oldScaleX = root.scale.x;
     const oldScaleY = root.scale.y;
     const oldWidth = app.screen.width;
@@ -512,19 +621,39 @@ export class PixiAvatarRenderer {
     previewState.setTime(0);
     const previewRequest: SkinRequest = { ...this.request!, action: 'Idle', phase: 'Loop', time: 0 };
     const previewBuild = buildPartPlan(previewRequest, previewState);
+    const deformed = this.deform(previewBuild, this.textures, previewRequest);
     const preview = new LayeredContainer(this.options.roundPixels ?? true);
-    preview.rebuild(this.deform(previewBuild, this.textures, previewRequest), this.textures);
+    preview.rebuild(deformed, this.textures);
 
     try {
       layers.visible = false;
       root.addChild(preview);
-      root.scale.set(width / this.logicalWidth * outputScale, height / this.logicalHeight * outputScale);
-      app.renderer.resize(pixelWidth, pixelHeight);
+      root.scale.set(
+        width / this.logicalWidth * outputScale * supersample,
+        height / this.logicalHeight * outputScale * supersample,
+      );
+      app.renderer.resize(renderWidth, renderHeight);
       app.render();
       const capture = this.createSnapshotCanvas(pixelWidth, pixelHeight);
       const context = capture.getContext('2d', { willReadFrequently: true });
       if (!context) throw new Error('Snapshot capture context is unavailable');
-      context.drawImage(app.canvas, 0, 0, pixelWidth, pixelHeight);
+      if (portrait) {
+        const crop = portraitCrop(deformed, width, height);
+        const factor = renderWidth / width;
+        context.drawImage(
+          app.canvas,
+          crop.x * factor,
+          crop.y * factor,
+          crop.size * factor,
+          crop.size * factor,
+          0,
+          0,
+          pixelWidth,
+          pixelHeight,
+        );
+      } else {
+        context.drawImage(app.canvas, 0, 0, renderWidth, renderHeight, 0, 0, pixelWidth, pixelHeight);
+      }
       const blob = await this.encodeSnapshotCanvas(capture, type, options.quality);
       if (blob.type.toLowerCase() !== type) {
         throw new Error(`Snapshot encoder returned ${blob.type || 'an unknown type'} instead of ${type}`);
