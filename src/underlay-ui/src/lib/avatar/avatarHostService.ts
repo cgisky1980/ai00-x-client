@@ -1,6 +1,6 @@
 import { createProfileAvatarHost } from 'aa-avatar-host';
 import type { Neighbor } from '../api/types';
-import { applyNpcLookPreset } from './npcLooks';
+import { buildNpcSelection } from './npcLooks';
 
 export interface UnderlayAvatarProfile {
   avatarData: string | null;
@@ -24,7 +24,10 @@ export function openNeighborAvatar(neighbor: Neighbor, signal?: AbortSignal) {
     const presetId = neighbor.avatarPreset;
     return openAvatar({ avatarData: null, avatarSetupRequired: true }, signal).then(host => ({
       ...host,
-      selection: applyNpcLookPreset(host.selection, presetId),
+      selection: buildNpcSelection(host.catalog, host.selection, {
+        memberId: neighbor.memberId,
+        presetId,
+      }),
     }));
   }
   if (typeof neighbor.avatarData !== 'string' || !neighbor.avatarData) {

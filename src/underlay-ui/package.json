@@ -12,6 +12,7 @@
     "@ai00-x/design-system": "workspace:*",
     "@ai00-x/shared": "workspace:*",
     "aa-avatar-contracts": "workspace:*",
+    "aa-avatar-editor": "workspace:*",
     "aa-avatar-host": "workspace:*",
     "aa-avatar-runtime": "workspace:*",
     "@atlaskit/pragmatic-drag-and-drop": "^1.7.7",

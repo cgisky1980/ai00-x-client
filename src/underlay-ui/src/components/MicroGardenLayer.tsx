@@ -262,6 +262,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     vMgr.start();
                     visitorManagerRef.current = vMgr;
                     setVisitorManager(vMgr);
+                    (window as any).__visitorManager = vMgr;
                 } catch (e) {
                     console.warn('[MicroGardenLayer] VisitorManager init failed:', e);
                 }

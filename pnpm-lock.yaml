@@ -573,6 +573,9 @@ importers:
       aa-avatar-contracts:
         specifier: workspace:*
         version: link:../../packages/aa-avatar-contracts
+      aa-avatar-editor:
+        specifier: workspace:*
+        version: link:../../packages/aa-avatar-editor
       aa-avatar-host:
         specifier: workspace:*
         version: link:../../packages/aa-avatar-host

@@ -1,6 +1,7 @@
 export { AvatarEditor, type AvatarEditorProps } from './AvatarEditor';
 export {
   AVATAR_EDITOR_DIRECTIONS,
+  avatarEditorColorFields,
   createSaveModel,
   deriveAvatarEditorModel,
   directionForPreviewKey,
@@ -9,6 +10,7 @@ export {
   selectAvatarAction,
   selectAvatarStyle,
   setAvatarColor,
+  setAvatarColorChannel,
   stepAvatarDirection,
   type SaveModel,
 } from './logic';

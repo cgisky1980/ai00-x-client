@@ -1,4 +1,12 @@
 import type { AvatarSelection } from 'aa-avatar-contracts';
+import type { AvatarEditorCatalog } from 'aa-avatar-editor';
+import {
+  avatarEditorColorFields,
+  createSaveModel,
+  selectAvatarStyle,
+  setAvatarColorChannel,
+  type SaveModel,
+} from 'aa-avatar-editor';
 
 /** NPC 只使用作者预设组合；不提供取色器，也不生成随机 HSL。 */
 export const NPC_LOOK_PRESETS = [
@@ -16,14 +24,113 @@ export const NPC_LOOK_PRESETS = [
   { id: 'npc-12', colors: { Arm: '#82503A', Hair: '#5A3A2A', Top: '#4F8FD6', Bottom: '#1E3A5F' } },
 ] as const;
 
+/** 皮肤色只从固定肤色表取，避免从作者调色板抽到绿色/紫色皮肤。 */
+const SKIN_TONES: readonly string[] = NPC_LOOK_PRESETS.map((preset) => preset.colors.Arm);
+
+/** 调色板缺失时的兜底（仍为作者预设色）。 */
+const FALLBACK_COLORS: readonly string[] = ['#4F8FD6', '#6FBF73', '#F3C94E', '#E8534F', '#4A4F5C', '#2C3E50'];
+
 export function npcPresetId(memberId: number): string {
   const index = Math.abs(Math.trunc(memberId) - 1001) % NPC_LOOK_PRESETS.length;
   return NPC_LOOK_PRESETS[index].id;
 }
 
-/** 在已验证的 bundled selection 上只替换固定预设颜色，pack/graph 身份不变。 */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick<T>(items: readonly T[], random: () => number): T | undefined {
+  if (items.length === 0) return undefined;
+  return items[Math.floor(random() * items.length) % items.length];
+}
+
+/** 确定性随机：同一 memberId 每次进入桌面外观一致。 */
+function pickDifferent(palette: readonly string[], avoid: string | undefined, random: () => number): string | undefined {
+  if (palette.length === 0) return undefined;
+  for (let i = 0; i < 6; i += 1) {
+    const color = pick(palette, random);
+    if (color && color !== avoid) return color;
+  }
+  return pick(palette, random);
+}
+
+let cachedModel: { revision: string; model: SaveModel } | null = null;
+
+function saveModelFor(catalog: AvatarEditorCatalog): SaveModel {
+  if (cachedModel?.revision === catalog.graphRevision) return cachedModel.model;
+  const model = createSaveModel(catalog);
+  cachedModel = { revision: catalog.graphRevision, model };
+  return model;
+}
+
+export interface NpcLookOptions {
+  memberId: number;
+  /** 服务端下发/本地生成的预设 id（npc-01…），用于旧兜底 */
+  presetId?: string;
+}
+
+/**
+ * 虚拟 NPC 形象：在作者预设范围内确定性随机。
+ * - 发型从已安装 Hair 样式里按 memberId 选一个；
+ * - 主色与**第二色**都从作者 dyePalette 取，同一部位两色尽量不同；
+ * - 皮肤走固定肤色表；失败时回退旧预设。
+ */
+export function buildNpcSelection(
+  catalog: AvatarEditorCatalog,
+  base: AvatarSelection,
+  options: NpcLookOptions,
+): AvatarSelection {
+  try {
+    const model = saveModelFor(catalog);
+    const random = mulberry32(options.memberId);
+    let selection = base;
+
+    const hairStyles = model.styles.filter((style) =>
+      style.slot === 'Hair' && style.installed &&
+      !/(^|[-_\s])bald([-_\s]|$)|none|无/i.test(`${style.styleId} ${style.name}`),
+    );
+    const hair = pick(hairStyles, random);
+    if (hair) {
+      const change = selectAvatarStyle(selection, model, hair.id);
+      if (change.selection) selection = change.selection;
+    }
+
+    const palette = model.dyePalette.length > 0 ? model.dyePalette : FALLBACK_COLORS;
+    const fields = avatarEditorColorFields(selection, model.styles);
+    const primaryByKey = new Map<string, string>();
+
+    for (const field of fields) {
+      let color: string | undefined;
+      if (field.key === 'Arm' && field.channel === 'primary') {
+        color = pick(SKIN_TONES, random);
+      } else if (field.channel === 'secondary') {
+        color = pickDifferent(palette, primaryByKey.get(field.key), random);
+      } else {
+        color = pick(palette, random);
+        if (color) primaryByKey.set(field.key, color);
+      }
+      if (!color) continue;
+      if (field.channel === 'primary' && !primaryByKey.has(field.key)) primaryByKey.set(field.key, color);
+      const change = setAvatarColorChannel(selection, model, field, color);
+      if (change.selection) selection = change.selection;
+    }
+    return selection;
+  } catch (error) {
+    console.warn('[npcLooks] Failed to randomize NPC look, falling back to fixed preset:', error);
+    return applyNpcLookPreset(base, options.presetId ?? npcPresetId(options.memberId));
+  }
+}
+
+/** 旧兜底：在已验证的 bundled selection 上只替换固定预设颜色，pack/graph 身份不变。 */
 export function applyNpcLookPreset(selection: AvatarSelection, presetId: string): AvatarSelection {
-  const preset = NPC_LOOK_PRESETS.find(candidate => candidate.id === presetId);
+  const preset = NPC_LOOK_PRESETS.find((candidate) => candidate.id === presetId);
   if (!preset) throw new Error(`Unknown NPC avatar preset: ${presetId}`);
   return { ...selection, colors: { ...selection.colors, ...preset.colors } };
 }
