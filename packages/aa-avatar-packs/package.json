@@ -12,7 +12,8 @@
     "type-check": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "build": "node --import tsx src/cli.ts",
-    "validate": "node --import tsx src/cli.ts validate"
+    "validate": "node --import tsx src/cli.ts validate",
+    "apply:actions": "tsx scripts/apply-curated-actions.ts"
   },
   "dependencies": {
     "aa-avatar-contracts": "workspace:*",

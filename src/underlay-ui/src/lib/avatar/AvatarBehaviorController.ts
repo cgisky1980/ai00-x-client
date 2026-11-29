@@ -37,6 +37,8 @@ export class AvatarBehaviorController {
   private retryPending = false
   /** GardenManager 持久化口径仍是 1=右、-1=左；渲染方向由 target 单独表达。 */
   private facing: 1 | -1 = 1
+  /** 待机随机到 F/B 后，起步时必须强制把朝向刷回左右。 */
+  private directionDirty = false
   private readonly maxSpeedX = 12
   /**
    * Matter 速度单位 = 屏幕像素/帧（60fps）。
@@ -406,6 +408,7 @@ export class AvatarBehaviorController {
       case 'Idle':
         this.setPlaybackSpeed(1)
         this.playIdle()
+        this.randomizeIdleDirection()
         break
       case 'Walk': this.playLocomotion(false); break
       case 'Run': this.playLocomotion(true); break
@@ -523,9 +526,23 @@ export class AvatarBehaviorController {
     })
   }
 
+  /** 待机随机四方向：F/B 只改显示朝向，L/R 同步世界朝向供起步沿用。 */
+  private randomizeIdleDirection(): void {
+    const directions = ['F', 'B', 'L', 'R'] as const
+    const direction = directions[Math.floor(Math.random() * directions.length)]
+    if (direction === 'L' || direction === 'R') {
+      this.facing = direction === 'R' ? 1 : -1
+      this.directionDirty = false
+    } else {
+      this.directionDirty = true
+    }
+    this.target.setDirection(direction)
+  }
+
   private setFacing(direction: 1 | -1): void {
-    if (this.facing === direction) return
+    if (this.facing === direction && !this.directionDirty) return
     this.facing = direction
+    this.directionDirty = false
     this.target.setDirection(direction === 1 ? 'R' : 'L')
   }
 
