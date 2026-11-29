@@ -1,10 +1,12 @@
-import type { AvatarSelection } from 'aa-avatar-contracts';
-import type { AvatarEditorCatalog } from 'aa-avatar-editor';
+import { stableAssetKey, type AvatarSelection } from 'aa-avatar-contracts';
+import type { AvatarEditorCatalog, AvatarEditorStyleOption } from 'aa-avatar-editor';
 import {
   avatarEditorColorFields,
   createSaveModel,
+  removeAvatarStyle,
   selectAvatarStyle,
   setAvatarColorChannel,
+  setAvatarSkinColor,
   type SaveModel,
 } from 'aa-avatar-editor';
 
@@ -76,11 +78,28 @@ export interface NpcLookOptions {
   presetId?: string;
 }
 
+/** 胡子出现概率（确定性随机，同一 memberId 结果固定）。 */
+const FACIAL_HAIR_CHANCE = 0.2;
+
+function styleOfSlot(
+  selection: AvatarSelection,
+  model: SaveModel,
+  slot: string,
+): AvatarEditorStyleOption | undefined {
+  const asset = selection.slots[slot];
+  if (!asset) return undefined;
+  return model.styles.find((style) =>
+    style.slot === slot && stableAssetKey(style.asset) === stableAssetKey(asset),
+  );
+}
+
 /**
  * 虚拟 NPC 形象：在作者预设范围内确定性随机。
  * - 发型从已安装 Hair 样式里按 memberId 选一个；
+ * - 肤色写全局皮肤通道（Arm + Head + Hands），脸/手不再沿用底模固定肤色；
+ * - 20% 概率长胡子，胡子颜色取头发第一色或第二色；
  * - 主色与**第二色**都从作者 dyePalette 取，同一部位两色尽量不同；
- * - 皮肤走固定肤色表；失败时回退旧预设。
+ * - 失败时回退旧预设。
  */
 export function buildNpcSelection(
   catalog: AvatarEditorCatalog,
@@ -102,24 +121,60 @@ export function buildNpcSelection(
       if (change.selection) selection = change.selection;
     }
 
+    // 肤色：与编辑器共用全局皮肤通道，Arm/Head/Hands 三个 key 一起写。
+    // 只写 Arm 时脸部与手部仍用底模作者色，看起来就是「肤色没随机」。
+    const skinTone = pick(SKIN_TONES, random);
+    if (skinTone) {
+      const change = setAvatarSkinColor(selection, model, skinTone);
+      if (change.selection) selection = change.selection;
+    }
+
+    // 底模可能带着用户自己的胡子；NPC 先清掉，再按概率重新决定
+    const inheritedFacialHair = styleOfSlot(selection, model, 'FacialHair');
+    if (inheritedFacialHair) {
+      const change = removeAvatarStyle(selection, model, inheritedFacialHair.groupId);
+      if (change.selection) selection = change.selection;
+    }
+    if (random() < FACIAL_HAIR_CHANCE) {
+      const facialHairStyles = model.styles.filter((style) =>
+        style.slot === 'FacialHair' && style.installed &&
+        !/(^|[-_\s])(none|bald)([-_\s]|$)/i.test(`${style.styleId} ${style.name}`),
+      );
+      const facialHair = pick(facialHairStyles, random);
+      if (facialHair) {
+        const change = selectAvatarStyle(selection, model, facialHair.id);
+        if (change.selection) selection = change.selection;
+      }
+    }
+
     const palette = model.dyePalette.length > 0 ? model.dyePalette : FALLBACK_COLORS;
-    const fields = avatarEditorColorFields(selection, model.styles);
+    // 肤色与胡子颜色单独处理：肤色走全局通道，胡子要跟随头发颜色
+    const fields = avatarEditorColorFields(selection, model.styles)
+      .filter((field) => field.key !== 'Arm' && field.key !== 'FacialHair');
     const primaryByKey = new Map<string, string>();
 
     for (const field of fields) {
-      let color: string | undefined;
-      if (field.key === 'Arm' && field.channel === 'primary') {
-        color = pick(SKIN_TONES, random);
-      } else if (field.channel === 'secondary') {
-        color = pickDifferent(palette, primaryByKey.get(field.key), random);
-      } else {
-        color = pick(palette, random);
-        if (color) primaryByKey.set(field.key, color);
-      }
+      const color = field.channel === 'secondary'
+        ? pickDifferent(palette, primaryByKey.get(field.key), random)
+        : pick(palette, random);
       if (!color) continue;
-      if (field.channel === 'primary' && !primaryByKey.has(field.key)) primaryByKey.set(field.key, color);
+      if (!primaryByKey.has(field.key)) primaryByKey.set(field.key, color);
       const change = setAvatarColorChannel(selection, model, field, color);
       if (change.selection) selection = change.selection;
+    }
+
+    // 胡子颜色 = 头发第一色或第二色（没有第二色就用第一色）
+    if (selection.slots.FacialHair) {
+      const hairColors = [selection.colors.Hair, selection.secondaryColors?.Hair]
+        .filter((color): color is string => Boolean(color));
+      const facialHairColor = pick(hairColors, random);
+      if (facialHairColor) {
+        for (const field of avatarEditorColorFields(selection, model.styles)
+          .filter((candidate) => candidate.key === 'FacialHair')) {
+          const change = setAvatarColorChannel(selection, model, field, facialHairColor);
+          if (change.selection) selection = change.selection;
+        }
+      }
     }
     return selection;
   } catch (error) {

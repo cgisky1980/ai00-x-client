@@ -11,6 +11,7 @@ export {
   selectAvatarStyle,
   setAvatarColor,
   setAvatarColorChannel,
+  setAvatarSkinColor,
   stepAvatarDirection,
   type SaveModel,
 } from './logic';
