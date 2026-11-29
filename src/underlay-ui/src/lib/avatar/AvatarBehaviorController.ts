@@ -243,10 +243,24 @@ export class AvatarBehaviorController {
         await this.setActivity('watering', 'focused', 3000)
         break
       case 'jump':
+        // 没有 Jump 动作族就不跳：否则只能播 Idle，出现「待机平移」
+        if (!this.hasAction('Jump')) {
+          this.stopMoving()
+          this.setState('Idle')
+          await this.setActivity('idle', 'neutral', 1500)
+          break
+        }
         this.doJump()
         await this.setActivity('jumping', 'happy', 800)
         break
       case 'roll':
+        // 没有 Roll 动作族就不滚，理由同上
+        if (!this.hasAction('Roll')) {
+          this.stopMoving()
+          this.setState('Idle')
+          await this.setActivity('idle', 'neutral', 1500)
+          break
+        }
         this.doRoll()
         await this.setActivity('rolling', 'happy', 1000)
         break
@@ -266,7 +280,8 @@ export class AvatarBehaviorController {
   private doJump(): void {
     if (!this.physicsSystem.isOnGround(this.body)) return
     Matter.Sleeping.set(this.body, false)
-    Matter.Body.setVelocity(this.body, { x: (Math.random() - 0.5) * 10, y: -22 })
+    // 垂直起跳：空中不应带水平位移，否则动作不匹配时会像「待机平移」
+    Matter.Body.setVelocity(this.body, { x: 0, y: -22 })
     this.setState('Jump')
   }
 
@@ -323,6 +338,15 @@ export class AvatarBehaviorController {
           y: this.body.velocity.y,
         })
       }
+    } else if (
+      this.walkTargetX === null &&
+      this.currentState !== 'Jump' && this.currentState !== 'Roll'
+    ) {
+      // 地面上没有移动目标就不允许水平惯性残留：
+      // 翻滚/跳跃残余速度与斜坡重力分力都会让角色「滑行」，看起来就是待机平移。
+      if (this.body.velocity.x !== 0) {
+        Matter.Body.setVelocity(this.body, { x: 0, y: this.body.velocity.y })
+      }
     }
     this.clampVelocity()
   }
@@ -336,7 +360,6 @@ export class AvatarBehaviorController {
   }
 
   private updateStateMachine(): void {
-    if (!this.isLocomotionActivity()) return
     const onGround = this.physicsSystem.isOnGround(this.body)
     const moving = Math.abs(this.body.velocity.x) > 0.5
 
@@ -347,8 +370,16 @@ export class AvatarBehaviorController {
       return
     }
 
-    // Jump/Roll 由各自的计时器收尾；Fly 落地后立刻按真实速度恢复步态
-    if (this.currentState === 'Jump' || this.currentState === 'Roll') return
+    if (this.currentState === 'Jump' || this.currentState === 'Roll') {
+      const action = this.currentState
+      const installed = this.target.availableActions.some(candidate => candidate.toLowerCase() === action.toLowerCase())
+      // 有对应一次性动作就让它播完；当前内容没有 Jump/Roll 时，落地立即恢复步态，避免 Idle 滑行
+      if (installed) return
+      this.setState(moving ? this.locomotionState() : 'Idle')
+      return
+    }
+
+    // Fly 落地后立刻按真实速度恢复步态
     if (this.currentState === 'Fly') {
       this.setState(moving ? this.locomotionState() : 'Idle')
       return
@@ -368,16 +399,15 @@ export class AvatarBehaviorController {
     return this.runMode ? 'Run' : 'Walk'
   }
 
-  private isLocomotionActivity(): boolean {
-    return this.currentActivity === 'idle' ||
-      this.currentActivity === 'walking' ||
-      this.currentActivity === 'jumping' ||
-      this.currentActivity === 'rolling' ||
-      this.currentActivity === 'flying'
-  }
-
   private setState(state: AvatarState): void {
     if (this.currentState === state) return
+    // 内容没有对应动作族时不进入该状态：Jump/Fly/Roll 缺失时只能退回 Idle 播放，
+    // 配上物理位移就是「待机平移」。改为就地按真实速度落到可用步态。
+    if ((state === 'Jump' || state === 'Fly' || state === 'Roll') && !this.hasAction(state)) {
+      const moving = Math.abs(this.body.velocity.x) > 0.5
+      state = moving ? this.locomotionState() : 'Idle'
+      if (this.currentState === state) return
+    }
     this.currentState = state
     switch (state) {
       case 'Idle':
@@ -389,7 +419,10 @@ export class AvatarBehaviorController {
       case 'Jump':
         this.setPlaybackSpeed(1)
         this.playAnimation('Jump', false)
-        this.scheduleTransition(800, () => this.setState(this.physicsSystem.isOnGround(this.body) ? 'Idle' : 'Fly'))
+        this.scheduleTransition(800, () => {
+          if (this.currentState !== 'Jump') return
+          this.setState(this.physicsSystem.isOnGround(this.body) ? 'Idle' : 'Fly')
+        })
         break
       case 'Fly':
         this.setPlaybackSpeed(1)
@@ -398,7 +431,10 @@ export class AvatarBehaviorController {
       case 'Roll':
         this.setPlaybackSpeed(1)
         this.playAnimation('Roll', false)
-        this.scheduleTransition(1000, () => this.setState('Idle'))
+        this.scheduleTransition(1000, () => {
+          if (this.currentState !== 'Roll') return
+          this.setState('Idle')
+        })
         break
     }
   }
@@ -412,16 +448,22 @@ export class AvatarBehaviorController {
     this.transitionTimers.add(timer)
   }
 
-  /** 只播放安装内容真实拥有的动作；精确→忽略大小写→明确回退 Idle。 */
+  /** 只播放安装内容真实拥有的动作；没有该动作就什么都不播（绝不回退 Idle 冒充）。 */
   private playAnimation(name: string, loop: boolean): void {
     const actions = this.target.availableActions
     const resolved = actions.find(action => action === name)
       ?? actions.find(action => action.toLowerCase().includes(name.toLowerCase()))
-      ?? actions.find(action => action.toLowerCase().includes('idle'))
     if (!resolved) return
     void this.target.setAction(resolved, loop).catch(error => {
       console.warn('[AvatarBehaviorController] installed action failed:', error)
     })
+  }
+
+  private hasAction(name: string): boolean {
+    return this.target.availableActions.some(action =>
+      action.toLowerCase() === name.toLowerCase()
+      || action.toLowerCase().includes(name.toLowerCase()),
+    )
   }
 
   private setPlaybackSpeed(speed: number): void {

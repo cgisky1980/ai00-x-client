@@ -19,6 +19,7 @@ export class VisitorAvatar {
     private moveTarget: { x: number; y: number } | null = null;
     private moveSpeed = 125;
     private direction: 'L' | 'R' = 'R';
+    private walkRetryTimer: ReturnType<typeof setTimeout> | null = null;
     onClick?: (visitor: ActiveVisitor) => void;
 
     static readonly MOVE_SPEED_MIN = 90;
@@ -60,13 +61,16 @@ export class VisitorAvatar {
         });
         (parentLayer ?? app.stage).addChild(this.container);
         app.ticker.add(this.tick);
-        this.playActivityAction(this.visitor.activity);
+        // 站位时不播 Walk（走与移动绑定），初始活动等 moveTo 再切步态
+        this.playIdleAction();
     }
 
     setActivity(activity: AvatarActivity): void {
         if (this.visitor.activity === activity) return;
         this.visitor.activity = activity;
-        this.playActivityAction(activity);
+        // 移动途中先保持 Walk，到达目标后再切到目标活动（避免「待机平移」）
+        if (this.moveTarget) return;
+        this.playIdleAction();
         if (this.visitor.phase === 'visiting') this.bubble.showForActivity(activity);
     }
 
@@ -75,13 +79,14 @@ export class VisitorAvatar {
         this.visitor.phase = phase;
         const emoji = PHASE_BUBBLE[phase];
         if (emoji) this.bubble.show(emoji, phase === 'arriving' ? 3000 : undefined);
-        else if (phase === 'visiting') this.bubble.showForActivity(this.visitor.activity);
+        else if (phase === 'visiting' && !this.moveTarget) this.bubble.showForActivity(this.visitor.activity);
     }
 
     moveTo(x: number, y: number): void {
         this.moveTarget = { x, y };
         this.moveSpeed = VisitorAvatar.MOVE_SPEED_MIN
             + Math.random() * (VisitorAvatar.MOVE_SPEED_MAX - VisitorAvatar.MOVE_SPEED_MIN);
+        this.playWalk();
     }
 
     getVisitor(): ActiveVisitor { return { ...this.visitor }; }
@@ -92,13 +97,28 @@ export class VisitorAvatar {
         this.container.position.set(x, y);
     }
 
-    private playActivityAction(activity: AvatarActivity): void {
-        const action = activity === 'walking' ? 'Walk' : 'Idle';
-        if (this.target.availableActions.includes(action)) {
-            void this.target.setAction(action, true).catch(error => {
-                console.warn('[VisitorAvatar] installed action failed:', error);
-            });
+    /** 非移动状态统一播 Idle：Walk 只与真实位移绑定，站着播 Walk 会变成原地踏步 */
+    private playIdleAction(): void {
+        if (!this.target.availableActions.includes('Idle')) return;
+        void this.target.setAction('Idle', true).catch(error => {
+            console.warn('[VisitorAvatar] installed action failed:', error);
+        });
+    }
+
+    /** 移动途中统一播 Walk（到达后再按目标活动切回） */
+    private playWalk(): void {
+        if (!this.target.availableActions.includes('Walk')) {
+            console.warn('[VisitorAvatar] installed avatar is missing the Walk action');
+            return;
         }
+        void this.target.setAction('Walk', true).catch(error => {
+            console.warn('[VisitorAvatar] installed action failed:', error);
+            if (this.isDestroyed || !this.moveTarget || this.walkRetryTimer) return;
+            this.walkRetryTimer = setTimeout(() => {
+                this.walkRetryTimer = null;
+                if (!this.isDestroyed && this.moveTarget) this.playWalk();
+            }, 500);
+        });
     }
 
     private tick = (): void => {
@@ -111,6 +131,9 @@ export class VisitorAvatar {
         const distance = Math.hypot(dx, dy);
         if (distance < 2) {
             this.moveTarget = null;
+            // 到达后恢复站立动作与目标活动的气泡
+            this.playIdleAction();
+            if (this.visitor.phase === 'visiting') this.bubble.showForActivity(this.visitor.activity);
             return;
         }
         const step = Math.min(distance, this.moveSpeed * this.app.ticker.deltaMS / 1000);
@@ -130,6 +153,10 @@ export class VisitorAvatar {
     destroy(): void {
         if (this.isDestroyed) return;
         this.isDestroyed = true;
+        if (this.walkRetryTimer) {
+            clearTimeout(this.walkRetryTimer);
+            this.walkRetryTimer = null;
+        }
         this.app.ticker.remove(this.tick);
         this.container.removeAllListeners();
         this.bubble.destroy();
