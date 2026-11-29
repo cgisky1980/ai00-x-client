@@ -3,7 +3,7 @@ import Matter from 'matter-js';
 import type { PhysicsSystem } from '../physics/PhysicsSystem';
 import type { GardenManager } from '../world/GardenManager';
 import { AvatarBehaviorController } from './AvatarBehaviorController';
-import type { AvatarRenderTarget } from './InstalledAvatarView';
+import { AVATAR_GROUND_SINK, type AvatarRenderTarget } from './InstalledAvatarView';
 
 /** 物理圆底半径，沿用旧桌面角色的碰撞尺度。 */
 export const AVATAR_SCALE = 0.6;
@@ -75,8 +75,10 @@ export class UserAvatar {
       this.physicsBody.position.y,
     );
     this.target.view.x = position.x;
-    // target.view 的原点就是脚底，不再叠加旧 Spine/BoneDoll 的 footOffset。
-    this.target.view.y = position.y + (this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE);
+    // target.view 的原点就是脚底；再下沉几像素抵消美术鞋底与包围盒底边的视觉间隙。
+    this.target.view.y = position.y
+      + (this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE)
+      + AVATAR_GROUND_SINK;
   }
 
   setPosition(x: number, y: number): void {

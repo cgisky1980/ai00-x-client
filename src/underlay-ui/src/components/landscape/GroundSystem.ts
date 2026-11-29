@@ -148,7 +148,8 @@ export class GroundSystem {
     private currentSeason: 'spring' | 'summer' | 'autumn' | 'winter' = 'summer';
 
     public static readonly STRIP_WIDTH = 2048 * 2;
-    public static readonly GROUND_TEXTURE_HEIGHT = 150;
+    /** 贴图高度 = 地表上方留白 + 从地表到屏幕底部的泥土厚度，保证地面下沿贴住屏幕下沿。 */
+    public static readonly GROUND_TEXTURE_HEIGHT = 175;
     public static readonly SURFACE_OFFSET_FROM_BOTTOM = 150;
     public static readonly SURFACE_START_Y_IN_TEXTURE = 25;
 

@@ -17,7 +17,7 @@ import { VisitorManager } from '../lib/world/VisitorManager';
 import { storage } from '../lib/storage';
 import { getGardenApi } from '../lib/api/gardenApi';
 import { openUnderlayProfileAvatar } from '../lib/avatar/avatarHostService';
-import { InstalledAvatarView } from '../lib/avatar/InstalledAvatarView';
+import { AVATAR_GROUND_SINK, InstalledAvatarView } from '../lib/avatar/InstalledAvatarView';
 
 interface GardenContextType {
     app: PIXI.Application | null;
@@ -257,7 +257,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     const vMgr = new VisitorManager(
                         app,
                         gardenMgr,
-                        () => physicsSystemRef.current?.getGroundTopScreenY() ?? window.innerHeight - 100,
+                        () => (physicsSystemRef.current?.getGroundTopScreenY() ?? window.innerHeight - 100) + AVATAR_GROUND_SINK,
                     );
                     vMgr.start();
                     visitorManagerRef.current = vMgr;

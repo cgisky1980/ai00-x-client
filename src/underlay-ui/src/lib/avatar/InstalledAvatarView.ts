@@ -7,6 +7,8 @@ import type { Direction, InstalledAvatarSession, InstalledAvatarSource } from 'a
 export const UNDERLAY_AVATAR_HEIGHT = 140;
 /** 名字标签相对角色头顶的留白（屏幕像素）。 */
 export const AVATAR_HEAD_ROOM = 16;
+/** 脚底下沉量：抵消内容包围盒底边与美术鞋底之间约 5px 的视觉间隙，让脚踩在草地上。 */
+export const AVATAR_GROUND_SINK = 5;
 /** 安装会话的逻辑画布尺寸（内容寻址内容按 64×64 设计）。 */
 const LOGICAL_SIZE = 64;
 
