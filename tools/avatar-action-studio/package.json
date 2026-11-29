@@ -1,0 +1,30 @@
+{
+  "name": "@ai00-x/avatar-action-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Standalone action preview and curation studio for Ai00-X aa-avatar content.",
+  "scripts": {
+    "dev": "vite --port 5201",
+    "predev": "node scripts/ensure-preview.mjs",
+    "build": "vite build",
+    "preview": "vite preview --port 5201",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aa-avatar-contracts": "workspace:*",
+    "aa-avatar-host": "workspace:*",
+    "aa-avatar-installer": "workspace:*",
+    "aa-avatar-runtime": "workspace:*",
+    "pixi.js": "8.23.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.6.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4"
+  }
+}

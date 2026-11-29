@@ -26,7 +26,7 @@
     "lint:web:fix": "pnpm --dir src/web-ui run lint:fix",
     "lint:style": "stylelint \"src/**/*.{scss,css}\" \"packages/design-system/src/**/*.scss\"",
     "prebuild": "pnpm run prebuild:web",
-    "prebuild:web": "pnpm run copy-assets --silent && pnpm run generate-all --silent && pnpm run avatar:stage --silent",
+    "prebuild:web": "pnpm run copy-assets --silent && pnpm run generate-all --silent && pnpm run stage:avatar --silent",
     "type-check:web": "pnpm --dir src/web-ui run type-check",
     "build": "pnpm run build:web",
     "verify:monaco-assets": "node scripts/verify-monaco-assets.cjs",
@@ -34,10 +34,10 @@
     "build:vditor:force": "node scripts/build-vditor-guard.mjs --force",
     "build:web": "pnpm run lint:style && pnpm run check:workbench-contract && pnpm run type-check:web && pnpm run build:vditor && pnpm --dir src/web-ui exec vite build && pnpm run verify:monaco-assets",
     "build:web:quick": "pnpm run build:vditor && pnpm --dir src/web-ui exec vite build",
-    "build:loader": "pnpm --dir src/loader-ui build",
+    "build:loader": "pnpm run stage:avatar --silent && pnpm --dir src/loader-ui build",
     "build:loader-zip": "node scripts/zip-dir.mjs dist/loader dist/loader.zip",
     "build:main-zip": "node scripts/zip-dir.mjs dist/main dist/main.zip",
-    "build:underlay": "pnpm --dir src/underlay-ui build",
+    "build:underlay": "pnpm run stage:avatar --silent && pnpm --dir src/underlay-ui build",
     "build:underlay-zip": "node scripts/zip-dir.mjs dist/underlay dist/underlay.zip",
     "build:ui-kit": "pnpm --dir src/ui-kit build",
     "build:all": "pnpm run build:web && pnpm run build:loader && pnpm run build:loader-zip && pnpm run build:main-zip && pnpm run build:underlay && pnpm run build:underlay-zip",
@@ -60,7 +60,8 @@
     "build-components": "pnpm --dir src/web-ui exec vite build --config vite.config.preview.ts",
     "models:sync": "uv run scripts/sync-models.py",
     "models:sync:dry": "uv run scripts/sync-models.py --dry-run",
-    "preview:profile": "node src/web-ui/scripts/gen-profile-preview.mjs"
+    "preview:profile": "node src/web-ui/scripts/gen-profile-preview.mjs",
+    "stage:avatar": "pnpm run avatar:stage --silent && pnpm --dir packages/aa-avatar-packs run apply:actions --silent"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.10.0",
