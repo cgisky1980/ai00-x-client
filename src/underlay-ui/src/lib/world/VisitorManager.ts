@@ -16,7 +16,7 @@ import type { Neighbor } from '../api/types';
 import type { GardenManager } from './GardenManager';
 import type { ActiveVisitor, AvatarActivity } from './types';
 import { VisitorAvatar } from './VisitorAvatar';
-import { generateNpc, randomSeedType, NPC_ID_MIN, NPC_ID_MAX } from './npcGenerator';
+import { generateNpc, NPC_ID_MIN, NPC_ID_MAX } from './npcGenerator';
 import { openNeighborAvatar } from '../avatar/avatarHostService';
 import { InstalledAvatarView } from '../avatar/InstalledAvatarView';
 
@@ -47,8 +47,6 @@ interface DecisionOption {
     weight: number;
     /** true=走到主人旁边，false=走到随机点 */
     near: boolean;
-    /** 走向花盆（优先级高于 near，设为此值时走到花盆旁边） */
-    potX?: number;
 }
 
 /** 单个访客的运行时状态 */
@@ -153,8 +151,7 @@ export class VisitorManager {
         if (this.usingLocalFallback) {
             const npc = this.pickLocalNpc();
             if (npc) {
-                const broughtSeed = randomSeedType();
-                await this.handleVisitorArrived(npc, broughtSeed);
+                await this.handleVisitorArrived(npc);
             }
             // 数量不足时缩短轮询间隔快速补充
             const nextDelay = this.visitors.size < MIN_CONCURRENT_VISITORS ? 5_000 : POLL_INTERVAL;
@@ -164,9 +161,9 @@ export class VisitorManager {
 
         try {
             const api = getGardenApi();
-            const result = await api.requestVisit();
-            if (result) {
-                await this.handleVisitorArrived(result.visitor, result.broughtSeed);
+            const visitor = await api.requestVisit();
+            if (visitor) {
+                await this.handleVisitorArrived(visitor);
             }
         } catch (e) {
             // 服务器未启动 / API 404 / token 失效等 → 降级为本地模拟
@@ -174,8 +171,7 @@ export class VisitorManager {
             this.usingLocalFallback = true;
             const npc = this.pickLocalNpc();
             if (npc) {
-                const broughtSeed = randomSeedType();
-                await this.handleVisitorArrived(npc, broughtSeed);
+                await this.handleVisitorArrived(npc);
             }
         }
         // 数量不足时缩短轮询间隔快速补充
@@ -200,7 +196,7 @@ export class VisitorManager {
 
     // ─── 访客生命周期 ────────────────────────────────────────────
 
-    private async handleVisitorArrived(npc: Neighbor, broughtSeed: string): Promise<void> {
+    private async handleVisitorArrived(npc: Neighbor): Promise<void> {
         const now = Date.now();
         const stayDuration = STAY_MIN + Math.random() * (STAY_MAX - STAY_MIN);
         // 多访客从两侧入场，避免重叠
@@ -217,7 +213,6 @@ export class VisitorManager {
             gender: npc.gender,
             avatarData: npc.avatarData,
             avatarPreset: npc.avatarPreset,
-            broughtSeed: broughtSeed as ActiveVisitor['broughtSeed'],
             arrivedAt: now,
             leaveAt: now + stayDuration,
             activity: 'walking',
@@ -259,17 +254,6 @@ export class VisitorManager {
             leaveTimer: null,
         };
         this.visitors.set(instanceId, state);
-
-        // 带来种子 → 加入 collection
-        if (broughtSeed) {
-            await this.gardenManager.addCollectionItem(
-                'seed',
-                broughtSeed as any,
-                'visitor',
-                `${npc.username} 来访带来的种子`,
-                1,
-            );
-        }
 
         // 阶段1：arriving → 走到屏幕内（多个访客错开 greetX 避免重叠）
         const greetX = this.calcGreetX();
@@ -342,8 +326,7 @@ export class VisitorManager {
         state.data.activity = decision.activity;
     }
 
-    /** S4 决策表：主人活动 → 访客选项（按 personality 权重）
-     *  有花盆时，部分选项会注入"走向花盆"（浇水/拍照）的行为 */
+    /** S4 决策表：主人活动 → 访客选项（按 personality 权重） */
     private chooseVisitorActivity(
         hostActivity: AvatarActivity,
         hostX: number,
@@ -351,22 +334,9 @@ export class VisitorManager {
     ): { activity: AvatarActivity; x: number; y: number } {
         const act = personality?.activity ?? 0.5;
         const soc = personality?.sociability ?? 0.5;
-        // 随机选一个有植物的花盆（供访客走向花盆的选项）
-        const potX = this.pickPlantedPotX();
 
         let opts: DecisionOption[] = [];
         switch (hostActivity) {
-            case 'watering':
-                opts = [
-                    { activity: 'watering', weight: 0.3 + act * 0.4, near: false },
-                    { activity: 'walking', weight: 0.2 + soc * 0.3, near: true },
-                    { activity: 'idle', weight: 0.2, near: true },
-                ];
-                // 主人在浇水 → 访客也去花盆边浇水（协作）
-                if (potX !== null) {
-                    opts.push({ activity: 'watering', weight: 0.25 + act * 0.2, near: false, potX });
-                }
-                break;
             case 'reading':
                 opts = [
                     { activity: 'reading', weight: 0.3 + act * 0.2, near: true },
@@ -381,49 +351,6 @@ export class VisitorManager {
                     { activity: 'walking', weight: 0.2, near: false },
                 ];
                 break;
-            case 'planting':
-                opts = [
-                    { activity: 'walking', weight: 0.3 + soc * 0.2, near: true },
-                    { activity: 'idle', weight: 0.3, near: true },
-                ];
-                // 主人在种植 → 访客去旁边花盆拍照留念
-                if (potX !== null) {
-                    opts.push({ activity: 'photographing', weight: 0.2 + soc * 0.2, near: false, potX });
-                }
-                break;
-            case 'harvesting':
-                opts = [
-                    { activity: 'harvesting', weight: 0.2 + act * 0.4, near: false },
-                    { activity: 'walking', weight: 0.2 + soc * 0.2, near: true },
-                    { activity: 'idle', weight: 0.2, near: true },
-                ];
-                // 主人在收获 → 访客去花盆边拍照记录
-                if (potX !== null) {
-                    opts.push({ activity: 'photographing', weight: 0.25 + soc * 0.2, near: false, potX });
-                }
-                break;
-            case 'idle':
-                opts = [
-                    { activity: 'walking', weight: 0.2 + soc * 0.2, near: false },
-                    { activity: 'idle', weight: 0.3, near: true },
-                    { activity: 'walking', weight: 0.2 + soc * 0.3, near: true },
-                ];
-                // 主人发呆 → 访客偶尔去花盆边拍照或浇水
-                if (potX !== null) {
-                    opts.push({ activity: 'photographing', weight: 0.15, near: false, potX });
-                    opts.push({ activity: 'watering', weight: 0.15 + act * 0.2, near: false, potX });
-                }
-                break;
-            case 'walking':
-                opts = [
-                    { activity: 'walking', weight: 0.3 + soc * 0.3, near: true },
-                    { activity: 'walking', weight: 0.3, near: false },
-                ];
-                // 主人在散步 → 访客也走到花盆边看看
-                if (potX !== null) {
-                    opts.push({ activity: 'walking', weight: 0.2, near: false, potX });
-                }
-                break;
             case 'playing':
                 opts = [
                     { activity: 'playing', weight: 0.5 + soc * 0.3, near: true },
@@ -436,10 +363,17 @@ export class VisitorManager {
                     { activity: 'idle', weight: 0.2, near: true },
                 ];
                 break;
+            case 'walking':
+                opts = [
+                    { activity: 'walking', weight: 0.3 + soc * 0.3, near: true },
+                    { activity: 'walking', weight: 0.3, near: false },
+                ];
+                break;
             default:
                 opts = [
-                    { activity: 'idle', weight: 0.4, near: true },
-                    { activity: 'walking', weight: 0.3, near: false },
+                    { activity: 'walking', weight: 0.2 + soc * 0.2, near: false },
+                    { activity: 'idle', weight: 0.3, near: true },
+                    { activity: 'walking', weight: 0.2 + soc * 0.3, near: true },
                 ];
         }
 
@@ -458,21 +392,12 @@ export class VisitorManager {
     }
 
     /** S5：根据决策选项计算目标坐标
-     *  potX → 花盆旁边；near=true → 主人旁边 40-80px；near=false → 屏幕随机点
+     *  near=true → 主人旁边 40-80px；near=false → 屏幕随机点
      */
     private getCollaborationPoint(
         opt: DecisionOption,
         hostX: number,
     ): { x: number; y: number } {
-        // 走向花盆（优先级最高）
-        if (opt.potX !== undefined) {
-            const offset = 45;
-            const x = opt.potX + (Math.random() < 0.5 ? -offset : offset);
-            return {
-                x: Math.max(50, Math.min(window.innerWidth - 50, x)),
-                y: this.getGroundY(),
-            };
-        }
         if (opt.near) {
             const offset = 40 + Math.random() * 40;
             const x = hostX + (Math.random() < 0.5 ? -offset : offset);
@@ -485,16 +410,6 @@ export class VisitorManager {
             x: window.innerWidth * (0.15 + Math.random() * 0.7),
             y: this.getGroundY(),
         };
-    }
-
-    /** 随机选一个有植物的花盆的 X 坐标，无植物花盆或无花盆时返回 null */
-    private pickPlantedPotX(): number | null {
-        const pots = this.gardenManager.getSnapshot().pots;
-        if (pots.length === 0) return null;
-        // 优先选有植物的花盆
-        const planted = pots.filter(p => p.plantId);
-        const pool = planted.length > 0 ? planted : pots;
-        return pool[Math.floor(Math.random() * pool.length)].x;
     }
 
     /** S6：主人活动变化时所有访客立即重新决策（不等下个周期） */

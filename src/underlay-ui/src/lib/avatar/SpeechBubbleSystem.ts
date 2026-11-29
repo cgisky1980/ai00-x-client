@@ -12,10 +12,6 @@ import type { AvatarActivity } from '../world/types';
 const ACTIVITY_EMOJI: Partial<Record<AvatarActivity, string>> = {
     resting: '😴',
     reading: '📖',
-    watering: '💧',
-    harvesting: '🌾',
-    planting: '🌱',
-    photographing: '📷',
     greeting: '👋',
     playing: '🎈',
     chatting: '💬',
@@ -27,10 +23,6 @@ const ACTIVITY_EMOJI: Partial<Record<AvatarActivity, string>> = {
 const ACTIVITY_DURATION: Partial<Record<AvatarActivity, number>> = {
     resting: undefined,       // 休息一直显示
     reading: undefined,       // 阅读一直显示
-    watering: 3000,           // 浇花 3s
-    harvesting: 3000,
-    planting: 3000,
-    photographing: 3000,
     greeting: 2000,           // 迎接 2s
     playing: undefined,
     chatting: 3000,

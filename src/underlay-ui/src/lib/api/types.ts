@@ -29,9 +29,3 @@ export interface ActiveWindow {
     end: string;     // "23:00"
     timezone: string; // "Asia/Tokyo"
 }
-
-/** 访客请求结果 */
-export interface VisitRequest {
-    visitor: Neighbor;
-    broughtSeed: string;
-}

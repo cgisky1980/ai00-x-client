@@ -3,12 +3,12 @@
 // ========================================================================
 // 角色：
 // - 持有 WorldSnapshot（内存）+ WorldDatabase（持久化）
-// - 作为子系统的协调入口（PlantSystem / VisitorManager / TraceManager / ItemManager 后续步骤接入）
+// - 作为子系统的协调入口（VisitorManager / TraceManager 后续步骤接入）
 // - 提供事件总线（on/emit），UI 通过订阅 GardenEvent 反应
 // - 提供 init()/update()/destroy() 生命周期，由 MicroGardenLayer 调用
 //
 // 注意：
-// - 本文件只做"协调与持久化"，不直接渲染（渲染由后续步骤的 PlantSystem/VisitorManager 负责）
+// - 本文件只做"协调与持久化"，不直接渲染
 // - 不依赖 PIXI/Matter（纯数据层 + 时间推进），便于测试
 // ========================================================================
 
@@ -16,8 +16,6 @@ import type {
     AvatarPersistentState,
     AvatarActivity,
     AvatarMood,
-    Plant,
-    Pot,
     CollectionItem,
     Trace,
     OutingRecord,
@@ -54,8 +52,6 @@ export class GardenManager {
         this.db = db ?? getWorldDatabase();
         this.snapshot = {
             avatar: defaultAvatarState(),
-            plants: [],
-            pots: [],
             collection: [],
             traces: [],
             activeVisitors: [],
@@ -78,18 +74,14 @@ export class GardenManager {
             }
         };
 
-        const [avatar, plants, pots, collection, traces, outings] = await Promise.all([
+        const [avatar, collection, traces, outings] = await Promise.all([
             safe(this.db.getAvatarState(), undefined, 'avatar'),
-            safe(this.db.getAllPlants(), [], 'plants'),
-            safe(this.db.getAllPots(), [], 'pots'),
             safe(this.db.getAllCollection(), [], 'collection'),
             safe(this.db.getAllTraces(), [], 'traces'),
             safe(this.db.getAllOutings(), [], 'outings'),
         ]);
 
         this.snapshot.avatar = avatar ?? defaultAvatarState();
-        this.snapshot.plants = plants;
-        this.snapshot.pots = pots;
         this.snapshot.collection = collection;
         this.snapshot.traces = traces;
         this.snapshot.ongoingOutings = outings.filter(o => o.returnedAt === null);
@@ -177,111 +169,6 @@ export class GardenManager {
         // 位置变化不广播（高频，避免性能问题）
     }
     private _lastAvatarFlushAt = 0;
-
-    // ─── Plants ──────────────────────────────────────────────────
-
-    async plantSeed(
-        type: Plant['type'],
-        potId: string,
-        source: Plant['source'] = 'self',
-        sourceVisitorName?: string,
-    ): Promise<Plant> {
-        const now = Date.now();
-        const plant: Plant = {
-            id: genId('plant'),
-            type,
-            stage: 'seed',
-            potId,
-            plantedAt: now,
-            stageEnteredAt: now,
-            lastWateredAt: 0,
-            waterCount: 0,
-            harvested: false,
-            source,
-            sourceVisitorName,
-        };
-        this.snapshot.plants.push(plant);
-
-        // 同步更新花盆 plantId
-        const pot = this.snapshot.pots.find(p => p.id === potId);
-        if (pot) {
-            pot.plantId = plant.id;
-            await this.db.savePot(pot);
-        }
-
-        await this.db.savePlant(plant);
-        this.emit({ type: 'plant:planted', plant });
-        return plant;
-    }
-
-    async waterPlant(plantId: string): Promise<void> {
-        const plant = this.snapshot.plants.find(p => p.id === plantId);
-        if (!plant || plant.harvested) return;
-        plant.lastWateredAt = Date.now();
-        plant.waterCount += 1;
-        await this.db.savePlant(plant);
-    }
-
-    async changePlantStage(plantId: string, newStage: Plant['stage']): Promise<void> {
-        const plant = this.snapshot.plants.find(p => p.id === plantId);
-        if (!plant || plant.stage === newStage) return;
-        plant.stage = newStage;
-        plant.stageEnteredAt = Date.now();
-        await this.db.savePlant(plant);
-        this.emit({ type: 'plant:stage-changed', plantId, newStage });
-    }
-
-    async harvestPlant(plantId: string): Promise<Plant | null> {
-        const plant = this.snapshot.plants.find(p => p.id === plantId);
-        if (!plant || plant.harvested) return null;
-        plant.harvested = true;
-        await this.db.savePlant(plant);
-        // 收获后从快照与花盆移除
-        const pot = this.snapshot.pots.find(p => p.id === plant.potId);
-        if (pot) {
-            pot.plantId = null;
-            await this.db.savePot(pot);
-        }
-        this.snapshot.plants = this.snapshot.plants.filter(p => p.id !== plantId);
-        await this.db.deletePlant(plantId);
-        this.emit({ type: 'plant:harvested', plantId });
-        return plant;
-    }
-
-    // ─── Pots ────────────────────────────────────────────────────
-
-    async addPot(x: number, y: number, style: Pot['style'] = 'clay'): Promise<Pot> {
-        const pot: Pot = {
-            id: genId('pot'),
-            x, y,
-            style,
-            plantId: null,
-            createdAt: Date.now(),
-        };
-        this.snapshot.pots.push(pot);
-        await this.db.savePot(pot);
-        return pot;
-    }
-
-    /** 更新花盆数据（坐标等） */
-    async updatePot(pot: Pot): Promise<void> {
-        const idx = this.snapshot.pots.findIndex(p => p.id === pot.id);
-        if (idx >= 0) {
-            this.snapshot.pots[idx] = pot;
-        }
-        await this.db.savePot(pot);
-    }
-
-    async removePot(id: string): Promise<void> {
-        const pot = this.snapshot.pots.find(p => p.id === id);
-        if (pot?.plantId) {
-            // 花盆里有植物，连带删除
-            await this.db.deletePlant(pot.plantId);
-            this.snapshot.plants = this.snapshot.plants.filter(p => p.id !== pot.plantId);
-        }
-        this.snapshot.pots = this.snapshot.pots.filter(p => p.id !== id);
-        await this.db.deletePot(id);
-    }
 
     // ─── Collection ──────────────────────────────────────────────
 
@@ -449,8 +336,6 @@ export class GardenManager {
         await this.db.clearAll();
         this.snapshot = {
             avatar: defaultAvatarState(),
-            plants: [],
-            pots: [],
             collection: [],
             traces: [],
             activeVisitors: [],

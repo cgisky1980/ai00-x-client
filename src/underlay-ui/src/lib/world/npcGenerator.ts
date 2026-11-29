@@ -97,14 +97,6 @@ export function generateNpc(memberId: number): Neighbor {
     };
 }
 
-/** 随机种子类型（与服务端一致） */
-const SEED_TYPES = ['sunflower', 'daisy', 'lavender', 'mimosa', 'cactus'] as const;
-
-/** 随机选一个种子类型 */
-export function randomSeedType(): string {
-    return SEED_TYPES[Math.floor(Math.random() * SEED_TYPES.length)];
-}
-
 /** NPC memberId 范围 */
 export const NPC_ID_MIN = 1001;
 export const NPC_ID_MAX = 2000;

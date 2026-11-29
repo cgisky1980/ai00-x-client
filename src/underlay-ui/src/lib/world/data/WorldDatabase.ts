@@ -3,29 +3,28 @@
 // ========================================================================
 // 设计原则：
 // - 100% 本地存储，无服务器同步
-// - 6 个 object store：avatar / plants / pots / collection / traces / outings
+// - avatar / collection / traces / outings 四个 object store
 // - 不存"当前访客列表"——访客离开即丢弃，仅在 collection/traces 留下纪念
 // - 长连接策略：单例 db 连接保持开启，避免每次 tx 都重连
 // ========================================================================
 
 import type {
     AvatarPersistentState,
-    Plant,
-    Pot,
     CollectionItem,
     Trace,
     OutingRecord,
 } from '../types';
 
 const DB_NAME = 'ai00-garden';
-const DB_VERSION = 1;
+/** v2：移除花盆/植物玩法，升级时删除旧 store。 */
+const DB_VERSION = 2;
 
 const STORE_AVATAR = 'avatar';        // keyPath: 'id' (单例 'singleton')
-const STORE_PLANTS = 'plants';        // keyPath: 'id'
-const STORE_POTS = 'pots';            // keyPath: 'id'
 const STORE_COLLECTION = 'collection';// keyPath: 'id'
 const STORE_TRACES = 'traces';        // keyPath: 'id'
 const STORE_OUTINGS = 'outings';      // keyPath: 'id'
+/** v1 遗留 store；v2 升级时删除。 */
+const LEGACY_STORES = ['plants', 'pots'] as const;
 
 let _dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -36,16 +35,11 @@ function openDB(): Promise<IDBDatabase> {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
             const db = req.result;
+            for (const store of LEGACY_STORES) {
+                if (db.objectStoreNames.contains(store)) db.deleteObjectStore(store);
+            }
             if (!db.objectStoreNames.contains(STORE_AVATAR)) {
                 db.createObjectStore(STORE_AVATAR, { keyPath: 'id' });
-            }
-            if (!db.objectStoreNames.contains(STORE_PLANTS)) {
-                const s = db.createObjectStore(STORE_PLANTS, { keyPath: 'id' });
-                s.createIndex('potId', 'potId', { unique: false });
-                s.createIndex('stage', 'stage', { unique: false });
-            }
-            if (!db.objectStoreNames.contains(STORE_POTS)) {
-                db.createObjectStore(STORE_POTS, { keyPath: 'id' });
             }
             if (!db.objectStoreNames.contains(STORE_COLLECTION)) {
                 const s = db.createObjectStore(STORE_COLLECTION, { keyPath: 'id' });
@@ -156,36 +150,6 @@ export class WorldDatabase {
         await txPut(STORE_AVATAR, { ...state, id: 'singleton' });
     }
 
-    // ─── Plants ───────────────────────────────────────────────────
-    async getAllPlants(): Promise<Plant[]> {
-        return txGetAll<Plant>(STORE_PLANTS);
-    }
-
-    async getPlant(id: string): Promise<Plant | undefined> {
-        return txGetByKey<Plant>(STORE_PLANTS, id);
-    }
-
-    async savePlant(plant: Plant): Promise<void> {
-        await txPut(STORE_PLANTS, plant);
-    }
-
-    async deletePlant(id: string): Promise<void> {
-        await txDelete(STORE_PLANTS, id);
-    }
-
-    // ─── Pots ─────────────────────────────────────────────────────
-    async getAllPots(): Promise<Pot[]> {
-        return txGetAll<Pot>(STORE_POTS);
-    }
-
-    async savePot(pot: Pot): Promise<void> {
-        await txPut(STORE_POTS, pot);
-    }
-
-    async deletePot(id: string): Promise<void> {
-        await txDelete(STORE_POTS, id);
-    }
-
     // ─── Collection ───────────────────────────────────────────────
     async getAllCollection(): Promise<CollectionItem[]> {
         return txGetAll<CollectionItem>(STORE_COLLECTION);
@@ -259,8 +223,6 @@ export class WorldDatabase {
     async clearAll(): Promise<void> {
         await Promise.all([
             txClear(STORE_AVATAR),
-            txClear(STORE_PLANTS),
-            txClear(STORE_POTS),
             txClear(STORE_COLLECTION),
             txClear(STORE_TRACES),
             txClear(STORE_OUTINGS),

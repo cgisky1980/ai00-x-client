@@ -7,13 +7,12 @@ import { UnderlayDesktopProvider } from "@underlay/desktop/UnderlayDesktopContex
 import { GridDesktop } from "@underlay/components/GridDesktop";
 import "gridstack/dist/gridstack.min.css";
 import { MicroGardenLayer } from "@underlay/components/MicroGardenLayer";
-import { GardenToolbar } from "@underlay/components/GardenToolbar";
 import { listen } from "@tauri-apps/api/event";
 import { BackgroundProvider, DynamicBackground } from "@underlay/components/DynamicBackground";
 import { useTodoGardenBridge } from "@underlay/lib/bridges/todoGardenBridge";
 import { useTheaterGardenBridge } from '@underlay/lib/bridges/theaterGardenBridge';
 /**
- * 派发鼠标事件到 window，触发 window 级 capture 监听器（如花盆拖动/点击）。
+ * 派发鼠标事件到 window，触发 window 级 capture 监听器。
  * 用于 Tauri raw mouse 注入：当点击落在背景 iframe 或桌面空白区域时，
  * 正常 DOM 事件不会到达 window，需要手动派发。
  */
@@ -181,7 +180,6 @@ function UnderlayApp() {
             ref={pluginLayerRef}
             style={{ position: 'fixed', inset: 0, zIndex: 50000, pointerEvents: 'none' }}
           />
-          <GardenToolbar />
         </MicroGardenLayer>
       </UnderlayDesktopProvider>
     </BackgroundProvider>

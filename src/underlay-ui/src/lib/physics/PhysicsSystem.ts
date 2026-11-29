@@ -575,41 +575,6 @@ export class PhysicsSystem {
     }
 
     /**
-     * 创建花盆刚体（矩形，固定旋转不翻倒）
-     * @param x 屏幕坐标 X（中心）
-     * @param y 屏幕坐标 Y（中心）
-     * @param width 宽
-     * @param height 高
-     * @returns Matter.Body
-     */
-    createPotBody(x: number, y: number, width: number, height: number): Matter.Body {
-        const physicsPos = this.screenToPhysics(x, y)
-        const body = Matter.Bodies.rectangle(
-            physicsPos.x,
-            physicsPos.y,
-            width,
-            height,
-            {
-                density: 0.002,
-                friction: 0.95,
-                frictionStatic: 1.5,
-                frictionAir: 0.1,
-                restitution: 0.0,
-                inertia: Infinity, // 固定旋转，不翻倒
-                label: 'pot',
-                collisionFilter: {
-                    category: CollisionCategories.PET,
-                    // 花盆只与地面和边界碰撞，穿过平台和其他花盆（防重叠由 PotRenderer 手动处理）
-                    mask: CollisionCategories.GROUND | CollisionCategories.BOUNDARY
-                },
-                chamfer: { radius: Math.min(4, height / 4) }
-            }
-        )
-        Matter.World.add(this.world, body)
-        return body
-    }
-
-    /**
      * 将动态刚体转为静态（落地后调用，停止物理模拟）
      */
     setBodyStatic(body: Matter.Body): void {

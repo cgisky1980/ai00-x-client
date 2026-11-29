@@ -7,12 +7,12 @@
 // - 化身行为以"活动(Activity)"为粒度，状态机驱动
 // ========================================================================
 
-// ─── 化身活动（15 种状态） ────────────────────────────────────────────
+// ─── 化身活动（11 种状态） ────────────────────────────────────────────
 /**
  * 化身当前活动。
  * - 基础移动 5 种：idle / walking / jumping / rolling / flying
- * - 本地活动 6 种：resting / reading / watering / harvesting / planting / greeting
- * - 社交活动 2 种：playing / chatting
+ * - 本地活动 2 种：resting / reading
+ * - 社交活动 2 种：greeting / playing / chatting
  * - 出门相关 2 种：visiting / returning
  */
 export type AvatarActivity =
@@ -23,10 +23,6 @@ export type AvatarActivity =
     | 'flying'      // 下落/飞行
     | 'resting'     // 休息（用户5分钟无操作触发）
     | 'reading'     // 阅读/学习（坐在草地上看书）
-    | 'watering'    // 浇花
-    | 'harvesting'  // 收获
-    | 'planting'    // 种植
-    | 'photographing' // 拍照留念（走到花盆边拍照）
     | 'greeting'    // 迎接访客
     | 'playing'     // 与访客玩耍
     | 'chatting'    // 与访客聊天
@@ -35,56 +31,6 @@ export type AvatarActivity =
 
 /** 活动状态对应的情绪（用于气泡显示与未来动画选择） */
 export type AvatarMood = 'neutral' | 'happy' | 'curious' | 'sleepy' | 'focused' | 'social';
-
-// ─── 植物 ──────────────────────────────────────────────────────────
-/** 植物生长阶段 */
-export type PlantStage =
-    | 'seed'        // 种子（埋在土里）
-    | 'sprout'      // 发芽
-    | 'growing'     // 生长
-    | 'blooming'    // 开花
-    | 'fruiting'    // 结果
-    | 'wilting';    // 枯萎（即将消失，掉落种子/物品）
-
-/** 植物种类 ID（MVP 5 种，与 plants.json 对应） */
-export type PlantType = 'sunflower' | 'daisy' | 'lavender' | 'mimosa' | 'cactus';
-
-/** 单株植物记录 */
-export interface Plant {
-    id: string;            // uuid
-    type: PlantType;
-    stage: PlantStage;
-    potId: string;         // 所在花盆 id
-    plantedAt: number;     // 种植时间戳（ms）
-    /** 进入当前阶段的时间戳（ms），用于推进到下一阶段 */
-    stageEnteredAt: number;
-    /** 上次浇水时间戳（ms），0 表示未浇过 */
-    lastWateredAt: number;
-    /** 浇水次数（影响生长速度与品质） */
-    waterCount: number;
-    /** 是否已被收获 */
-    harvested: boolean;
-    /** 来源（自己种 / 访客带来 / 出门带回） */
-    source: 'self' | 'visitor' | 'outing';
-    /** 来源访客用户名（仅 source=visitor 时有值，用于图鉴记录） */
-    sourceVisitorName?: string;
-}
-
-// ─── 花盆 ──────────────────────────────────────────────────────────
-/** 花盆（放在桌面指定坐标，可放一株植物） */
-export interface Pot {
-    id: string;            // uuid
-    /** 桌面坐标 X（屏幕像素） */
-    x: number;
-    /** 桌面坐标 Y（屏幕像素） */
-    y: number;
-    /** 花盆样式（MVP 单一样式） */
-    style: 'clay' | 'wood' | 'ceramic';
-    /** 当前是否种植了植物（plantId 引用） */
-    plantId: string | null;
-    /** 创建时间戳 */
-    createdAt: number;
-}
 
 // ─── 收集册 ─────────────────────────────────────────────────────────
 /** 收集物品类型 */
@@ -164,8 +110,6 @@ export interface ActiveVisitor {
     avatarData: string | null;
     /** 作者预设 ID；只映射到已验证 bundled selection。 */
     avatarPreset?: string;
-    /** 带来的种子类型 */
-    broughtSeed: PlantType;
     /** 到达时间戳 */
     arrivedAt: number;
     /** 预计离开时间戳（3-10 分钟） */
@@ -225,8 +169,6 @@ export interface OutingRecord {
 /** GardenManager 在内存中维护的全局状态快照 */
 export interface WorldSnapshot {
     avatar: AvatarPersistentState;
-    plants: Plant[];
-    pots: Pot[];
     collection: CollectionItem[];
     traces: Trace[];
     activeVisitors: ActiveVisitor[];
@@ -236,10 +178,6 @@ export interface WorldSnapshot {
 // ─── 事件类型（GardenManager 对外广播） ──────────────────────────────
 export type GardenEvent =
     | { type: 'avatar:activity-changed'; activity: AvatarActivity; mood: AvatarMood }
-    | { type: 'plant:planted'; plant: Plant }
-    | { type: 'plant:stage-changed'; plantId: string; newStage: PlantStage }
-    | { type: 'plant:harvested'; plantId: string }
-    | { type: 'plant:withered'; plantId: string }
     | { type: 'visitor:arrived'; visitor: ActiveVisitor }
     | { type: 'visitor:left'; instanceId: string }
     | { type: 'visitor:interacting'; instanceId: string; activity: 'playing' | 'chatting' }

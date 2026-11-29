@@ -16,7 +16,6 @@ type BehaviorAction =
   | { type: 'roll' }
   | { type: 'rest' }
   | { type: 'read' }
-  | { type: 'water' }
   | { type: 'continue' }
 
 /** 桌面行为控制器：决策与物理保持不变，只通过已安装动作接口驱动 aa-avatar。 */
@@ -204,10 +203,9 @@ export class AvatarBehaviorController {
     if (!this.physicsSystem.isOnGround(this.body)) return { type: 'continue' }
     if (rand < 0.40) return { type: 'explore', targetX: 50 + Math.random() * (window.innerWidth - 100) }
     if (rand < 0.65) return { type: 'idle', duration: 2000 + Math.random() * 3000 }
-    if (rand < 0.77) return { type: 'rest' }
-    if (rand < 0.87) return { type: 'read' }
-    if (rand < 0.95) return { type: 'water' }
-    if (rand < 0.98) return { type: 'jump' }
+    if (rand < 0.80) return { type: 'rest' }
+    if (rand < 0.92) return { type: 'read' }
+    if (rand < 0.97) return { type: 'jump' }
     return { type: 'roll' }
   }
 
@@ -236,11 +234,6 @@ export class AvatarBehaviorController {
         this.stopMoving()
         this.setState('Idle')
         await this.setActivity('reading', 'focused', 10000 + Math.random() * 5000)
-        break
-      case 'water':
-        this.stopMoving()
-        this.setState('Idle')
-        await this.setActivity('watering', 'focused', 3000)
         break
       case 'jump':
         // 没有 Jump 动作族就不跳：否则只能播 Idle，出现「待机平移」
@@ -300,8 +293,6 @@ export class AvatarBehaviorController {
   private updatePhysics(): void {
     if (
       this.currentActivity === 'resting' || this.currentActivity === 'reading' ||
-      this.currentActivity === 'watering' || this.currentActivity === 'harvesting' ||
-      this.currentActivity === 'planting' || this.currentActivity === 'photographing' ||
       this.currentActivity === 'playing' || this.currentActivity === 'chatting' ||
       this.currentActivity === 'greeting'
     ) {

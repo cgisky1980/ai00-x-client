@@ -11,8 +11,6 @@ import { PhysicsSystem } from '../lib/physics/PhysicsSystem';
 import { PlatformManager } from '../lib/physics/PlatformManager';
 import { UserAvatar } from '../lib/avatar/UserAvatar';
 import { GardenManager, getGardenManager } from '../lib/world/GardenManager';
-import { PlantSystem } from '../lib/world/PlantSystem';
-import { PlantRenderer } from '../lib/world/PlantRenderer';
 import { VisitorManager } from '../lib/world/VisitorManager';
 import { storage } from '../lib/storage';
 import { getGardenApi } from '../lib/api/gardenApi';
@@ -25,7 +23,6 @@ interface GardenContextType {
     platformManager: PlatformManager | null;
     userAvatar: UserAvatar | null;
     gardenManager: GardenManager | null;
-    plantSystem: PlantSystem | null;
     visitorManager: VisitorManager | null;
     season: 'spring' | 'summer' | 'autumn' | 'winter';
     setSeason: (season: 'spring' | 'summer' | 'autumn' | 'winter') => void;
@@ -64,10 +61,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     // Garden Manager Ref (local-first world state)
     const gardenManagerRef = useRef<GardenManager | null>(null);
 
-    // Plant System Refs
-    const plantSystemRef = useRef<PlantSystem | null>(null);
-    const plantRendererRef = useRef<PlantRenderer | null>(null);
-
     // Visitor Manager Ref
     const visitorManagerRef = useRef<VisitorManager | null>(null);
 
@@ -78,7 +71,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     const [platformManager, setPlatformManager] = useState<PlatformManager | null>(null);
     const [userAvatar, setUserAvatar] = useState<UserAvatar | null>(null);
     const [gardenManager, setGardenManager] = useState<GardenManager | null>(null);
-    const [plantSystem, setPlantSystem] = useState<PlantSystem | null>(null);
     const [visitorManager, setVisitorManager] = useState<VisitorManager | null>(null);
 
     const [physicsReady, setPhysicsReady] = useState(false);
@@ -235,22 +227,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                 gardenMgr = null;
             }
 
-            // --- PLANT SYSTEM + RENDERER ---
-            if (gardenMgr) {
-                try {
-                    const pSystem = new PlantSystem(gardenMgr);
-                    pSystem.start();
-                    plantSystemRef.current = pSystem;
-                    setPlantSystem(pSystem);
-
-                    const pRenderer = new PlantRenderer(app, gardenMgr);
-                    pRenderer.start();
-                    plantRendererRef.current = pRenderer;
-                } catch (e) {
-                    console.warn('[MicroGardenLayer] PlantSystem init failed:', e);
-                }
-            }
-
             // --- VISITOR MANAGER (NPC 访客轮询) ---
             if (gardenMgr) {
                 try {
@@ -306,8 +282,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                 vineSystem.update(time);
                 skySystem.update(app, ticker, time);
                 gardenMgr?.update(ticker.deltaMS);
-                plantSystemRef.current?.update();
-                plantRendererRef.current?.update();
                 visitorManagerRef.current?.update();
                 userAvatarRef.current?.update(ticker.deltaMS);
             });
@@ -360,10 +334,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             userAvatarRef.current = null;
             visitorManagerRef.current?.stop();
             visitorManagerRef.current = null;
-            plantRendererRef.current?.stop();
-            plantRendererRef.current = null;
-            plantSystemRef.current?.stop();
-            plantSystemRef.current = null;
             gardenManagerRef.current?.destroy();
             gardenManagerRef.current = null;
             appRef.current?.destroy(true);
@@ -393,7 +363,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     }, [gridItems, categories, physicsReady]);
 
     return (
-        <GardenContext.Provider value={{ app, physicsSystem, platformManager, userAvatar, gardenManager, plantSystem, visitorManager, season, setSeason, weather, setWeather }}>
+        <GardenContext.Provider value={{ app, physicsSystem, platformManager, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
             {children}
             <div
                 ref={containerRef}

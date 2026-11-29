@@ -2,7 +2,7 @@
 // 花园社交系统 API 客户端
 // ========================================================================
 
-import type { Neighbor, VisitRequest } from './types';
+import type { Neighbor } from './types';
 import { getBaseUrl } from '../config';
 import { tokenManager } from '../tokenManager';
 import {
@@ -94,17 +94,13 @@ export class GardenApi {
         return data.neighbors;
     }
 
-    /** 请求一个访客（服务器决定派谁来、带什么种子） */
-    async requestVisit(): Promise<VisitRequest | null> {
-        const data = await this.request<{ visitor: Neighbor | null; broughtSeed?: string }>(
+    /** 请求一个访客（服务器决定派谁来） */
+    async requestVisit(): Promise<Neighbor | null> {
+        const data = await this.request<{ visitor: Neighbor | null }>(
             '/ai00-s/api/ai/visits/request',
             { method: 'POST' },
         );
-        if (!data.visitor) return null;
-        return {
-            visitor: data.visitor,
-            broughtSeed: data.broughtSeed ?? 'sunflower',
-        };
+        return data.visitor ?? null;
     }
 }
 
