@@ -1,24 +1,18 @@
- 
-
 import { useEffect, useMemo } from 'react';
 import { useThemeStore } from '../store/themeStore';
-import { themeService } from '../core/ThemeService';
-import { ThemeType, SYSTEM_THEME_ID } from '../types';
+import type { ThemeType } from '../types';
+
 export function useTheme() {
   const {
     currentTheme,
-    currentThemeId,
-    themes,
     skinId,
     skins,
     loading,
     error,
     initialize,
-    setTheme,
     setSkin,
     refreshThemes,
   } = useThemeStore();
-
 
   useEffect(() => {
     if (!currentTheme && !loading) {
@@ -28,31 +22,27 @@ export function useTheme() {
 
   return {
     theme: currentTheme,
-    themeId: currentThemeId,
-    themeType: currentTheme?.type || 'dark' as ThemeType,
-    themes,
-    /** 皮肤（规范 v1.0）：当前 id / 全部皮肤 / 切换 */
+    themeType: (currentTheme?.type || 'dark') as ThemeType,
+    /** 皮肤（规范 v1.2）：当前 id / 全部皮肤 / 切换；明暗由皮肤自带 */
     skinId,
     skins,
     setSkin,
     loading,
     error,
-    setTheme,
     refreshThemes,
     isDark: currentTheme?.type === 'dark',
     isLight: currentTheme?.type === 'light',
   };
 }
 
- 
 export function useThemeConfig() {
   const { theme } = useTheme();
-  
+
   return useMemo(() => {
     if (!theme) {
       return null;
     }
-    
+
     return {
       colors: theme.colors,
       effects: theme.effects,
@@ -62,57 +52,43 @@ export function useThemeConfig() {
   }, [theme]);
 }
 
- 
 export function useThemeColors() {
   const { theme } = useTheme();
   return theme?.colors || null;
 }
 
- 
 export function useThemeEffects() {
   const { theme } = useTheme();
   return theme?.effects || null;
 }
 
- 
+/**
+ * 明暗切换 = 切到第一套相反档位的皮肤（皮肤单档化后不再有独立明暗轴）。
+ * 标题栏的日/月按钮与 NavBar 的紧凑切换器复用这一语义。
+ */
 export function useThemeToggle() {
-  const { themeId, themes, setTheme, isDark, isLight } = useTheme();
+  const { skinId, skins, setSkin, isDark, isLight } = useTheme();
 
-  const anchorThemeId =
-    themeId === SYSTEM_THEME_ID ? themeService.getResolvedThemeId() : (themeId ?? '');
-  
-  
+  const currentIndex = skins.findIndex((s) => s.id === skinId);
+
   const toggleTheme = () => {
-    const targetType = isDark ? 'light' : 'dark';
-    const targetTheme = themes.find(t => t.type === targetType);
-    
-    if (targetTheme) {
-      setTheme(targetTheme.id);
-    }
+    const targetMode = isDark ? 'light' : 'dark';
+    const target = skins.find((s) => s.mode === targetMode);
+    if (target) void setSkin(target.id);
   };
-  
-  
+
   const nextTheme = () => {
-    const currentIndex = Math.max(0, themes.findIndex(t => t.id === anchorThemeId));
-    const nextIndex = (currentIndex + 1) % themes.length;
-    const nextTheme = themes[nextIndex];
-    
-    if (nextTheme) {
-      setTheme(nextTheme.id);
-    }
+    if (!skins.length) return;
+    const nextIndex = (Math.max(0, currentIndex) + 1) % skins.length;
+    void setSkin(skins[nextIndex].id);
   };
-  
-  
+
   const prevTheme = () => {
-    const currentIndex = Math.max(0, themes.findIndex(t => t.id === anchorThemeId));
-    const prevIndex = (currentIndex - 1 + themes.length) % themes.length;
-    const prevTheme = themes[prevIndex];
-    
-    if (prevTheme) {
-      setTheme(prevTheme.id);
-    }
+    if (!skins.length) return;
+    const prevIndex = (Math.max(0, currentIndex) - 1 + skins.length) % skins.length;
+    void setSkin(skins[prevIndex].id);
   };
-  
+
   return {
     toggleTheme,
     nextTheme,
@@ -121,7 +97,3 @@ export function useThemeToggle() {
     isLight,
   };
 }
-
-
-
-

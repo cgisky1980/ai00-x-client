@@ -365,11 +365,11 @@ When developing frontend features, reuse existing infrastructure:
 
 ### Frontend Visual Specification
 
-> **★ 权威来源**：Ai00-X 视觉设计规范 = **[参考/前端视觉设计规范.md](../参考/前端视觉设计规范.md)（v1.0 起 = 总则 + 皮肤目录）**。体系 = **皮肤 = 种子 → 派生**：`packages/design-system/skins/*.ai00skin.json`（taste-skill 发牌生成，暗/亮两档必填）给出 `--skin-*` 种子，`tokens/semantic.json` 全部语义 token 是种子的 color-mix 公式（`pnpm build` 生成 `css/tokens.css` + `css/skins.css`）。
+> **★ 权威来源**：Ai00-X 视觉设计规范 = **[参考/前端视觉设计规范.md](../参考/前端视觉设计规范.md)（v1.2 起 = 总则 + 皮肤目录）**。体系 = **皮肤 = 种子 → 派生**：`packages/design-system/skins/*.ai00skin.json`（taste-skill 发牌生成，format 2 每套皮肤单档 `mode: dark|light`）给出 `--skin-*` 种子，`tokens/semantic.json` 全部语义 token 是种子的 color-mix 公式（`pnpm build` 生成 `css/tokens.css` + `css/skins.css`）。
 >
 > **Agent 硬规则**：皮肤 accent `--color-accent-*` 是唯一交互色；高亮笔 `--color-brand-seal` 一屏一处；LOGO=`<BrandMark>` 灵印（印色 `--color-brand-glyph` 随皮肤）；品牌名一律 "Ai00-X"；表面走表面层级 token；门面大标题 Display 级（`--font-family-display` 随皮肤）；机器输出 mono+tabular；backdrop-blur 仅浮层；动效只走 taste-skill 微动效层；禁止硬编码色值/px/z-index；**禁止 `root.style.setProperty('--…')` 覆盖 token**。
 >
-> **皮肤（v1.0，2026-11-22 取代风格包）**：`<html data-skin data-theme data-theme-type data-buttons data-radius data-motion>`；ThemeService（`infrastructure/theme/core/ThemeService.ts`）只设属性，用户皮肤写唯一 `<style id="ai00-skin">`。设置·外观有皮肤画廊与编辑器（`infrastructure/config/components/SkinGallery.tsx` / `SkinEditor.tsx`）。JS 侧要字面色值用 `themeConfigFromSkin()`（`infrastructure/theme/presets`）。
+> **皮肤（v1.2，2026-11-29 皮肤单档化）**：`<html data-skin data-theme data-theme-type data-buttons data-radius data-motion>`；ThemeService（`infrastructure/theme/core/ThemeService.ts`）只设属性，用户皮肤写唯一 `<style id="ai00-skin">`。设置·外观有皮肤画廊与编辑器（`infrastructure/config/components/SkinGallery.tsx` / `SkinEditor.tsx`）。JS 侧要字面色值用 `themeConfigFromSkin()`（`infrastructure/theme/presets`）。
 >
 > 下表为 web-ui 存量 SCSS 编译期体系（`tokens.scss` 仍服务于 web-ui 编译期变量与 mixin；CSS 变量层与 design-system 同名兼容，新代码优先用包 token/组件）。新页面/新前端接入按规范第八节 checklist 逐项检查。
 

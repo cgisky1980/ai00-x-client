@@ -4,7 +4,7 @@
  * 左分类导航（账号资料/安全/外观/通知与隐私/关于）+ 右内容区。
  * - 资料 aa-avatar 头像（共用编辑器与快照事务）/昵称/签名，只读账号信息
  * - 安全 修改密码（成功后吊销 token 强制重登）/退出登录
- * - 外观 主题三选：跟随系统 / 宣纸（亮）/ 墨（暗）
+ * - 外观 皮肤选择（每套皮肤自带暗/亮档）
  * - 通知与隐私 桌面通知开关（非当前会话新消息触发）+ 隐私说明
  * - 关于 版本与服务器地址（只读）
  */
@@ -27,13 +27,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import {
-  DEFAULT_DARK_THEME_ID,
-  DEFAULT_LIGHT_THEME_ID,
-  SYSTEM_THEME_ID,
-  useTheme,
-  type ThemeId,
-} from '@/infrastructure/theme';
+import { useTheme } from '@/infrastructure/theme';
 import { formatVersion, getVersionInfo } from '@/shared/utils/version';
 import { tokenManager } from '@/infrastructure/auth/TokenManager';
 import { AvatarProfileEditor } from '@/infrastructure/config/components/AvatarProfileEditor';
@@ -80,12 +74,12 @@ const ProfileSection: React.FC = () => {
   };
 
   return (
-    <div className="member-chat__settings-content">
+    <div className="member-chat__settings-content member-chat__settings-content--profile">
       <h2 className="member-chat__settings-title">
         {t('memberChat.settingsProfile', { defaultValue: '账号资料' })}
       </h2>
 
-      <div className="member-chat__settings-group">
+      <div className="member-chat__settings-group member-chat__settings-group--avatar">
         <span className="member-chat__settings-label">
           {t('memberChat.avatar', { defaultValue: '头像' })}
         </span>
@@ -96,11 +90,6 @@ const ProfileSection: React.FC = () => {
             snapshot={myProfile?.avatarSnapshot}
           />
         </div>
-        <p className="member-chat__settings-hint">
-          {t('memberChat.avatarHint', {
-            defaultValue: '使用 aa-avatar 新形象。朝向、分类、部位、款式、动作和颜色均通过按钮选择；保存头像与昵称简介相互独立。',
-          })}
-        </p>
         {myProfile && (
           <AvatarProfileEditor
             key={myProfile.avatarRevision}
@@ -294,25 +283,7 @@ const SecuritySection: React.FC = () => {
 /* ===== 外观 ===== */
 const AppearanceSection: React.FC = () => {
   const { t } = useI18n();
-  const { themeId, setTheme } = useTheme();
-
-  const options: { id: string; label: string; description: string }[] = [
-    {
-      id: SYSTEM_THEME_ID,
-      label: t('memberChat.themeSystem', { defaultValue: '跟随系统' }),
-      description: t('memberChat.themeSystemDesc', { defaultValue: '与系统明暗保持一致' }),
-    },
-    {
-      id: DEFAULT_LIGHT_THEME_ID,
-      label: t('memberChat.themeLight', { defaultValue: '宣纸（亮色）' }),
-      description: t('memberChat.themeLightDesc', { defaultValue: '暖宣纸底，日间阅读' }),
-    },
-    {
-      id: DEFAULT_DARK_THEME_ID,
-      label: t('memberChat.themeDark', { defaultValue: '墨（暗色）' }),
-      description: t('memberChat.themeDarkDesc', { defaultValue: '松烟墨底，夜间使用' }),
-    },
-  ];
+  const { skinId, skins, setSkin } = useTheme();
 
   return (
     <div className="member-chat__settings-content">
@@ -321,26 +292,30 @@ const AppearanceSection: React.FC = () => {
       </h2>
       <div className="member-chat__settings-group">
         <span className="member-chat__settings-label">
-          {t('memberChat.theme', { defaultValue: '主题' })}
+          {t('memberChat.skin', { defaultValue: '界面皮肤' })}
         </span>
         <div
           className="member-chat__theme-options"
           role="radiogroup"
-          aria-label={t('memberChat.theme', { defaultValue: '主题' })}
+          aria-label={t('memberChat.skin', { defaultValue: '界面皮肤' })}
         >
-          {options.map((o) => {
-            const selected = themeId === o.id;
+          {skins.map((skin) => {
+            const selected = skinId === skin.id;
             return (
               <button
-                key={o.id}
+                key={skin.id}
                 type="button"
                 role="radio"
                 aria-checked={selected}
                 className={`member-chat__theme-option ${selected ? 'is-active' : ''}`}
-                onClick={() => setTheme(o.id as ThemeId)}
+                onClick={() => void setSkin(skin.id)}
               >
-                <span className="member-chat__theme-name">{o.label}</span>
-                <span className="member-chat__theme-desc">{o.description}</span>
+                <span className="member-chat__theme-name">{skin.name}</span>
+                <span className="member-chat__theme-desc">
+                  {skin.mode === 'dark'
+                    ? t('memberChat.skinDark', { defaultValue: '暗色皮肤' })
+                    : t('memberChat.skinLight', { defaultValue: '亮色皮肤' })}
+                </span>
               </button>
             );
           })}

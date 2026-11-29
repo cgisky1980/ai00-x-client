@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="soot-lime">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,6 +7,28 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <title>工作台</title>
+    <script>
+      // 皮肤首帧引导（规范 v1.2：一皮肤一档；与 web-ui ThemeService 同源）
+      // 镜像键：ai00-x:skin / ai00-x:skin-mode（旧键 ai00-x:theme-selection 回退）
+      // 必须双写 data-theme + data-theme-type：亮色选择器是 [data-theme-type='light']
+      (function () {
+        var root = document.documentElement;
+        var skin = null, mode = null, sel = null;
+        try {
+          skin = localStorage.getItem('ai00-x:skin');
+          mode = localStorage.getItem('ai00-x:skin-mode');
+          sel = localStorage.getItem('ai00-x:theme-selection');
+        } catch (e) {}
+        if (mode !== 'dark' && mode !== 'light') {
+          if (sel === 'ai00-x-light') mode = 'light';
+          else if (sel === 'ai00-x-dark') mode = 'dark';
+          else mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-skin', skin || 'soot-lime');
+        root.setAttribute('data-theme', mode === 'light' ? 'ai00-x-light' : 'ai00-x-dark');
+        root.setAttribute('data-theme-type', mode);
+      })();
+    </script>
     <style>
       * {
         margin: 0;
@@ -21,21 +43,28 @@
       }
 
       /* 首帧背景（tokens.css 加载前）：默认暗色松烟墨，亮色宣纸。
-         Rust 建窗时若应用选了明/暗主题会注入 data-app-theme-type，优先于 OS 媒体查询；
-         未注入（跟随系统）时两者本就一致。色值与 design-system token 同源：
+         首帧引导脚本优先写 data-theme-type；Rust 建窗注入的 data-app-theme-type 兜底；
+         都没有时回退 OS 媒体查询。色值与 design-system token 同源：
          暗 oklch(0.27 0.006 240)、亮 oklch(0.96 0.008 90)。 */
       html {
-        background-color: #242729;
+        background-color: var(--skin-bg, #242729);
       }
       html[data-app-theme-type='light'] {
-        background-color: #f4f2ec;
+        background-color: var(--skin-bg, #f4f2ec);
       }
       html[data-app-theme-type='dark'] {
-        background-color: #242729;
+        background-color: var(--skin-bg, #242729);
+      }
+      /* 放在 data-app-theme-type 之后：两属性不一致时以镜像（data-theme-type）为准 */
+      html[data-theme-type='light'] {
+        background-color: var(--skin-bg, #f4f2ec);
+      }
+      html[data-theme-type='dark'] {
+        background-color: var(--skin-bg, #242729);
       }
       @media (prefers-color-scheme: light) {
-        html:not([data-app-theme-type]) {
-          background-color: #f4f2ec;
+        html:not([data-app-theme-type]):not([data-theme-type]) {
+          background-color: var(--skin-bg, #f4f2ec);
         }
       }
 

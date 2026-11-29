@@ -1,36 +1,25 @@
 /**
- * ThemeService —— 皮肤 × 明暗（规范 v1.0 第二节）
+ * ThemeService —— 皮肤（规范 v1.2：一皮肤一档）
  *
- * 两个选择，各自持久化：
- *   明暗：themes.current = 'ai00-x-dark' | 'ai00-x-light' | 'system'
- *   皮肤：themes.skin    = 内置皮肤 id 或用户皮肤 id（用户皮肤存 themes.skins: Skin[]）
+ * 唯一选择：皮肤
+ *   themes.skin = 内置皮肤 id 或用户皮肤 id（用户皮肤存 themes.skins: Skin[]）
+ * 皮肤自带 mode（dark | light），不再有独立明暗选择；themes.current 仅镜像为 mode id
+ * （ai00-x-dark / ai00-x-light），供 Rust 首帧背景与旧消费方读取。
  *
  * 生效方式只有「属性 + 样式表」，**不写任何 inline 变量**：
  *   <html data-skin data-theme data-theme-type data-buttons data-radius data-motion>
  *   内置皮肤的种子块已在 design-system css/skins.css 里；
  *   用户皮肤由 skinCss() 生成后写入唯一的 <style id="ai00-skin">。
- * 所有 token 都是 var(--skin-*) 的派生公式，换种子即整体换肤。
  */
 import {
   ThemeConfig,
   ThemeId,
-  ThemeMetadata,
   ThemeEventType,
   ThemeEvent,
   ThemeEventListener,
   ThemeHooks,
-  SYSTEM_THEME_ID,
-  ThemeSelectionId,
 } from '../types';
-import {
-  BUILTIN_THEME_IDS,
-  DEFAULT_DARK_THEME_ID,
-  DEFAULT_LIGHT_THEME_ID,
-  getSystemPreferredDefaultThemeId,
-  LEGACY_BUILTIN_THEME_FALLBACK,
-  modeOfThemeId,
-  themeConfigFromSkin,
-} from '../presets';
+import { DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, themeConfigFromSkin } from '../presets';
 import { configAPI } from '@/infrastructure/api';
 import { monacoThemeSync } from '../integrations/MonacoThemeSync';
 import { createLogger } from '@/shared/utils/logger';
@@ -42,6 +31,7 @@ import {
   skinAttributes,
   skinCss,
   type Skin,
+  type SkinMode,
 } from '@ai00-x/design-system/skin';
 
 const log = createLogger('ThemeService');
@@ -49,8 +39,10 @@ const log = createLogger('ThemeService');
 /**
  * 选择项的 localStorage 镜像键：多 WebView2 窗口间 BroadcastChannel 不保证送达，
  * 窗口获得焦点时据此自检收敛（SettingsSyncService.resyncFromStorage）。
+ * skin-mode 供首帧脚本决定 data-theme-type；theme-selection 为旧版键，仅读兼容。
  */
 export const SKIN_STORAGE_KEY = 'ai00-x:skin';
+export const SKIN_MODE_STORAGE_KEY = 'ai00-x:skin-mode';
 export const THEME_SELECTION_STORAGE_KEY = 'ai00-x:theme-selection';
 
 const USER_SKIN_STYLE_ID = 'ai00-skin';
@@ -63,24 +55,47 @@ function mirrorToStorage(key: string, value: string): void {
   }
 }
 
+function readMirror(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch (_error) {
+    return null;
+  }
+}
+
+function systemPreferredMode(): SkinMode {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/** 旧镜像兼容：优先 skin-mode，其次旧版明暗选择，最后跟随系统 */
+function readMirrorMode(): SkinMode | null {
+  const mode = readMirror(SKIN_MODE_STORAGE_KEY);
+  if (mode === 'dark' || mode === 'light') return mode;
+  const legacy = readMirror(THEME_SELECTION_STORAGE_KEY);
+  if (legacy === DEFAULT_LIGHT_THEME_ID) return 'light';
+  if (legacy === DEFAULT_DARK_THEME_ID) return 'dark';
+  return null;
+}
+
 const isBuiltinSkin = (id: string) => builtinSkins.some((s) => s.id === id);
 
+/** 首次启动（无任何保存）时取与系统明暗一致的第一套内置皮肤 */
+function defaultSkinForMode(mode: SkinMode): string {
+  return builtinSkins.find((s) => s.mode === mode)?.id ?? DEFAULT_SKIN_ID;
+}
+
 export class ThemeService {
-  /** 设置里的明暗选择（可为 system） */
-  private themeSelection: ThemeSelectionId = SYSTEM_THEME_ID;
-  /** 实际生效的明暗档 id（不会是 system） */
-  private resolvedThemeId: ThemeId = getSystemPreferredDefaultThemeId();
   private skinId: string = DEFAULT_SKIN_ID;
   private userSkins: Skin[] = [];
   private currentTheme: ThemeConfig;
-  private systemThemeCleanup: (() => void) | null = null;
   private listeners: Map<ThemeEventType, Set<ThemeEventListener>> = new Map();
   private hooks: ThemeHooks = {};
   /** initialize 幂等守卫（入口与 themeStore 都会调） */
   private initPromise: Promise<void> | null = null;
 
   constructor() {
-    this.currentTheme = themeConfigFromSkin(this.getSkin(), modeOfThemeId(this.resolvedThemeId));
+    this.currentTheme = themeConfigFromSkin(this.getSkin());
   }
 
   async initialize(): Promise<void> {
@@ -92,69 +107,72 @@ export class ThemeService {
 
   private async doInitialize(): Promise<void> {
     try {
-      await this.loadUserSkins();
-      this.skinId = await this.loadSkinSelection();
+      const fallbackMode = readMirrorMode() ?? systemPreferredMode();
+      await this.loadUserSkins(fallbackMode);
+      this.skinId = await this.loadSkinSelection(fallbackMode);
 
-      const saved = await this.loadThemeSelection();
-      if (saved === SYSTEM_THEME_ID || !saved) {
-        await this.applyTheme(SYSTEM_THEME_ID);
-      } else if (BUILTIN_THEME_IDS.includes(saved)) {
-        await this.applyTheme(saved);
-      } else if (LEGACY_BUILTIN_THEME_FALLBACK[saved]) {
-        log.info('Migrating legacy builtin theme', { from: saved, to: LEGACY_BUILTIN_THEME_FALLBACK[saved] });
-        await this.applyTheme(LEGACY_BUILTIN_THEME_FALLBACK[saved]);
-      } else {
-        // 旧版自定义 ThemeConfig id：按其明暗档落位
-        const legacy = await this.legacyCustomThemeType(saved);
-        await this.applyTheme(legacy === 'light' ? DEFAULT_LIGHT_THEME_ID : legacy === 'dark' ? DEFAULT_DARK_THEME_ID : SYSTEM_THEME_ID);
-      }
+      this.currentTheme = themeConfigFromSkin(this.getSkin());
+      this.render();
+      await this.syncThemeIdMirror();
+
+      const themeId = this.resolveThemeId();
+      this.emitEvent('theme:after-change', themeId, this.currentTheme);
+      this.emitEvent('skin:after-change', themeId, this.currentTheme);
+      log.info('Skin applied', { id: this.skinId, mode: this.getMode(), source: 'boot' });
     } catch (error) {
       log.error('Theme system initialization failed', error);
-      await this.applyTheme(SYSTEM_THEME_ID);
+      this.skinId = DEFAULT_SKIN_ID;
+      this.render();
     }
   }
 
   /* ---------------- 读写配置 ---------------- */
 
-  private async loadThemeSelection(): Promise<ThemeSelectionId | null> {
+  private async saveThemeIdMirror(themeId: ThemeId): Promise<void> {
+    mirrorToStorage(THEME_SELECTION_STORAGE_KEY, themeId);
     try {
-      const raw = (await configAPI.getConfig('themes.current', { skipRetryOnNotFound: true })) as string | undefined;
-      return raw || null;
-    } catch (_error) {
-      return null;
-    }
-  }
-
-  private async legacyCustomThemeType(id: string): Promise<'dark' | 'light' | null> {
-    try {
-      const custom = (await configAPI.getConfig('themes.custom', { skipRetryOnNotFound: true })) as
-        | Array<{ id?: string; type?: string }>
-        | undefined;
-      const hit = Array.isArray(custom) ? custom.find((t) => t?.id === id) : undefined;
-      return hit?.type === 'light' || hit?.type === 'dark' ? hit.type : null;
-    } catch (_error) {
-      return null;
-    }
-  }
-
-  private async saveThemeSelection(selection: ThemeSelectionId): Promise<void> {
-    mirrorToStorage(THEME_SELECTION_STORAGE_KEY, selection);
-    try {
-      await configAPI.setConfig('themes.current', selection);
+      await configAPI.setConfig('themes.current', themeId);
     } catch (error) {
       log.warn('Failed to save current theme ID', error);
     }
   }
 
-  /** 皮肤选择；旧版 themes.style（风格包）一律落到默认皮肤 */
-  private async loadSkinSelection(): Promise<string> {
+  /** 把当前皮肤的 mode 同步成 themes.current（Rust 首帧背景 / 旧消费方读取） */
+  private async syncThemeIdMirror(): Promise<void> {
+    const themeId = this.resolveThemeId();
+    mirrorToStorage(SKIN_MODE_STORAGE_KEY, this.getMode());
+    mirrorToStorage(THEME_SELECTION_STORAGE_KEY, themeId);
+    try {
+      const current = (await configAPI.getConfig('themes.current', { skipRetryOnNotFound: true })) as string | undefined;
+      if (current !== themeId) await this.saveThemeIdMirror(themeId);
+    } catch (error) {
+      log.warn('Failed to sync theme id mirror', error);
+    }
+  }
+
+  /**
+   * 皮肤选择：配置优先；配置缺失/失效时回落 localStorage 镜像并自愈写回配置。
+   * 旧版本的 ThemesConfig 没有 skin 字段，选择只存在于镜像里 —— 不自愈就会每次启动先落默认皮肤。
+   */
+  private async loadSkinSelection(fallbackMode: SkinMode): Promise<string> {
+    let configured: string | null = null;
     try {
       const raw = await configAPI.getConfig('themes.skin', { skipRetryOnNotFound: true });
-      if (typeof raw === 'string' && this.hasSkin(raw)) return raw;
+      if (typeof raw === 'string' && this.hasSkin(raw)) configured = raw;
     } catch (_error) {
       /* 未设置 */
     }
-    return DEFAULT_SKIN_ID;
+    const mirror = readMirror(SKIN_STORAGE_KEY);
+    const recovered = !configured && mirror && this.hasSkin(mirror) ? mirror : null;
+    const selected = configured ?? recovered ?? defaultSkinForMode(fallbackMode);
+    if (selected !== configured) {
+      if (recovered) log.info('Recovered skin selection from localStorage mirror', { id: recovered });
+      await this.saveSkinSelection(selected);
+    } else if (mirror !== selected) {
+      // 配置优先时顺手修复过期的镜像，避免下次 focus 兜底把旧皮肤又套回来
+      mirrorToStorage(SKIN_STORAGE_KEY, selected);
+    }
+    return selected;
   }
 
   private async saveSkinSelection(id: string): Promise<void> {
@@ -167,12 +185,12 @@ export class ThemeService {
   }
 
   /** 读用户皮肤（逐个 parse；坏数据丢弃并记日志，不阻断启动） */
-  async loadUserSkins(): Promise<void> {
+  async loadUserSkins(legacyMode: SkinMode = 'dark'): Promise<void> {
     try {
       const raw = await configAPI.getConfig('themes.skins', { skipRetryOnNotFound: true });
       const list = Array.isArray(raw) ? raw : [];
       this.userSkins = list.flatMap((item) => {
-        const { skin, errors } = parseSkin(item);
+        const { skin, errors } = parseSkin(item, { legacyMode });
         if (!skin || isBuiltinSkin(skin.id)) {
           if (errors.length) log.warn('Dropped invalid user skin', { errors });
           return [];
@@ -206,6 +224,11 @@ export class ThemeService {
     );
   }
 
+  /** 当前皮肤自带的明暗档 */
+  getMode(): SkinMode {
+    return this.getSkin().mode;
+  }
+
   hasSkin(id: string): boolean {
     return isBuiltinSkin(id) || this.userSkins.some((s) => s.id === id);
   }
@@ -219,14 +242,38 @@ export class ThemeService {
     return [...builtinSkins, ...this.userSkins];
   }
 
+  /** 当前皮肤 mode 对应的旧主题 id（只作兼容镜像） */
+  getCurrentThemeId(): ThemeId {
+    return this.resolveThemeId();
+  }
+
+  getCurrentTheme(): ThemeConfig {
+    return this.currentTheme;
+  }
+
+  private resolveThemeId(): ThemeId {
+    return this.getMode() === 'light' ? DEFAULT_LIGHT_THEME_ID : DEFAULT_DARK_THEME_ID;
+  }
+
   async applySkin(id: string, options: { persist?: boolean } = {}): Promise<void> {
     const next = this.hasSkin(id) ? id : DEFAULT_SKIN_ID;
     const persist = options.persist !== false;
+    const oldTheme = this.currentTheme;
     this.skinId = next;
     if (persist) await this.saveSkinSelection(next);
+
+    const nextTheme = themeConfigFromSkin(this.getSkin());
+    await this.hooks.beforeChange?.(nextTheme, oldTheme);
+    const themeId = this.resolveThemeId();
+    this.emitEvent('theme:before-change', themeId, nextTheme, oldTheme);
+
     this.render();
-    this.emitEvent('skin:after-change', this.resolvedThemeId, this.currentTheme);
-    log.info('Skin applied', { id: next, persisted: persist });
+    await this.syncThemeIdMirror();
+
+    await this.hooks.afterChange?.(this.currentTheme, oldTheme);
+    this.emitEvent('theme:after-change', themeId, this.currentTheme, oldTheme);
+    this.emitEvent('skin:after-change', themeId, this.currentTheme, oldTheme);
+    log.info('Skin applied', { id: next, mode: this.getMode(), persisted: persist });
     if (persist) {
       import('@/infrastructure/services/infra/SettingsSyncService').then(({ settingsSyncService }) => {
         settingsSyncService.broadcast('skin:changed', next);
@@ -236,10 +283,10 @@ export class ThemeService {
 
   /**
    * 保存（新建或覆盖）一份用户皮肤。对比度 error 拒绝保存；内置 id 不可覆盖。
-   * 返回规范化后的皮肤。
+   * format 1 旧皮肤按当前档升级。返回规范化后的皮肤。
    */
   async saveUserSkin(raw: unknown): Promise<Skin> {
-    const { skin, errors } = parseSkin(raw);
+    const { skin, errors } = parseSkin(raw, { legacyMode: this.getMode() });
     if (!skin) throw new Error(errors.join('\n'));
     if (isBuiltinSkin(skin.id)) throw new Error(`「${skin.id}」是内置皮肤 id，请换一个`);
     const bad = checkSkin(skin).filter((i) => i.level === 'error');
@@ -250,8 +297,12 @@ export class ThemeService {
     if (idx >= 0) this.userSkins[idx] = skin;
     else this.userSkins.push(skin);
     await this.saveUserSkins();
-    if (this.skinId === skin.id) this.render();
-    this.emitEvent('skin:register', this.resolvedThemeId, this.currentTheme);
+    if (this.skinId === skin.id) {
+      const oldTheme = this.currentTheme;
+      this.render();
+      this.emitEvent('theme:after-change', this.resolveThemeId(), this.currentTheme, oldTheme);
+    }
+    this.emitEvent('skin:register', this.resolveThemeId(), this.currentTheme);
     this.broadcastSkinsChanged();
     return skin;
   }
@@ -263,7 +314,7 @@ export class ThemeService {
     if (this.userSkins.length === before) return false;
     await this.saveUserSkins();
     if (this.skinId === id) await this.applySkin(DEFAULT_SKIN_ID);
-    this.emitEvent('skin:unregister', this.resolvedThemeId, this.currentTheme);
+    this.emitEvent('skin:unregister', this.resolveThemeId(), this.currentTheme);
     this.broadcastSkinsChanged();
     return true;
   }
@@ -282,10 +333,10 @@ export class ThemeService {
 
   /** 其他窗口改了用户皮肤：重读配置并重绘 */
   async reloadUserSkins(): Promise<void> {
-    await this.loadUserSkins();
+    await this.loadUserSkins(this.getMode());
     if (!this.hasSkin(this.skinId)) this.skinId = DEFAULT_SKIN_ID;
     this.render();
-    this.emitEvent('skin:register', this.resolvedThemeId, this.currentTheme);
+    this.emitEvent('skin:register', this.resolveThemeId(), this.currentTheme);
   }
 
   /**
@@ -296,87 +347,16 @@ export class ThemeService {
     this.render(skin ?? undefined);
   }
 
-  /* ---------------- 明暗 ---------------- */
-
-  getCurrentTheme(): ThemeConfig {
-    return this.currentTheme;
-  }
-
-  /** 设置里的选择（可为 system） */
-  getCurrentThemeId(): ThemeSelectionId {
-    return this.themeSelection;
-  }
-
-  getResolvedThemeId(): ThemeId {
-    return this.resolvedThemeId;
-  }
-
-  getThemeList(): ThemeMetadata[] {
-    return [DEFAULT_LIGHT_THEME_ID, DEFAULT_DARK_THEME_ID].map((id) => {
-      const t = themeConfigFromSkin(this.getSkin(), modeOfThemeId(id));
-      return { id, name: id === DEFAULT_DARK_THEME_ID ? 'Dark' : 'Light', type: t.type, builtin: true };
-    });
-  }
-
-  private detachSystemThemeListener(): void {
-    this.systemThemeCleanup?.();
-    this.systemThemeCleanup = null;
-  }
-
-  private attachSystemThemeListener(): void {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function' || this.systemThemeCleanup) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => {
-      if (this.themeSelection !== SYSTEM_THEME_ID) return;
-      const next = getSystemPreferredDefaultThemeId();
-      if (next !== this.resolvedThemeId) void this.applyResolvedTheme(next);
-    };
-    mq.addEventListener('change', handler);
-    this.systemThemeCleanup = () => mq.removeEventListener('change', handler);
-  }
-
-  private async applyResolvedTheme(resolvedId: ThemeId): Promise<void> {
-    const oldTheme = this.currentTheme;
-    const next = themeConfigFromSkin(this.getSkin(), modeOfThemeId(resolvedId));
-    await this.hooks.beforeChange?.(next, oldTheme);
-    this.emitEvent('theme:before-change', resolvedId, next, oldTheme);
-    this.resolvedThemeId = resolvedId;
-    this.render();
-    await this.hooks.afterChange?.(this.currentTheme, oldTheme);
-    this.emitEvent('theme:after-change', resolvedId, this.currentTheme, oldTheme);
-    log.info('Theme applied', { id: resolvedId, selection: this.themeSelection, skin: this.skinId });
-  }
-
-  async applyTheme(themeId: ThemeId | typeof SYSTEM_THEME_ID): Promise<void> {
-    const id = LEGACY_BUILTIN_THEME_FALLBACK[themeId] ?? themeId;
-    if (id !== SYSTEM_THEME_ID && !BUILTIN_THEME_IDS.includes(id)) {
-      throw new Error(`Theme ${themeId} not found`);
-    }
-    this.detachSystemThemeListener();
-    this.themeSelection = id;
-    await this.saveThemeSelection(id);
-    if (id === SYSTEM_THEME_ID) {
-      this.attachSystemThemeListener();
-      await this.applyResolvedTheme(getSystemPreferredDefaultThemeId());
-    } else {
-      await this.applyResolvedTheme(id);
-    }
-    import('@/infrastructure/services/infra/SettingsSyncService').then(({ settingsSyncService }) => {
-      settingsSyncService.broadcast('theme:changed', id);
-    });
-  }
-
   /* ---------------- 渲染：只写属性与一个 <style> ---------------- */
 
   private render(override?: Skin): void {
     const skin = override ?? this.getSkin();
-    const mode = modeOfThemeId(this.resolvedThemeId);
-    this.currentTheme = themeConfigFromSkin(skin, mode);
+    this.currentTheme = themeConfigFromSkin(skin);
     if (typeof document === 'undefined') return;
 
     const root = document.documentElement;
-    root.setAttribute('data-theme', this.resolvedThemeId);
-    root.setAttribute('data-theme-type', mode);
+    root.setAttribute('data-theme', skin.mode === 'light' ? DEFAULT_LIGHT_THEME_ID : DEFAULT_DARK_THEME_ID);
+    root.setAttribute('data-theme-type', skin.mode);
     for (const [k, v] of Object.entries(skinAttributes(skin))) root.setAttribute(k, v);
 
     // 内置皮肤由 css/skins.css 供给；用户皮肤 / 预览写唯一的 <style>

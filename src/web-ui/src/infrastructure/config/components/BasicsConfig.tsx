@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FontPreferencePanel } from '@/infrastructure/font-preference';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Sun, Moon } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import {
   Alert,
   Select,
@@ -14,9 +14,6 @@ import { configAPI, workspaceAPI } from '@/infrastructure/api';
 import { systemAPI } from '@/infrastructure/api/service-api/SystemAPI';
 import { getTerminalService } from '@/tools/terminal';
 import type { ShellInfo } from '@/tools/terminal/types/session';
-import {
-  useTheme,
-} from '@/infrastructure/theme';
 import { SkinGallery } from './SkinGallery';
 import { useLanguageSelector } from '@/infrastructure/i18n';
 import type { LocaleId } from '@/infrastructure/i18n/types';
@@ -36,16 +33,7 @@ const log = createLogger('BasicsConfig');
 
 export function BasicsAppearanceSection() {
   const { t } = useTranslation('settings/basics');
-  const { isDark, isLight, themes, setTheme, loading } = useTheme();
   const { currentLanguage, supportedLocales, selectLanguage, isChanging } = useLanguageSelector();
-
-  const handleThemeTypeToggle = useCallback(async () => {
-    const targetType = isDark ? 'light' : 'dark';
-    const targetTheme = themes.find(t => t.type === targetType);
-    if (targetTheme) {
-      await setTheme(targetTheme.id);
-    }
-  }, [isDark, themes, setTheme]);
 
   return (
     <div className="theme-config">
@@ -74,37 +62,9 @@ export function BasicsAppearanceSection() {
             </div>
           </ConfigPageRow>
           <ConfigPageRow
-            label={t('appearance.mode', { defaultValue: 'Mode' })}
-            description={t('appearance.modeRowHint', {
-              defaultValue: 'Switch between light and dark mode.',
-            })}
-            align="center"
-          >
-            <div className="theme-config__mode-toggle">
-              <button
-                className={`theme-config__mode-btn ${isLight ? 'theme-config__mode-btn--active' : ''}`}
-                onClick={isDark ? handleThemeTypeToggle : undefined}
-                disabled={loading}
-                type="button"
-              >
-                <Sun size={14} />
-                <span>{t('appearance.lightMode')}</span>
-              </button>
-              <button
-                className={`theme-config__mode-btn ${isDark ? 'theme-config__mode-btn--active' : ''}`}
-                onClick={isLight ? handleThemeTypeToggle : undefined}
-                disabled={loading}
-                type="button"
-              >
-                <Moon size={14} />
-                <span>{t('appearance.darkMode')}</span>
-              </button>
-            </div>
-          </ConfigPageRow>
-          <ConfigPageRow
             label={t('skins.title', { defaultValue: '界面皮肤' })}
             description={t('skins.hint', {
-              defaultValue: '每个皮肤都有暗色和亮色两档。可从任意皮肤复制后改色，导出 .ai00skin.json 分享给别人。',
+              defaultValue: '每套皮肤自带明暗（暗或亮），选中即切换。可从任意皮肤复制后改色，导出 .ai00skin.json 分享给别人。',
             })}
             multiline
           >

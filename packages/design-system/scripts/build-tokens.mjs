@@ -81,8 +81,8 @@ for (const [k, v] of Object.entries(map)) {
 const skinsDir = join(pkgRoot, 'skins');
 const skinFiles = existsSync(skinsDir) ? readdirSync(skinsDir).filter((f) => f.endsWith('.ai00skin.json')).sort() : [];
 const skins = skinFiles.map((f) => {
-  // 单源皮肤（有 palette）：先派生明暗两档，再走原有 parseSkin 链。
-  // 旧格式（用户皮肤 / 未迁移皮肤）原样通过，下游零改动。
+  // 单源皮肤（有 palette）：按声明的 mode 派生单档，再走原有 parseSkin 链。
+  // 旧格式（用户皮肤 / 未迁移皮肤）原样通过，由 parseSkin 的 legacyMode 兼容。
   const raw = expandSingleSource(JSON.parse(readFileSync(join(skinsDir, f), 'utf8')));
   const { skin, errors } = parseSkin(raw);
   if (!skin) throw new Error(`skins/${f} 不合法：\n  ${errors.join('\n  ')}`);
@@ -127,7 +127,7 @@ const skinSelector = (skin) =>
 const skinsCss = `/* ============================================================
  * @ai00-x/design-system 内置皮肤 — AUTO-GENERATED（勿手改）
  * 源：skins/*.ai00skin.json（taste-skill 发牌生成）｜ 默认：${DEFAULT_SKIN_ID}
- * html[data-skin=<id>] = 暗色档；再加 [data-theme-type='light'] = 亮色档
+ * 每个皮肤一个块（format 2 单档），color-scheme 由皮肤自带 mode 决定
  * ============================================================ */
 ${skins.map((s) => `/* ---- ${s.name}（${s.id}） ---- */\n${skinCss(s, skinSelector(s))}`).join('\n')}`;
 

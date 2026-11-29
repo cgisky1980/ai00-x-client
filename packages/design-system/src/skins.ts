@@ -6,32 +6,21 @@ export const DEFAULT_SKIN_ID = "soot-lime";
 
 export const builtinSkins: readonly Skin[] = [
   {
-    "format": 1,
+    "format": 2,
     "id": "soot-lime",
-    "name": "煤黑青柠",
-    "description": "煤黑底、白字，荧光青柠是唯一的强调色；亮色档用同色相深橄榄做强调，明暗两态同一色彩家族。",
+    "name": "煤黑青柠 · 暗",
+    "mode": "dark",
+    "description": "煤黑底、白字，荧光青柠是唯一的强调色。",
     "source": "taste-skill palette soot-pale-lime + type geist（scripts/skin-from-taste.mjs 生成，勿手改；改动请重新发牌）",
-    "modes": {
-      "dark": {
-        "bg": "#0f0f0f",
-        "surface": "#1a1a1a",
-        "ink": "#ffffff",
-        "muted": "#8f8f8f",
-        "accent": "#dafa9c",
-        "accentInk": "#0f0f0f",
-        "mark": "#dafa9c",
-        "markInk": "#0f0f0f"
-      },
-      "light": {
-        "bg": "#ffffff",
-        "surface": "#ececec",
-        "ink": "#0f0f0f",
-        "muted": "#5f5f5f",
-        "accent": "#6d6e06",
-        "accentInk": "#ffffff",
-        "mark": "#dafa9c",
-        "markInk": "#0f0f0f"
-      }
+    "seeds": {
+      "bg": "#0f0f0f",
+      "surface": "#1a1a1a",
+      "ink": "#ffffff",
+      "muted": "#8f8f8f",
+      "accent": "#dafa9c",
+      "accentInk": "#0f0f0f",
+      "mark": "#dafa9c",
+      "markInk": "#0f0f0f"
     },
     "type": {
       "display": "geist",
@@ -45,32 +34,21 @@ export const builtinSkins: readonly Skin[] = [
     "motion": "full"
   },
   {
-    "format": 1,
+    "format": 2,
     "id": "graphite-orange",
-    "name": "石墨信号橙",
+    "name": "石墨信号橙 · 暗",
+    "mode": "dark",
     "description": "石墨灰底配信号橙，工业感、硬朗。",
     "source": "taste-skill palette graphite-safety-orange + type geist（scripts/skin-from-taste.mjs 生成，勿手改；改动请重新发牌）",
-    "modes": {
-      "dark": {
-        "bg": "#18191b",
-        "surface": "#222427",
-        "ink": "#eff0f1",
-        "muted": "#9c9ea3",
-        "accent": "#ff4a1f",
-        "accentInk": "#18191b",
-        "mark": "#ff4a1f",
-        "markInk": "#18191b"
-      },
-      "light": {
-        "bg": "#eff0f1",
-        "surface": "#dedfe0",
-        "ink": "#18191b",
-        "muted": "#5b5c5e",
-        "accent": "#bf4306",
-        "accentInk": "#eff0f1",
-        "mark": "#ff4a1f",
-        "markInk": "#18191b"
-      }
+    "seeds": {
+      "bg": "#18191b",
+      "surface": "#222427",
+      "ink": "#eff0f1",
+      "muted": "#9c9ea3",
+      "accent": "#ff4a1f",
+      "accentInk": "#18191b",
+      "mark": "#ff4a1f",
+      "markInk": "#18191b"
     },
     "type": {
       "display": "geist",
@@ -84,32 +62,21 @@ export const builtinSkins: readonly Skin[] = [
     "motion": "full"
   },
   {
-    "format": 1,
+    "format": 2,
     "id": "teal-paper",
-    "name": "纸上青",
+    "name": "纸上青 · 亮",
+    "mode": "light",
     "description": "冷白纸面，一种青色写满所有字、形与按钮。",
     "source": "taste-skill palette teal-on-paper + type geist（scripts/skin-from-taste.mjs 生成，勿手改；改动请重新发牌）",
-    "modes": {
-      "dark": {
-        "bg": "#06525c",
-        "surface": "#205d66",
-        "ink": "#f7f9f8",
-        "muted": "#c1d0d2",
-        "accent": "#45e8e8",
-        "accentInk": "#06525c",
-        "mark": "#45e8e8",
-        "markInk": "#06525c"
-      },
-      "light": {
-        "bg": "#f7f9f8",
-        "surface": "#ebf0ee",
-        "ink": "#06525c",
-        "muted": "#2f737d",
-        "accent": "#06525c",
-        "accentInk": "#f7f9f8",
-        "mark": "#06525c",
-        "markInk": "#f7f9f8"
-      }
+    "seeds": {
+      "bg": "#f7f9f8",
+      "surface": "#ebf0ee",
+      "ink": "#06525c",
+      "muted": "#2f737d",
+      "accent": "#06525c",
+      "accentInk": "#f7f9f8",
+      "mark": "#06525c",
+      "markInk": "#f7f9f8"
     },
     "type": {
       "display": "geist",

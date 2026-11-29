@@ -11,10 +11,6 @@ export type ColorValue = string; // hex, rgb, rgba, hsl, hsla
  
 export type ThemeId = string;
 
-/** Reserved config value: follow OS light/dark (maps to ai00-x-light / ai00-x-dark). */
-export const SYSTEM_THEME_ID = 'system' as const;
-export type ThemeSelectionId = ThemeId | typeof SYSTEM_THEME_ID;
-
 
 
  

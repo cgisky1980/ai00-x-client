@@ -855,7 +855,14 @@ pub struct ThemeShadows {
 pub struct ThemesConfig {
     /// Currently active theme ID.
     pub current: String,
-    /// User-defined themes (stored as JSON).
+    /// Selected skin ID (design-system builtin or user-defined).
+    /// Empty string means "not chosen yet" — the frontend falls back to its default skin.
+    #[serde(default)]
+    pub skin: String,
+    /// User-defined skins (stored as JSON array).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skins: Option<serde_json::Value>,
+    /// Legacy custom themes (stored as JSON).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom: Option<serde_json::Value>,
 }
@@ -864,6 +871,8 @@ impl Default for ThemesConfig {
     fn default() -> Self {
         Self {
             current: "ai00-x-dark".to_string(),
+            skin: String::new(),
+            skins: None,
             custom: None,
         }
     }

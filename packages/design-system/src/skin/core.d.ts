@@ -10,16 +10,18 @@ export type RadiusPreset = 'sharp' | 'soft' | 'round';
 export type ButtonShape = 'solid' | 'pill' | 'tonal';
 export type MotionLevel = 'full' | 'reduced';
 
-/** 一份皮肤（.ai00skin.json 的规范化形态） */
+/** 一份皮肤（.ai00skin.json 的规范化形态，format 2：一皮肤一档） */
 export interface Skin {
-  format: 1;
+  format: 2;
   id: string;
   name: string;
+  /** 皮肤自带的明暗档（不再与皮肤选择正交） */
+  mode: SkinMode;
   author?: string;
   description?: string;
   /** 来源说明（如 taste-skill 调色板 id） */
   source?: string;
-  modes: Record<SkinMode, SkinSeeds>;
+  seeds: SkinSeeds;
   type: { display: FontId; text: FontId; mono: FontId };
   shape: { radius: RadiusPreset; buttons: ButtonShape };
   motion: MotionLevel;
@@ -34,7 +36,7 @@ export interface SkinIssue {
   min: number;
 }
 
-export const SKIN_FORMAT_VERSION: 1;
+export const SKIN_FORMAT_VERSION: 2;
 export const MODES: readonly SkinMode[];
 export const REQUIRED_SEEDS: readonly RequiredSeed[];
 export const OPTIONAL_SEEDS: readonly OptionalSeed[];
@@ -58,10 +60,11 @@ export function shiftLightness(hex: string, dL: number): string;
 export function contrast(a: string, b: string): number;
 export function nudgeToContrast(fg: string, bg: string, min: number): string | null;
 
-export function parseSkin(raw: unknown): { skin: Skin | null; errors: string[] };
+/** parseSkin 接受 format 2；format 1（两档）按 options.legacyMode 升级为单档 */
+export function parseSkin(raw: unknown, options?: { legacyMode?: SkinMode }): { skin: Skin | null; errors: string[] };
 export function completeSeeds(seeds: SkinSeeds, mode: SkinMode): Record<SeedKey, string>;
 export function checkSkin(skin: Skin): SkinIssue[];
 export function checkSurfaceLadder(skin: Skin): SkinIssue[];
-export function skinVars(skin: Skin, mode: SkinMode): Record<string, string>;
+export function skinVars(skin: Skin): Record<string, string>;
 export function skinCss(skin: Skin, selector: string): string;
 export function skinAttributes(skin: Skin): Record<'data-skin' | 'data-buttons' | 'data-radius' | 'data-motion', string>;

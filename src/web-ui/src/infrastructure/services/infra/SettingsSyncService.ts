@@ -1,7 +1,6 @@
 import {
   themeService,
   SKIN_STORAGE_KEY,
-  THEME_SELECTION_STORAGE_KEY,
 } from '@/infrastructure/theme';
 import { i18nService } from '@/infrastructure/i18n';
 import type { LocaleId } from '@/infrastructure/i18n/types';
@@ -10,7 +9,7 @@ import { createLogger } from '@/shared/utils/logger';
 
 const log = createLogger('SettingsSyncService');
 
-type SettingsEventType = 'theme:changed' | 'skin:changed' | 'skins:changed' | 'language:changed' | 'workspace:changed';
+type SettingsEventType = 'skin:changed' | 'skins:changed' | 'language:changed' | 'workspace:changed';
 
 interface SettingsSyncMessage {
   type: SettingsEventType;
@@ -85,13 +84,6 @@ class SettingsSyncServiceImpl {
         log.info('Resync skin from storage', { from: currentSkin, to: skin });
         void themeService.reloadUserSkins().then(() => themeService.applySkin(skin, { persist: false }));
       }
-
-      const theme = localStorage.getItem(THEME_SELECTION_STORAGE_KEY);
-      const currentTheme = themeService.getCurrentThemeId();
-      if (theme && theme !== currentTheme) {
-        log.info('Resync theme from storage', { from: currentTheme, to: theme });
-        void themeService.applyTheme(theme);
-      }
     } catch (_error) {
       /* localStorage 不可用（隐私模式等）→ 跳过兜底，不影响消息通道 */
     }
@@ -131,9 +123,6 @@ class SettingsSyncServiceImpl {
     this.syncing = true;
     try {
       switch (message.type) {
-        case 'theme:changed':
-          await this.syncTheme(message.payload as string);
-          break;
         case 'skin:changed':
           await this.syncSkin(message.payload as string, false);
           break;
@@ -149,17 +138,6 @@ class SettingsSyncServiceImpl {
       }
     } finally {
       this.syncing = false;
-    }
-  }
-
-  private async syncTheme(themeId: string): Promise<void> {
-    try {
-      const current = themeService.getCurrentThemeId();
-      if (current === themeId) return;
-      await themeService.applyTheme(themeId);
-      log.info('Synced theme from other window', { themeId });
-    } catch (error) {
-      log.warn('Failed to sync theme', error);
     }
   }
 

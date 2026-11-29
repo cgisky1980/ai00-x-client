@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /**
- * 从 taste-skill 调色库生成内置皮肤（规范 v1.0 第三节：内置皮肤一律发牌生成，不凭个人审美挑）。
+ * 从 taste-skill 调色库生成内置皮肤（规范 v1.2 第五节：内置皮肤一律发牌生成，不凭个人审美挑）。
  *
  * 流程：
  *   1) 读 taste-skill library/palettes.json 里的调色板（或先用 `start.mjs deal --page software` 发牌拿 id）
  *   2) 调 taste-skill `start.mjs brand` 得到本档 --p-* 与反档 --p-inv-*（taste 自带的对比度修正与 action 回落）
- *   3) 反档里 accent 若回落为墨色（浅强调色在浅底上不可读），原强调色降级为「高亮笔」mark 保留辨识度
- *   4) 经 core.js parseSkin + checkSkin 体检，写 skins/<id>.ai00skin.json
+ *   3) 按 --mode 取单档种子；反档 accent 若回落为墨色（浅强调色在浅底上不可读），
+ *      原强调色降级为「高亮笔」mark 保留辨识度
+ *   4) 经 core.js parseSkin + checkSkin 体检，写 skins/<id>.ai00skin.json（format 2 单档）
  *
  * 用法：
- *   node scripts/skin-from-taste.mjs <palette-id> --name "显示名" [--id <skin-id>] [--type geist] [--radius sharp|soft|round]
+ *   node scripts/skin-from-taste.mjs <palette-id> --name "显示名" --mode <dark|light>
+ *                                    [--id <skin-id>] [--type geist] [--radius sharp|soft|round]
  *                                    [--buttons solid|pill|tonal] [--description "…"] [--taste <taste-skill 目录>]
  *   taste-skill 目录默认 $TASTE_SKILL_DIR 或 ~/.claude-xxx/skills/design-taste-frontend（自动搜 ~ 下 .claude 开头的目录）
  */
@@ -28,7 +30,7 @@ const opt = (k, d) => {
 };
 const paletteId = args[0];
 if (!paletteId || paletteId.startsWith('--')) {
-  console.error('用法：node scripts/skin-from-taste.mjs <palette-id> --name "显示名" [--id …] [--type geist] [--radius sharp]');
+  console.error('用法：node scripts/skin-from-taste.mjs <palette-id> --name "显示名" --mode <dark|light> [--id …] [--type geist] [--radius sharp]');
   process.exit(1);
 }
 
@@ -112,6 +114,10 @@ const markInk = contrast(pal.accent, inv.ink) >= contrast(pal.accent, inv.bg) ? 
 if (contrast(markInk, pal.accent) >= 4.5 && contrast(pal.accent, inv.bg) >= 1.5) Object.assign(inv, { mark: pal.accent, markInk });
 
 const ownIsDark = contrast(own.bg, '#000000') < contrast(own.bg, '#ffffff');
+const mode = opt('mode', ownIsDark ? 'dark' : 'light');
+if (mode !== 'dark' && mode !== 'light') throw new Error('--mode 必须是 dark / light');
+// 同档用本档种子，反档用 inv
+const seeds = (mode === 'dark') === ownIsDark ? own : inv;
 const tasteType = JSON.parse(readFileSync(join(tasteDir, 'library', 'type.json'), 'utf8'));
 const t = (Array.isArray(tasteType) ? tasteType : tasteType.pairings).find((x) => x.id === typeId);
 const fontOf = (family, fallback) => {
@@ -121,12 +127,13 @@ const fontOf = (family, fallback) => {
 const serif = t && (t.class === 'serif' || t.class === 'slab');
 
 const raw = {
-  format: 1,
+  format: 2,
   id: opt('id', paletteId),
   name: opt('name', pal.name),
   description: opt('description', pal.note?.split('.')[0] ?? ''),
   source: `taste-skill palette ${paletteId} + type ${typeId}（scripts/skin-from-taste.mjs 生成，勿手改；改动请重新发牌）`,
-  modes: ownIsDark ? { dark: own, light: inv } : { dark: inv, light: own },
+  mode,
+  seeds,
   type: {
     display: t ? fontOf(t.display.family, serif ? 'system-serif' : 'system-sans') : 'geist',
     text: t ? fontOf(t.text.family, 'system-sans') : 'geist',

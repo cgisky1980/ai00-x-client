@@ -1,17 +1,17 @@
 /**
- * 单源皮肤派生：从 palette（品牌色 + 基底色）展开明暗两档种子。
+ * 单源皮肤派生：从 palette（品牌色 + 基底色）派生**单档**种子（format 2）。
  *
- * 设计原则（2026-11-23）：
- * - 单源：一份 palette 决定皮肤的身份（色相家族），明暗不再各写一份完整种子。
- * - 运算派生：用 OKLCH 保留色相/彩度，翻转明度生成两档（同色家族，防退化）。
+ * 设计原则（2026-11-29 皮肤单档化）：
+ * - 单源：一份 palette 决定皮肤的身份（色相家族）；mode 由文件显式声明，不再两档都生成。
+ * - 运算派生：用 OKLCH 保留色相/彩度，按 mode 取该档的底/字/交互色（防退化）。
  * - 可选 override：手调审美细节（如 teal-paper 的 muted）覆盖派生值，不影响单源身份。
  * - 门禁：派生后由 core.js checkSkin 校验对比度；本模块只负责生成种子。
  *
- * 输出格式与 .ai00skin.json 的 modes 完全一致，下游 parseSkin/skinCss 零改动。
+ * 输出格式与 .ai00skin.json format 2 完全一致（mode + seeds），下游 parseSkin/skinCss 零改动。
  */
-import { hexToOklch, oklchToHex, shiftLightness, nudgeToContrast, contrast } from '../src/skin/core.js';
+import { hexToOklch, oklchToHex, shiftLightness, nudgeToContrast } from '../src/skin/core.js';
 
-/** 单源调色板 → 明暗两档种子 */
+/** 单源调色板 → 明暗两档候选种子（内部用；导出仍保留给需要对照的脚本） */
 export function deriveModes(palette) {
   const brand = String(palette.brand ?? '').toLowerCase();
   const base = String(palette.base ?? '').toLowerCase();
@@ -61,20 +61,18 @@ export function deriveModes(palette) {
   return { dark, light };
 }
 
-/** 把单源皮肤（含 palette/overrides）展开成标准 skin JSON（modes 双份） */
+/** 把单源皮肤（含 palette/mode/overrides）展开成标准 format 2 skin JSON（单档） */
 export function expandSingleSource(raw) {
   const palette = raw.palette;
-  if (!palette) return raw; // 旧格式（用户皮肤、未迁移的内置皮肤）原样返回
+  if (!palette) return raw; // 旧格式（用户皮肤、已迁移的内置皮肤）原样返回
 
-  const derived = deriveModes(palette);
-  const overrideMode = raw.overridesMode ?? 'merge';
-  const modes = {};
-  for (const mode of ['dark', 'light']) {
-    const base = derived[mode];
-    const ov = raw.overrides?.[mode] ?? {};
-    modes[mode] = overrideMode === 'replace' ? { ...ov } : { ...base, ...ov };
-  }
+  const mode = raw.mode === 'light' ? 'light' : raw.mode === 'dark' ? 'dark' : null;
+  if (!mode) throw new Error('单源皮肤（含 palette）必须声明 mode: dark | light');
 
-  const { palette: _p, overrides: _o, overridesMode: _m, ...rest } = raw;
-  return { ...rest, format: 1, modes };
+  const derived = deriveModes(palette)[mode];
+  const overrides = raw.overrides ?? {};
+  const seeds = raw.overridesMode === 'replace' ? { ...overrides } : { ...derived, ...overrides };
+
+  const { palette: _p, overrides: _o, overridesMode: _m, mode: _mode, ...rest } = raw;
+  return { ...rest, format: 2, mode, seeds };
 }

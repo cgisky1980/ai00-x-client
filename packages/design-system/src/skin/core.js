@@ -1,10 +1,12 @@
 /**
  * Ai00-X 皮肤内核（纯 JS，零依赖）—— 构建脚本（node）与运行时（web-ui 设置页 / ThemeService）共用。
  *
- * 皮肤 = 种子 → 派生（规范 v1.0 第二节）：
- *   一份皮肤只写每档（dark + light，两档必填）十来个种子色 + 字体 + 形态；
+ * 皮肤 = 种子 → 派生（规范 v1.2 第二节：一皮肤一档）：
+ *   一份皮肤只写单档（mode: dark|light）十来个种子色 + 字体 + 形态；
  *   tokens/semantic.json 里全部语义 token 用 color-mix() 从 --skin-* 种子派生，变量名不变。
  *   本文件负责：校验皮肤 → 补全可选种子 + 推导框架色（deep/high/scrim/shadow）→ 产出 --skin-* 变量 / CSS 块。
+ *
+ * 旧 format 1（modes.dark + modes.light 两档）仍可解析：parseSkin(raw, { legacyMode }) 按指定档升级为单档。
  *
  * 为什么是 .js：构建脚本直接 import（无需 TS 运行时），TS 侧经 core.d.ts 获得类型。
  */
@@ -114,7 +116,7 @@ export function nudgeToContrast(fg, bg, min) {
 
 /* ---------------- 皮肤 schema ---------------- */
 
-export const SKIN_FORMAT_VERSION = 1;
+export const SKIN_FORMAT_VERSION = 2;
 export const MODES = ['dark', 'light'];
 
 /** 必填种子：底 / 面板 / 正文 / 次要文字 / 交互色 / 交互色上的字 */
@@ -191,28 +193,28 @@ function surfaceLadderVars(s, vars) {
 /** 返回菜单层撞色 / scene-overlay 撞色的违例；无违例返回空数组 */
 export function checkSurfaceLadder(skin) {
   const issues = [];
-  for (const mode of MODES) {
-    const s = completeSeeds(skin.modes[mode], mode);
-    const v = surfaceLadderVars(s, skinVars(skin, mode));
-    for (let i = 0; i < SURFACE_LADDER.length; i++)
-      for (let j = i + 1; j < SURFACE_LADDER.length; j++) {
-        const a = SURFACE_LADDER[i], b = SURFACE_LADDER[j];
-        const gap = Math.abs(hexToOklch(v[a])[0] - hexToOklch(v[b])[0]);
-        if (gap < SURFACE_MIN_GAP)
-          issues.push({ level: 'error', mode, pair: [a, b], label: `菜单层 ${a}/${b}`, ratio: gap, min: SURFACE_MIN_GAP });
-      }
-    const sceneGap = Math.abs(hexToOklch(v.scene)[0] - hexToOklch(v.overlay)[0]);
-    if (sceneGap < SCENE_MIN_GAP)
-      issues.push({ level: 'error', mode, pair: ['scene', 'overlay'], label: '场景/浮层撞色', ratio: sceneGap, min: SCENE_MIN_GAP });
-  }
+  const mode = skin.mode;
+  const s = completeSeeds(skin.seeds, mode);
+  const v = surfaceLadderVars(s, skinVars(skin));
+  for (let i = 0; i < SURFACE_LADDER.length; i++)
+    for (let j = i + 1; j < SURFACE_LADDER.length; j++) {
+      const a = SURFACE_LADDER[i], b = SURFACE_LADDER[j];
+      const gap = Math.abs(hexToOklch(v[a])[0] - hexToOklch(v[b])[0]);
+      if (gap < SURFACE_MIN_GAP)
+        issues.push({ level: 'error', mode, pair: [a, b], label: `菜单层 ${a}/${b}`, ratio: gap, min: SURFACE_MIN_GAP });
+    }
+  const sceneGap = Math.abs(hexToOklch(v.scene)[0] - hexToOklch(v.overlay)[0]);
+  if (sceneGap < SCENE_MIN_GAP)
+    issues.push({ level: 'error', mode, pair: ['scene', 'overlay'], label: '场景/浮层撞色', ratio: sceneGap, min: SCENE_MIN_GAP });
   return issues;
 }
 
 /**
- * 解析并校验一份皮肤 JSON。返回 { skin, errors }；errors 非空即不可用。
- * 只做结构校验；对比度见 checkSkin。
+ * 解析并校验一份皮肤 JSON（format 2：单档 `mode` + `seeds`）。
+ * format 1（`modes.dark` + `modes.light` 两档）仍接受：按 `options.legacyMode`（缺省 dark）升级为单档。
+ * 返回 { skin, errors }；errors 非空即不可用。只做结构校验；对比度见 checkSkin。
  */
-export function parseSkin(raw) {
+export function parseSkin(raw, options = {}) {
   const errors = [];
   const src = typeof raw === 'string' ? safeJson(raw, errors) : raw;
   if (!src || typeof src !== 'object') return { skin: null, errors: errors.length ? errors : ['皮肤必须是 JSON 对象'] };
@@ -222,24 +224,35 @@ export function parseSkin(raw) {
   const name = String(src.name ?? '').trim();
   if (!name) errors.push('name 必填');
 
-  const modes = {};
-  for (const mode of MODES) {
-    const m = src.modes?.[mode];
-    if (!m || typeof m !== 'object') {
-      errors.push(`modes.${mode} 必填（每个皮肤都要有暗色和亮色两档）`);
-      continue;
-    }
-    const seeds = {};
+  const legacy = Boolean(src.modes && typeof src.modes === 'object');
+  let mode;
+  let seedSource;
+  let seedPath;
+  if (legacy) {
+    mode = options.legacyMode ?? (src.modes.dark ? 'dark' : 'light');
+    if (!MODES.includes(mode)) errors.push('legacyMode 必须是 dark / light');
+    seedSource = src.modes[mode];
+    seedPath = (k) => `modes.${mode}.${k}`;
+    if (!seedSource || typeof seedSource !== 'object') errors.push(`modes.${mode} 不存在（旧格式皮肤至少要有暗色或亮色档）`);
+  } else {
+    mode = src.mode;
+    if (!MODES.includes(mode)) errors.push('mode 必填，且必须是 dark / light');
+    seedSource = src.seeds ?? {};
+    seedPath = (k) => `seeds.${k}`;
+    if (!src.seeds || typeof src.seeds !== 'object') errors.push('seeds 必填（单档种子色）');
+  }
+
+  const seeds = {};
+  if (seedSource && typeof seedSource === 'object') {
     for (const k of REQUIRED_SEEDS) {
-      if (!isHex(m[k])) errors.push(`modes.${mode}.${k} 必须是 #rrggbb`);
-      else seeds[k] = m[k].trim().toLowerCase();
+      if (!isHex(seedSource[k])) errors.push(`${seedPath(k)} 必须是 #rrggbb`);
+      else seeds[k] = seedSource[k].trim().toLowerCase();
     }
     for (const k of OPTIONAL_SEEDS) {
-      if (m[k] === undefined) continue;
-      if (!isHex(m[k])) errors.push(`modes.${mode}.${k} 必须是 #rrggbb`);
-      else seeds[k] = m[k].trim().toLowerCase();
+      if (seedSource[k] === undefined) continue;
+      if (!isHex(seedSource[k])) errors.push(`${seedPath(k)} 必须是 #rrggbb`);
+      else seeds[k] = seedSource[k].trim().toLowerCase();
     }
-    modes[mode] = seeds;
   }
 
   const type = { display: 'geist', text: 'geist', mono: 'geist-mono', ...(src.type ?? {}) };
@@ -258,10 +271,11 @@ export function parseSkin(raw) {
       format: SKIN_FORMAT_VERSION,
       id,
       name,
+      mode,
       author: src.author ? String(src.author) : undefined,
       description: src.description ? String(src.description) : undefined,
       source: src.source ? String(src.source) : undefined,
-      modes,
+      seeds,
       type: { display: type.display, text: type.text, mono: type.mono },
       shape: { radius: shape.radius, buttons: shape.buttons },
       motion,
@@ -295,19 +309,18 @@ function pickInk(fill, bg, ink) {
   return contrast(bg, fill) >= contrast(ink, fill) ? bg : ink;
 }
 
-/** 对比度体检。返回 issues：level=error 不可保存；warn 仅提示 */
+/** 对比度体检（单档）。返回 issues：level=error 不可保存；warn 仅提示 */
 export function checkSkin(skin) {
   const issues = [];
-  for (const mode of MODES) {
-    const s = completeSeeds(skin.modes[mode], mode);
-    for (const r of CONTRAST_RULES) {
-      const ratio = contrast(s[r.a], s[r.b]);
-      if (ratio < r.min) issues.push({ level: 'error', mode, pair: [r.a, r.b], label: r.label, ratio, min: r.min });
-    }
-    for (const k of ['success', 'warning', 'error', 'info']) {
-      const ratio = contrast(s[k], s.bg);
-      if (ratio < STATUS_MIN) issues.push({ level: 'warn', mode, pair: [k, 'bg'], label: `状态色 ${k} / 底`, ratio, min: STATUS_MIN });
-    }
+  const mode = skin.mode;
+  const s = completeSeeds(skin.seeds, mode);
+  for (const r of CONTRAST_RULES) {
+    const ratio = contrast(s[r.a], s[r.b]);
+    if (ratio < r.min) issues.push({ level: 'error', mode, pair: [r.a, r.b], label: r.label, ratio, min: r.min });
+  }
+  for (const k of ['success', 'warning', 'error', 'info']) {
+    const ratio = contrast(s[k], s.bg);
+    if (ratio < STATUS_MIN) issues.push({ level: 'warn', mode, pair: [k, 'bg'], label: `状态色 ${k} / 底`, ratio, min: STATUS_MIN });
   }
   issues.push(...checkSurfaceLadder(skin));
   return issues;
@@ -316,7 +329,7 @@ export function checkSkin(skin) {
 /* ---------------- 派生：皮肤 → --skin-* 变量 ---------------- */
 
 /**
- * 某一档的全部 --skin-* 变量（种子 + 框架色 + 字体 + 圆角）。
+ * 某皮肤的全部 --skin-* 变量（种子 + 框架色 + 字体 + 圆角）。
  * 框架色（JS 推导，用户不必管）：
  *   deep   —— 最外框 / 壳层（比底更沉）
  *   high   —— 最高浮层（模态/提示）的表面
@@ -324,8 +337,9 @@ export function checkSkin(skin) {
  *   shadow —— 投影色
  *   signature —— 品牌字形色：高亮笔色与底对比 ≥3 时用它，否则回落交互色
  */
-export function skinVars(skin, mode) {
-  const s = completeSeeds(skin.modes[mode], mode);
+export function skinVars(skin) {
+  const mode = skin.mode;
+  const s = completeSeeds(skin.seeds, mode);
   const dark = mode === 'dark';
   // v1.1：暗色从 bg 下压 0.035（不变）；亮色种子 bg 是纯白明度天花板，
   // 从 bg 下压会让 shell 挤在 sunken 附近，改从 surface 下压 0.03 拉开工作台菜单梯度。
@@ -366,15 +380,11 @@ const decls = (vars, indent = '  ') =>
     .join('\n');
 
 /**
- * 皮肤 → CSS 文本。selector 为暗色档选择器（亮色档自动追加 [data-theme-type='light']）。
- * 例：skinCss(skin, `html[data-skin='${skin.id}']`)
+ * 皮肤 → CSS 文本（单档）。selector 例：`html[data-skin='${skin.id}']`。
+ * 每个皮肤只有一个块，`color-scheme` 取皮肤自带 mode。
  */
 export function skinCss(skin, selector) {
-  const lightSel = selector
-    .split(',')
-    .map((s) => `${s.trim()}[data-theme-type='light']`)
-    .join(',\n');
-  return `${selector} {\n  color-scheme: dark;\n${decls(skinVars(skin, 'dark'))}\n}\n${lightSel} {\n  color-scheme: light;\n${decls(skinVars(skin, 'light'))}\n}\n`;
+  return `${selector} {\n  color-scheme: ${skin.mode};\n${decls(skinVars(skin))}\n}\n`;
 }
 
 /** <html> 上应挂的形态属性（ThemeService 与独立入口共用） */

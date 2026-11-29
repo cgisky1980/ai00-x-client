@@ -215,7 +215,9 @@
   },
   "skins": {
     "title": "Skin",
-    "hint": "Every skin has a dark and a light mode. Copy any skin, change its colours, and export a .ai00skin.json to share.",
+    "hint": "Each skin ships with its own mode (dark or light); picking it switches the mode. Copy any skin, change its colours, and export a .ai00skin.json to share.",
+    "modeDark": "Dark",
+    "modeLight": "Light",
     "builtin": "Built-in",
     "mine": "Mine",
     "fork": "New from this",
@@ -234,7 +236,7 @@
       "radius": "Corners",
       "buttons": "Buttons",
       "motion": "Motion",
-      "ok": "Both modes pass the contrast check",
+      "ok": "Contrast check passed",
       "cancel": "Cancel",
       "save": "Save skin"
     }

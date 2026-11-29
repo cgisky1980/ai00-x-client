@@ -1,6 +1,6 @@
 /**
- * 皮肤编辑器（规范 v1.0 第四节）：调种子色 → 界面实时预览 → 对比度体检通过才可保存。
- * 一份皮肤 = 暗色 + 亮色两档种子 + 字体 + 圆角/按钮/动效档；其余 token 全部自动派生。
+ * 皮肤编辑器（规范 v1.2 第四节）：调单档种子色 → 界面实时预览 → 对比度体检通过才可保存。
+ * 一份皮肤 = 单档（暗或亮）种子 + 字体 + 圆角/按钮/动效档；其余 token 全部自动派生。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,6 @@ import {
   type FontId,
   type SeedKey,
   type Skin,
-  type SkinMode,
 } from '@ai00-x/design-system/skin';
 
 const SEED_LABEL: Record<SeedKey, string> = {
@@ -59,9 +58,6 @@ export function SkinEditor({ base, isOpen, onClose, onSaved }: SkinEditorProps) 
   const { t } = useTranslation('settings/basics');
   const forking = themeService.isBuiltinSkin(base.id);
   const [draft, setDraft] = useState<Skin>(() => fork(base, forking));
-  const [mode, setMode] = useState<SkinMode>(() =>
-    themeService.getResolvedThemeId() === 'ai00-x-light' ? 'light' : 'dark',
-  );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -79,25 +75,13 @@ export function SkinEditor({ base, isOpen, onClose, onSaved }: SkinEditorProps) 
     return () => themeService.previewSkin(null);
   }, [isOpen, draft]);
 
-  // 编辑的档跟着界面明暗走，便于所见即所得
-  useEffect(() => {
-    if (!isOpen) return;
-    const off = themeService.on('theme:after-change', (e) => setMode(e.theme?.type === 'light' ? 'light' : 'dark'));
-    return off;
-  }, [isOpen]);
-
   const issues = useMemo(() => checkSkin(draft), [draft]);
   const errors = issues.filter((i) => i.level === 'error');
-  const seeds = completeSeeds(draft.modes[mode], mode);
+  const seeds = completeSeeds(draft.seeds, draft.mode);
 
   const setSeed = (key: SeedKey, value: string) =>
-    setDraft((d) => ({ ...d, modes: { ...d.modes, [mode]: { ...d.modes[mode], [key]: value } } }));
+    setDraft((d) => ({ ...d, seeds: { ...d.seeds, [key]: value } }));
   const patch = (p: Partial<Skin>) => setDraft((d) => ({ ...d, ...p }));
-
-  const switchMode = async (next: SkinMode) => {
-    setMode(next);
-    await themeService.applyTheme(next === 'light' ? 'ai00-x-light' : 'ai00-x-dark');
-  };
 
   const save = async () => {
     setSaving(true);
@@ -134,22 +118,6 @@ export function SkinEditor({ base, isOpen, onClose, onSaved }: SkinEditorProps) 
           />
         </div>
 
-        <div className="skin-editor__modes" role="tablist" aria-label={t('skins.editor.mode', { defaultValue: '明暗档' })}>
-          {(['dark', 'light'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              className={`skin-editor__mode${mode === m ? ' is-active' : ''}`}
-              onClick={() => void switchMode(m)}
-            >
-              {m === 'dark' ? t('appearance.darkMode') : t('appearance.lightMode')}
-              {issues.some((i) => i.mode === m && i.level === 'error') ? <span className="skin-editor__dot" aria-hidden /> : null}
-            </button>
-          ))}
-        </div>
-
         <div className="skin-editor__seeds">
           {[...REQUIRED_SEEDS, ...OPTIONAL_SEEDS].map((key) => (
             <label key={key} className="skin-editor__seed">
@@ -166,6 +134,16 @@ export function SkinEditor({ base, isOpen, onClose, onSaved }: SkinEditorProps) 
         </div>
 
         <div className="skin-editor__shape">
+          <Segmented
+            label={t('skins.editor.mode', { defaultValue: '档位' })}
+            value={draft.mode}
+            options={['dark', 'light'] as const}
+            labels={{
+              dark: t('appearance.darkMode', { defaultValue: '暗色' }),
+              light: t('appearance.lightMode', { defaultValue: '亮色' }),
+            }}
+            onChange={(mode) => patch({ mode })}
+          />
           <Segmented
             label={t('skins.editor.radius', { defaultValue: '圆角' })}
             value={draft.shape.radius}
@@ -203,7 +181,7 @@ export function SkinEditor({ base, isOpen, onClose, onSaved }: SkinEditorProps) 
 
         <ul className="skin-editor__issues" aria-live="polite">
           {issues.length === 0 ? (
-            <li className="skin-editor__issue skin-editor__issue--ok">{t('skins.editor.ok', { defaultValue: '两档对比度全部合格' })}</li>
+            <li className="skin-editor__issue skin-editor__issue--ok">{t('skins.editor.ok', { defaultValue: '对比度全部合格' })}</li>
           ) : (
             issues.map((i) => (
               <li key={`${i.mode}-${i.label}`} className={`skin-editor__issue skin-editor__issue--${i.level}`}>

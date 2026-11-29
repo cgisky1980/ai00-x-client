@@ -10,12 +10,11 @@ import { Select } from '@/component-library';
 import type { SelectOption } from '@/component-library';
 import { useI18n } from '@/infrastructure/i18n';
 import { useTheme } from '@/infrastructure/theme';
-import type { ThemeId } from '@/infrastructure/theme';
 import './preview.css';
 
 export const PreviewApp: React.FC = () => {
   const { t } = useI18n('components');
-  const { themes, themeId, themeType, setTheme, loading } = useTheme();
+  const { skins, skinId, themeType, setSkin, loading } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState<string>(
     componentRegistry[0]?.id || ''
   );
@@ -31,12 +30,12 @@ export const PreviewApp: React.FC = () => {
   const themeTypeLabel = themeType === 'light' ? '浅色' : '深色';
   const themeOptions = useMemo<SelectOption[]>(
     () =>
-      themes.map((theme) => ({
-        label: theme.name,
-        value: theme.id,
-        description: theme.type === 'light' ? '浅色主题' : '深色主题',
+      skins.map((skin) => ({
+        label: skin.name,
+        value: skin.id,
+        description: skin.mode === 'light' ? '亮色皮肤' : '暗色皮肤',
       })),
-    [themes]
+    [skins]
   );
 
   return (
@@ -53,15 +52,15 @@ export const PreviewApp: React.FC = () => {
               <Select
                 className="preview-theme-selector__select-component"
                 size="small"
-                value={themeId ?? ''}
+                value={skinId ?? ''}
                 options={themeOptions}
                 onChange={(value) => {
                   if (Array.isArray(value)) {
                     return;
                   }
-                  void setTheme(value as ThemeId);
+                  void setSkin(value);
                 }}
-                disabled={loading || themes.length === 0}
+                disabled={loading || skins.length === 0}
                 placement="bottom"
               />
               <span className={`preview-theme-selector__badge preview-theme-selector__badge--${themeType}`}>

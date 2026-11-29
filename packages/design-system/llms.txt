@@ -1,8 +1,8 @@
 # @ai00-x/design-system
 
-> Ai00-X 统一设计系统（皮肤体系，默认皮肤「煤黑青柠」soot-lime）：373 DTCG token（全部由 --skin-* 种子派生）+ 3 个内置皮肤（taste-skill 发牌）+ 53 React 组件 + 灵印品牌资产。
+> Ai00-X 统一设计系统（皮肤体系，默认皮肤「煤黑青柠 · 暗」soot-lime）：374 DTCG token（全部由 --skin-* 种子派生）+ 3 个内置皮肤（taste-skill 发牌，每套单档）+ 53 React 组件 + 灵印品牌资产。
 > 本文件是组件 API 与 token 惯例的机器可读清单——AI 生成 UI 代码前必读。
-> 设计规则全文见 `参考/前端视觉设计规范.md`（v1.0：总则 + 皮肤目录）与工作区 `AGENTS.md`（分工：本文件=API 数据，AGENTS=规则入口）。
+> 设计规则全文见 `参考/前端视觉设计规范.md`（v1.2：总则 + 皮肤目录）与工作区 `AGENTS.md`（分工：本文件=API 数据，AGENTS=规则入口）。
 
 ## imports（package exports）
 
@@ -36,17 +36,17 @@ web-ui 消费方统一走 `'@/component-library'` barrel；皮肤切换走 `them
 - JSON 路径 `.` → CSS 变量 `-`：`color.bg.primary` → `--color-bg-primary`。无映射表。
 - 常用：`--color-bg-{base,sunken,card,overlay,modal}`（表面 5 级）、`--color-text-{primary,secondary,muted,disabled}`、`--color-accent-{50..800}` + `--color-accent-foreground`、`--color-brand-{seal,seal-foreground,glyph}`、`--color-{success,warning,error,info}`（+ `-bg`/`-border`）、`--border-{subtle,base,medium,strong}`、`--size-gap-*`、`--size-radius-{sm,base,lg,xl,2xl,3xl,full}`、`--button-radius`、`--shadow-{xs..2xl}`、`--z-*`、`--font-family-{sans,display,serif,mono}`（serif 是 display 的兼容名）。
 
-## 皮肤（规范 v1.0 第一章）
+## 皮肤（规范 v1.2 第一章：一皮肤一档）
 
 **机制**：`<html data-skin data-theme data-theme-type data-buttons data-radius data-motion>`。种子 `--skin-{bg,surface,ink,muted,accent,accent-ink,mark,mark-ink,success,warning,error,info,deep,high,scrim,shadow,signature,font-*,radius-*,button-radius}` 由皮肤给出：内置皮肤在 `css/skins.css`（默认皮肤兼挂 `:where(:root)`），用户皮肤/预览由 ThemeService 写 `<style id="ai00-skin">`。
 
-**皮肤文件 `.ai00skin.json`**：`{ format:1, id, name, author?, description?, modes:{ dark:{bg,surface,ink,muted,accent,accentInk, mark?,markInk?,success?,warning?,error?,info?}, light:{…} }, type:{display,text,mono}（FONT_CATALOG id）, shape:{radius:sharp|soft|round, buttons:solid|pill|tonal}, motion:full|reduced }`。
+**皮肤文件 `.ai00skin.json`（format 2）**：`{ format:2, id, name, mode:'dark'|'light', author?, description?, seeds:{bg,surface,ink,muted,accent,accentInk, mark?,markInk?,success?,warning?,error?,info?}, type:{display,text,mono}（FONT_CATALOG id）, shape:{radius:sharp|soft|round, buttons:solid|pill|tonal}, motion:full|reduced }`。旧 format 1（modes.dark/light）由 `parseSkin(raw, { legacyMode })` 按当前档升级。
 
 **契约（checkSkin，error 阻断）**：正文/底 ≥7、正文/面板 ≥4.5、次要/底 ≥4.5、交互色/底 ≥4.5、按钮字/交互色 ≥4.5、高亮字/高亮 ≥4.5；状态色/底 ≥3（warn）。
 
-**内置皮肤**（`skins/order.json`，首项默认）：`soot-lime` 煤黑青柠（默认）、`graphite-orange` 石墨信号橙、`teal-paper` 纸上青。
+**内置皮肤**（`skins/order.json`，首项默认）：`soot-lime` 煤黑青柠 · 暗（默认）、`graphite-orange` 石墨信号橙 · 暗、`teal-paper` 纸上青 · 亮。
 
-**新增内置皮肤**：`node scripts/skin-from-taste.mjs <taste 调色板 id> --id <id> --name "名" --radius <档>` → 加进 `skins/order.json` → `pnpm build`（check-skins 门禁）。生成物勿手改。
+**新增内置皮肤**：`node scripts/skin-from-taste.mjs <taste 调色板 id> --id <id> --name "名" --mode <dark|light> --radius <档>` → 加进 `skins/order.json` → `pnpm build`（check-skins 门禁）。生成物勿手改。
 
 ## ds 系组件（./react 与 ./web 双出口；样式类 `.ds-*`，源 src/components/*.tsx）
 

@@ -12,11 +12,10 @@ import { SkinEditor } from './SkinEditor';
 
 export function SkinGallery() {
   const { t } = useTranslation('settings/basics');
-  const { skinId, skins, setSkin, isLight, refreshThemes } = useTheme();
+  const { skinId, skins, setSkin, refreshThemes } = useTheme();
   const [editing, setEditing] = useState<Skin | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const mode = isLight ? 'light' : 'dark';
 
   const exportSkin = (skin: Skin) => {
     const blob = new Blob([themeService.exportSkin(skin.id)], { type: 'application/json' });
@@ -29,7 +28,7 @@ export function SkinGallery() {
 
   const importSkin = async (file: File) => {
     setMessage(null);
-    const { skin, errors } = parseSkin(await file.text());
+    const { skin, errors } = parseSkin(await file.text(), { legacyMode: themeService.getMode() });
     if (!skin) {
       setMessage(errors.join('；'));
       return;
@@ -54,7 +53,7 @@ export function SkinGallery() {
     <div className="skin-gallery">
       <div className="skin-gallery__grid" role="radiogroup" aria-label={t('skins.title', { defaultValue: '界面皮肤' })}>
         {skins.map((skin) => {
-          const s = completeSeeds(skin.modes[mode], mode);
+          const s = completeSeeds(skin.seeds, skin.mode);
           const builtin = themeService.isBuiltinSkin(skin.id);
           const active = skin.id === skinId;
           return (
@@ -80,7 +79,13 @@ export function SkinGallery() {
                   {active ? <Check size={14} aria-hidden /> : null}
                   {skin.name}
                 </span>
-                <span className="skin-gallery__by">{builtin ? t('skins.builtin', { defaultValue: '内置' }) : skin.author || t('skins.mine', { defaultValue: '我的' })}</span>
+                <span className="skin-gallery__by">
+                  {builtin ? t('skins.builtin', { defaultValue: '内置' }) : skin.author || t('skins.mine', { defaultValue: '我的' })}
+                  {' · '}
+                  {skin.mode === 'dark'
+                    ? t('skins.modeDark', { defaultValue: '暗' })
+                    : t('skins.modeLight', { defaultValue: '亮' })}
+                </span>
               </button>
               <div className="skin-gallery__tools">
                 <IconButton size="small" variant="ghost" tooltip={builtin ? t('skins.fork', { defaultValue: '以此为底新建' }) : t('skins.edit', { defaultValue: '编辑' })} onClick={() => setEditing(skin)}>

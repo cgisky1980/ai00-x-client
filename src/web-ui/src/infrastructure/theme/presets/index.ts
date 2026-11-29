@@ -1,31 +1,21 @@
 /**
- * 明暗档 + 皮肤 → ThemeConfig（JS 侧消费者用：xterm / Monaco / MiniApp / Mermaid）。
+ * 皮肤 → ThemeConfig（JS 侧消费者用：xterm / Monaco / MiniApp / Mermaid）。
  *
- * 规范 v1.0：CSS 是唯一事实来源（tokens.css 的 color-mix 公式 + 皮肤种子）。这里用同一套
+ * 规范 v1.2：CSS 是唯一事实来源（tokens.css 的 color-mix 公式 + 皮肤种子）。这里用同一套
  * 种子与 OKLab 混合在 JS 里算出字面色值，供拿不到 CSS 变量的场景（canvas 终端、编辑器主题）。
- * 不再有手写的 dark/light 预设对象。
+ * 皮肤自带 mode，不再有明暗参数。
  */
 import { completeSeeds, mixHex, skinVars, RADIUS_PRESETS, FONT_CATALOG, type Skin, type SkinMode } from '@ai00-x/design-system/skin';
 import type { ThemeConfig, ThemeId } from '../types';
 
 export const DEFAULT_LIGHT_THEME_ID: ThemeId = 'ai00-x-light';
 export const DEFAULT_DARK_THEME_ID: ThemeId = 'ai00-x-dark';
-export const DEFAULT_THEME_ID: ThemeId = DEFAULT_LIGHT_THEME_ID;
+export const DEFAULT_THEME_ID: ThemeId = DEFAULT_DARK_THEME_ID;
 export const BUILTIN_THEME_IDS: readonly ThemeId[] = [DEFAULT_LIGHT_THEME_ID, DEFAULT_DARK_THEME_ID];
 
-/** 主题 id → 明暗档 */
-export function modeOfThemeId(id: ThemeId): SkinMode {
-  return id === DEFAULT_LIGHT_THEME_ID ? 'light' : 'dark';
-}
-
-/** 跟随系统时的明暗档 */
-export function getSystemPreferredDefaultThemeId(): ThemeId {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return DEFAULT_LIGHT_THEME_ID;
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? DEFAULT_DARK_THEME_ID
-    : DEFAULT_LIGHT_THEME_ID;
+/** 明暗档 → 兼容主题 id（themes.current 镜像用） */
+export function themeIdOfMode(mode: SkinMode): ThemeId {
+  return mode === 'light' ? DEFAULT_LIGHT_THEME_ID : DEFAULT_DARK_THEME_ID;
 }
 
 /** 历史主题 id（裁撤的多风格预设）→ 同明暗档 */
@@ -44,18 +34,18 @@ const alpha = (hex: string, a: number) =>
     .padStart(2, '0')}`;
 
 /** 与 tokens/semantic.json 的公式一一对应（改公式两边一起改） */
-export function themeConfigFromSkin(skin: Skin, mode: SkinMode): ThemeConfig {
-  const s = completeSeeds(skin.modes[mode], mode);
-  const dark = mode === 'dark';
-  const v = skinVars(skin, mode);
+export function themeConfigFromSkin(skin: Skin): ThemeConfig {
+  const mode = skin.mode;
+  const s = completeSeeds(skin.seeds, mode);
+  const v = skinVars(skin);
   const deep = v['--skin-deep'];
   const high = v['--skin-high'];
   const r = RADIUS_PRESETS[skin.shape.radius];
   const ink = (a: number) => alpha(s.ink, a);
 
   return {
-    id: dark ? DEFAULT_DARK_THEME_ID : DEFAULT_LIGHT_THEME_ID,
-    name: `${skin.name} · ${dark ? '暗色' : '亮色'}`,
+    id: themeIdOfMode(mode),
+    name: skin.name,
     type: mode,
     description: skin.description,
     author: skin.author,

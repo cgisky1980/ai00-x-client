@@ -1,35 +1,35 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
-import type { ThemeSelectionId } from '../types';
 import './ThemeSelector.scss';
 
 export interface ThemeSelectorProps {
     mode?: 'compact' | 'full';
     className?: string;
-    onChange?: (themeId: ThemeSelectionId) => void;
+    /** 切换后的皮肤 id */
+    onChange?: (skinId: string) => void;
 }
 
 /**
- * 明暗档切换器（皮肤在设置页「外观」里选；这里只切明暗）
+ * 明暗快切：皮肤单档化后，切明暗 = 切到第一套相反档位的皮肤。
+ * 完整皮肤选择在设置页「外观」的皮肤画廊。
  */
 export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
     mode = 'compact',
     className = '',
     onChange,
 }) => {
-    const { themes, setTheme, isDark, loading } = useTheme();
+    const { skins, setSkin, isDark, loading } = useTheme();
     const { t } = useTranslation('common');
 
-    const handleThemeTypeToggle = useCallback(async () => {
-        const targetType = isDark ? 'light' : 'dark';
-        const targetTheme = themes.find(t => t.type === targetType);
-        if (targetTheme) {
-            await setTheme(targetTheme.id);
-            onChange?.(targetTheme.id);
+    const handleThemeTypeToggle = () => {
+        const target = skins.find((s) => s.mode === (isDark ? 'light' : 'dark'));
+        if (target) {
+            void setSkin(target.id);
+            onChange?.(target.id);
         }
-    }, [isDark, themes, setTheme, onChange]);
+    };
 
     if (mode === 'compact') {
         return (
@@ -39,7 +39,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                     onClick={handleThemeTypeToggle}
                     disabled={loading}
                     type="button"
-                    title={isDark ? 'Switch to light' : 'Switch to dark'}
+                    title={isDark ? 'Switch to light skin' : 'Switch to dark skin'}
                 >
                     {isDark ? <Sun size={14} /> : <Moon size={14} />}
                 </button>
@@ -51,13 +51,13 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
         <div className={`theme-selector theme-selector--full ${className}`}>
             <div className="theme-selector__controls">
                 <button
-                    className={`theme-selector__mode-btn ${isDark ? 'theme-selector__mode-btn--active' : ''}`}
+                    className="theme-selector__mode-btn"
                     onClick={handleThemeTypeToggle}
                     disabled={loading}
                     type="button"
                 >
-                    {isDark ? <Moon size={14} /> : <Sun size={14} />}
-                    <span>{isDark ? t('theme.dark') : t('theme.light')}</span>
+                    {isDark ? <Sun size={14} /> : <Moon size={14} />}
+                    <span>{isDark ? t('theme.light') : t('theme.dark')}</span>
                 </button>
             </div>
         </div>

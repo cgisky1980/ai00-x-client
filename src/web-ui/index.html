@@ -8,16 +8,25 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <title>Ai00-X - AI Code Assistant</title>
     <script>
-      // 皮肤 × 明暗 首帧引导（与 web-ui ThemeService 同源：localStorage 镜像键 ai00-x:skin / ai00-x:theme-selection）
-      // 必须双写 data-theme + data-theme-type：design-system 亮色档选择器是 [data-theme-type='light']
+      // 皮肤首帧引导（规范 v1.2：一皮肤一档；与 web-ui ThemeService 同源）
+      // 镜像键：ai00-x:skin / ai00-x:skin-mode（旧键 ai00-x:theme-selection 回退）
+      // 必须双写 data-theme + data-theme-type：亮色选择器是 [data-theme-type='light']
       (function () {
         var root = document.documentElement;
-        var skin = null, sel = null;
-        try { skin = localStorage.getItem('ai00-x:skin'); sel = localStorage.getItem('ai00-x:theme-selection'); } catch (e) {}
-        var dark = sel === 'ai00-x-dark' || (sel !== 'ai00-x-light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var skin = null, mode = null, sel = null;
+        try {
+          skin = localStorage.getItem('ai00-x:skin');
+          mode = localStorage.getItem('ai00-x:skin-mode');
+          sel = localStorage.getItem('ai00-x:theme-selection');
+        } catch (e) {}
+        if (mode !== 'dark' && mode !== 'light') {
+          if (sel === 'ai00-x-light') mode = 'light';
+          else if (sel === 'ai00-x-dark') mode = 'dark';
+          else mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
         root.setAttribute('data-skin', skin || 'soot-lime');
-        root.setAttribute('data-theme', dark ? 'ai00-x-dark' : 'ai00-x-light');
-        root.setAttribute('data-theme-type', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme', mode === 'light' ? 'ai00-x-light' : 'ai00-x-dark');
+        root.setAttribute('data-theme-type', mode);
       })();
     </script>
     <script>
