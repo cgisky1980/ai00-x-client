@@ -110,10 +110,6 @@ export function OnboardingPanel({
           </div>
         ) : profile ? (
           <div className="flex h-full min-h-0 flex-col">
-            <div className="shrink-0 px-5 pb-3 pt-1">
-              <h2 className="text-xl font-semibold" style={{ fontFamily: 'var(--font-family-display)' }}>{t('onboardingTitle')}</h2>
-              <p className="mt-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('onboardingSubtitle')}</p>
-            </div>
             <div className="min-h-0 flex-1">
               <AvatarProfileSetup profile={profile} onUpdated={onUpdated} />
             </div>

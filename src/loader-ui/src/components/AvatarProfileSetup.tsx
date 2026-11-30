@@ -58,9 +58,10 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
     <AvatarPreview
       {...props}
       source={host!.source}
-      width={512}
-      height={512}
+      width={448}
+      height={448}
       scale={1}
+      zoom={1.75}
       antialias
       textureScaleMode="linear"
       onError={handlePreviewError}
@@ -101,25 +102,6 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
 
   return (
     <div className="aa-avatar-loader-setup flex h-full min-h-0 flex-col gap-2 overflow-hidden px-4 pb-3 pt-1" data-status={status}>
-      <div className="shrink-0 border-b px-1 pb-2" style={{ borderColor: 'var(--border-subtle)' }}>
-        <div className="flex items-center gap-3">
-          <label htmlFor="aa-avatar-loader-nickname" className="shrink-0 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-            {t('nickname')}
-          </label>
-          <input
-            id="aa-avatar-loader-nickname"
-            type="text"
-            value={nickname}
-            onChange={event => setNickname(event.target.value)}
-            placeholder={t('nicknamePlaceholder')}
-            maxLength={32}
-            disabled={status === 'saving'}
-            className="min-w-0 flex-1 rounded-sm border px-3 py-1.5 text-sm outline-none focus:border-[var(--color-accent-500)]"
-            style={{ backgroundColor: 'var(--element-bg-base)', borderColor: 'var(--border-base)', color: 'var(--color-text-primary)' }}
-          />
-        </div>
-      </div>
-
       {status === 'loading' && <p role="status" className="px-1 py-3 text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('avatarProfile.loading')}</p>}
       {status === 'error' && (
         <div role="alert" className="shrink-0 rounded-lg border p-3" style={{ borderColor: 'var(--color-error-border)', backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
@@ -137,8 +119,26 @@ export function AvatarProfileSetup({ profile, onUpdated }: AvatarProfileSetupPro
           onChange={setSelection}
           onSave={save}
           renderPreview={renderPreview}
+          previewHeader={(
+            <div className="flex items-center gap-2">
+              <label htmlFor="aa-avatar-loader-nickname" className="shrink-0 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                {t('nickname')}
+              </label>
+              <input
+                id="aa-avatar-loader-nickname"
+                type="text"
+                value={nickname}
+                onChange={event => setNickname(event.target.value)}
+                placeholder={t('nicknamePlaceholder')}
+                maxLength={32}
+                disabled={status === 'saving'}
+                className="min-w-0 flex-1 rounded-sm border px-3 py-1.5 text-sm outline-none focus:border-[var(--color-accent-500)]"
+                style={{ backgroundColor: 'var(--element-bg-base)', borderColor: 'var(--border-base)', color: 'var(--color-text-primary)' }}
+              />
+            </div>
+          )}
           showActions={false}
-          hiddenGroups={['outfit', 'shoes', 'accessory']}
+          hiddenGroups={['outfit', 'accessory']}
           compact
         />
       )}

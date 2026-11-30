@@ -214,6 +214,81 @@ async function rejectsCode(promise: Promise<unknown>, code: string): Promise<voi
   await assert.rejects(promise, error => error instanceof AvatarContractError && error.code === code);
 }
 
+test('loads installed Expression outfits into the mesh library without exposing them as slots', async () => {
+  const { options } = fixture();
+  const expression = outfit('Expression', 'Eyes_Closed');
+  const root = options.nodes.find(candidate => candidate.manifest.type === 'default-look');
+  assert.ok(root);
+  root.manifest.dependencies.push({ packageId: expression.node.ref.packageId, range: expression.node.ref.version });
+  options.nodes = [...options.nodes, expression.node];
+  const metadata = new Map(options.metadata);
+  metadata.set(stablePackKey(expression.node.ref), {
+    schemaVersion: 1,
+    slot: 'Expression',
+    style: 'Eyes_Closed',
+    views: expression.views,
+    viewSprites: {},
+    topArms: {},
+  });
+  options.metadata = metadata;
+  const dataset = await assembleRuntimeDataset(options);
+  assert.equal(dataset.library['Expression|Eyes_Closed|F'].asset?.assetId, 'expression-eyes_closed-f');
+  assert.equal(dataset.library['Expression|Eyes_Closed|S'].asset?.assetId, 'expression-eyes_closed-s');
+  assert.equal(dataset.catalog!.Expression, undefined);
+
+  const blink = outfit('Eyes', 'Closed1');
+  root.manifest.dependencies.push({ packageId: blink.node.ref.packageId, range: blink.node.ref.version });
+  options.nodes = [...options.nodes, blink.node];
+  const nextMetadata = new Map(options.metadata);
+  nextMetadata.set(stablePackKey(blink.node.ref), {
+    schemaVersion: 1,
+    slot: 'Eyes',
+    style: 'Closed1',
+    views: blink.views,
+    viewSprites: {},
+    topArms: {},
+  });
+  options.metadata = nextMetadata;
+  const withBlink = await assembleRuntimeDataset(options);
+  assert.equal(withBlink.library['Eyes|Closed1|F'].asset?.assetId, 'eyes-closed1-f');
+  assert.equal(withBlink.catalog!.Eyes, undefined);
+});
+
+test('loads rig defaults for restore-default slots without reviving parts whose clear card means none', async () => {
+  const { options, rig } = fixture();
+  const root = options.nodes.find(candidate => candidate.manifest.type === 'default-look');
+  assert.ok(root);
+  const rigMetadata = options.metadata.get(stablePackKey(rig.ref)) as { defaults: { sel: Record<string, string> } };
+  rigMetadata.defaults.sel.Eyes = 'Round_Almond';
+  rigMetadata.defaults.sel.Hair = 'Straight_Long';
+  const sidecars = [
+    { outfit: outfit('Eyes', 'Round_Almond'), slot: 'Eyes', style: 'Round_Almond' },
+    { outfit: outfit('Eyes', 'Almond'), slot: 'Eyes', style: 'Almond' },
+    { outfit: outfit('Hair', 'Straight_Long'), slot: 'Hair', style: 'Straight_Long' },
+  ];
+  const metadata = new Map(options.metadata);
+  for (const sidecar of sidecars) {
+    root.manifest.dependencies.push({ packageId: sidecar.outfit.node.ref.packageId, range: sidecar.outfit.node.ref.version });
+    metadata.set(stablePackKey(sidecar.outfit.node.ref), {
+      schemaVersion: 1,
+      slot: sidecar.slot,
+      style: sidecar.style,
+      views: sidecar.outfit.views,
+      viewSprites: {},
+      topArms: {},
+    });
+  }
+  options.nodes = [...options.nodes, ...sidecars.map(sidecar => sidecar.outfit.node)];
+  options.metadata = metadata;
+
+  const dataset = await assembleRuntimeDataset(options);
+  assert.ok(dataset.library['Eyes|Round_Almond|F'], 'the unselected rig default must stay renderable');
+  assert.equal(dataset.library['Eyes|Almond|F'], undefined, 'non-default styles stay unloaded');
+  assert.equal(dataset.library['Hair|Straight_Long|F'], undefined, 'clearable-as-none slots keep no default mesh');
+  assert.equal(dataset.catalog!.Eyes, undefined);
+  assert.equal(dataset.catalog!.Hair, undefined);
+});
+
 test('assembles selected slots, linked top-arm meshes, held assets, and normalized clips without mutating inputs', async () => {
   const { options, documents } = fixture();
   const before = structuredClone({ nodes: options.nodes, selection: options.selection, metadata: options.metadata, documents });

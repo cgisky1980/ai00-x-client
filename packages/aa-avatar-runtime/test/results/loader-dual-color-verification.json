@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-11-27T05:36:48.225Z",
+  "url": "http://127.0.0.1:1426/loader.html?debug=dual-color",
+  "viewport": {
+    "width": 1324,
+    "height": 1111
+  },
+  "frame": {
+    "cssWidth": 1024,
+    "cssHeight": 680,
+    "clientWidth": 1023,
+    "clientHeight": 679,
+    "scrollHeight": 679
+  },
+  "controls": {
+    "clientHeight": 257,
+    "scrollHeight": 1351,
+    "overflowY": "auto"
+  },
+  "footerBottom": 675.3333549499512,
+  "save": {
+    "disabled": false,
+    "bottom": 675.3333740234375
+  },
+  "actionSectionPresent": false,
+  "colorInputs": 0,
+  "pressedAfterSelection": [
+    "Bottom · 第一色 · #3AC13A",
+    "Bottom · 第二色 · #3AC13A"
+  ],
+  "pressedAfterMockProfileReload": [
+    "Bottom · 第一色 · 默认颜色",
+    "Bottom · 第二色 · 默认颜色"
+  ],
+  "browserErrors": [],
+  "canvas": {
+    "backingWidth": 512,
+    "backingHeight": 512,
+    "cssWidth": 189.55209350585938,
+    "cssHeight": 231.83334350585938
+  },
+  "previewHashWithSecondary": "47dca07e148b4fdcad23da21874ec4d2a4e5d30140af9fe9a67d3b314be9bbf8",
+  "previewHashWithSecondaryReset": "c6cac43e3225fbff224df279b8582dcea6c2c945bfdbc940f6800d57de251fdd",
+  "patch": {
+    "expectedAvatarRevision": 0,
+    "nickname": "预览用户",
+    "colors": {
+      "Bottom": "#3AC13A"
+    },
+    "secondaryColors": {
+      "Bottom": "#3AC13A"
+    },
+    "actionPackageId": "aa:team-lsw/action-family/idle-ab0171ca0494",
+    "graphPacks": 40
+  },
+  "snapshot": {
+    "mime": "data:image/webp;base64",
+    "bytes": 1460,
+    "width": 128,
+    "height": 128,
+    "chunks": [
+      {
+        "type": "VP8L",
+        "size": 1439
+      }
+    ],
+    "sha256": "2f92f00d9244cd818ae4ce61c9138a383309cdc5e260429aa2ca3172f8bdde59"
+  },
+  "screenshot": "unavailable: in-app browser hidden; structural and pixel-hash evidence used"
+}

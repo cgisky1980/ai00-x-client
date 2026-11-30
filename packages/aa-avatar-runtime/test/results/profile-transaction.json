@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "graphRevision": "sha256:38e4cb3edd5c2e914d4eb02ae37f2ab96afae12b0630ea662152c1d7399c8a53",
+  "packageCount": 41,
+  "expectedAvatarRevision": 41,
+  "committedKeys": [
+    "avatarData",
+    "avatarGraph",
+    "avatarSnapshot",
+    "expectedAvatarRevision"
+  ],
+  "snapshot": {
+    "bytes": 1900,
+    "digest": "sha256:08dbf4b3d84bca60b3fb38a9f4bf8023d909338c216a1dfc0e49bed7a036155b",
+    "height": 128,
+    "mediaType": "image/webp",
+    "width": 128
+  },
+  "snapshotDataUrlBytes": 2559,
+  "profileRevision": 42,
+  "avatarSetupRequired": false
+}

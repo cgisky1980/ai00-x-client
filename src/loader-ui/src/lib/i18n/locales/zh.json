@@ -75,8 +75,6 @@
   "openMainApp": "正在打开主应用...",
   "enterApp": "进入 Ai00-X",
   "waitForInit": "系统初始化中，请稍候...",
-  "onboardingTitle": "设置你的头像",
-  "onboardingSubtitle": "选择款式与颜色，保存后即可进入工作台",
   "avatarProfile.loading": "正在载入头像内容…",
   "avatarProfile.unavailable": "暂时无法编辑头像。",
   "avatarProfile.saving": "正在保存头像…",

@@ -3,14 +3,57 @@ import {
   AvatarContractError,
   avatarGraphRevision,
   canonicalAvatarPackRefs,
+  stableAssetKey,
   stablePackKey,
   validateAvatarGraph,
   validateAvatarSelection,
 } from 'aa-avatar-contracts';
-import type { AvatarGraph, AvatarSelection } from 'aa-avatar-contracts';
+import type { AssetRef, AvatarGraph, AvatarSelection, DependencyNode } from 'aa-avatar-contracts';
 import type { AvatarEditorCatalog } from 'aa-avatar-editor';
 import { loadVerifiedPackMetadata, openInstalledAvatar } from 'aa-avatar-runtime';
 import type { InstalledAvatarSource, OpenInstalledAvatarOptions, InstalledAvatarSession } from 'aa-avatar-runtime';
+
+const THUMBNAIL_TYPES = new Set(['default-look', 'outfit', 'held-item']);
+
+/**
+ * Renders one picker thumbnail per selectable style from the installed graph.
+ * Uses the style's own primary texture so the card always matches the worn look;
+ * the game's 96x96 UI sheet is stale for some styles (e.g. Ducktail).
+ * Best effort: hosts without Blob/URL support simply show the color dot.
+ */
+async function loadStyleThumbnails(
+  source: InstalledAvatarSource,
+  nodes: readonly DependencyNode[],
+  signal?: AbortSignal,
+): Promise<Readonly<Record<string, string>> | undefined> {
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+    return undefined;
+  }
+  const out: Record<string, string> = {};
+  for (const node of nodes) {
+    const manifest = node.manifest;
+    if (!THUMBNAIL_TYPES.has(manifest.type) || manifest.assets.length === 0) continue;
+    const firstBySlot = new Map<string, AssetRef>();
+    for (const asset of manifest.assets) {
+      const slot = manifest.compatibility.socket ?? asset.assetId;
+      if (!firstBySlot.has(slot)) firstBySlot.set(slot, asset);
+    }
+    for (const asset of firstBySlot.values()) {
+      const variant = asset.variants[0];
+      const id = stableAssetKey(asset);
+      if (!variant || out[id]) continue;
+      try {
+        const bytes = await source.readBlob(variant.digest, signal);
+        if (!bytes) continue;
+        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        out[id] = URL.createObjectURL(new Blob([buffer], { type: variant.mediaType }));
+      } catch {
+        // Thumbnails are decoration; a missing blob never blocks editing.
+      }
+    }
+  }
+  return out;
+}
 
 export interface LoadedAvatarCatalog {
   catalog: AvatarEditorCatalog;
@@ -75,6 +118,7 @@ export async function loadInstalledAvatarCatalog(
       dyePalette: rigMetadata.dyePalette as string[],
       packMetadata: Object.fromEntries(metadata),
       slots: rigSlots as AvatarEditorCatalog['slots'],
+      thumbnails: await loadStyleThumbnails(source, nodes, signal),
     },
   };
 }

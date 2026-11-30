@@ -175,7 +175,6 @@ export type ProfilePatchFields = Partial<{
   nickname: string | null;
   bio: string | null;
   avatarData: AvatarProfilePatch['avatarData'] | null;
-  avatarGraph: AvatarProfilePatch['avatarGraph'] | null;
   avatarSnapshot: string | null;
 }>;
 

@@ -1,0 +1,48 @@
+{
+  "props": [
+    {
+      "sourceId": "990001",
+      "name": "Item_PartyHorn",
+      "art": "party-horn",
+      "sort": 22,
+      "views": {
+        "F": { "w": 128, "h": 128, "px": 0.92, "py": 0.55, "ox": 0, "oy": 0 },
+        "B": { "w": 128, "h": 128, "px": 0.08, "py": 0.55, "ox": 0, "oy": 0 },
+        "L": { "w": 128, "h": 128, "px": 0.08, "py": 0.55, "ox": 0, "oy": 0 },
+        "R": { "w": 128, "h": 128, "px": 0.92, "py": 0.55, "ox": 0, "oy": 0 }
+      },
+      "seed": {
+        "_anim_BlowPartyHornStart-Front": { "F": [["R", 990001]] },
+        "_anim_BlowPartyHornLoop-Front": { "F": [["R", 990001]] },
+        "_anim_BlowPartyHornEnd-Front": { "F": [["R", 990001]] },
+        "_anim_BlowPartyHornStart-Back": { "B": [["L", 990001]] },
+        "_anim_BlowPartyHornLoop-Back": { "B": [["L", 990001]] },
+        "_anim_BlowPartyHornStart-Side": { "S": [["L", 990001]] },
+        "_anim_BlowPartyHornLoop-Side": { "S": [["L", 990001]] },
+        "_anim_BlowPartyHornEnd-Side": { "S": [["L", 990001]] }
+      },
+      "events": {
+        "_anim_BlowPartyHornEnd-Front": [[0.9167, "R", 0]],
+        "_anim_BlowPartyHornEnd-Side": [[0.9167, "L", 0]]
+      }
+    },
+    {
+      "sourceId": "990002",
+      "name": "Item_CardboardBox",
+      "art": "cardboard",
+      "forceVisible": true,
+      "sort": 30,
+      "views": {
+        "F": { "w": 300, "h": 220, "px": 0.18, "py": 0.6, "ox": 0, "oy": -20 },
+        "B": { "w": 300, "h": 220, "px": 0.82, "py": 0.6, "ox": 0, "oy": 20 },
+        "L": { "w": 160, "h": 220, "px": 0.1, "py": 0.55, "ox": 0, "oy": 0 },
+        "R": { "w": 160, "h": 220, "px": 0.9, "py": 0.55, "ox": 0, "oy": 0 }
+      },
+      "seed": {
+        "anim_CardboardStart-Front": [["R", 990002]],
+        "anim_CardboardLoop-Front": [["R", 990002]],
+        "anim_CardboardEnd-Front": [["R", 990002]]
+      }
+    }
+  ]
+}

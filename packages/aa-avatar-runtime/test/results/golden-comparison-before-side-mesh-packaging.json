@@ -1,0 +1,308 @@
+{
+  "compared": [
+    {
+      "node": "SleeveSprite_L",
+      "key": "Arm|C|R",
+      "alpha": 615,
+      "rgb": 1485,
+      "max": 40,
+      "samples": [
+        {
+          "i": 27,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 28,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 29,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "node": "HandSprite_L",
+      "key": "Hands|Default|R",
+      "alpha": 0,
+      "rgb": 1967,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ForeArmSprite_L",
+      "key": "Leg|2|L",
+      "alpha": 0,
+      "rgb": 416,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ShoeBackSprite_L",
+      "key": "Shoes|Barefoot|R",
+      "alpha": 745,
+      "rgb": 4202,
+      "max": 255,
+      "samples": [
+        {
+          "i": 201,
+          "source": [
+            231,
+            207,
+            191,
+            32
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            36
+          ]
+        },
+        {
+          "i": 202,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        },
+        {
+          "i": 203,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "node": "BottomSprite_Back",
+      "key": "BottomBack|Shorts_Baggy|S",
+      "alpha": 0,
+      "rgb": 7704,
+      "max": 201,
+      "samples": []
+    },
+    {
+      "node": "ShoeBackSprite_R",
+      "key": "Shoes|Barefoot|R",
+      "alpha": 745,
+      "rgb": 4202,
+      "max": 255,
+      "samples": [
+        {
+          "i": 201,
+          "source": [
+            231,
+            207,
+            191,
+            32
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            36
+          ]
+        },
+        {
+          "i": 202,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        },
+        {
+          "i": 203,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "node": "BottomSprite",
+      "key": "Bottom|Shorts_Baggy|S",
+      "alpha": 0,
+      "rgb": 15432,
+      "max": 216,
+      "samples": []
+    },
+    {
+      "node": "TopSprite",
+      "key": "Top|Shirt_Plain|S",
+      "alpha": 0,
+      "rgb": 757,
+      "max": 65,
+      "samples": []
+    },
+    {
+      "node": "HeadSprite",
+      "key": "Head|Round1|S",
+      "alpha": 0,
+      "rgb": 25557,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "MouthSprite",
+      "key": "Mouth|Small_Smile|S",
+      "alpha": 0,
+      "rgb": 0,
+      "max": 0,
+      "samples": []
+    },
+    {
+      "node": "EyesSprite",
+      "key": "Eyes|Round_Almond|S",
+      "alpha": 0,
+      "rgb": 128,
+      "max": 65,
+      "samples": []
+    },
+    {
+      "node": "SleeveSprite_R",
+      "key": "Arm|C|R",
+      "alpha": 615,
+      "rgb": 1485,
+      "max": 40,
+      "samples": [
+        {
+          "i": 27,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 28,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 29,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "node": "HairSprite",
+      "key": "Hair|Straight_Long|S",
+      "alpha": 0,
+      "rgb": 0,
+      "max": 0,
+      "samples": []
+    },
+    {
+      "node": "HandSprite_R",
+      "key": "Hands|Default|R",
+      "alpha": 0,
+      "rgb": 1967,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ForeArmSprite_R",
+      "key": "Leg|2|L",
+      "alpha": 0,
+      "rgb": 416,
+      "max": 66,
+      "samples": []
+    }
+  ]
+}

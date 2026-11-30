@@ -49,14 +49,34 @@ export class LayeredContainer extends Container {
     this.sortChildren();
   }
 
-  /** Reuses stable topology; held items always remain quads. */
+  /** Reuses stable topology, rebuilding when a single part changes its mesh. */
   update(parts: DeformedPart[], textures: ReadonlyMap<string, Texture>): void {
-    if (parts.length !== this.layers.length) throw new Error('Avatar topology changed; rebuild required');
+    if (parts.length !== this.layers.length) {
+      this.rebuild(parts, textures);
+      return;
+    }
+    // Face expressions and held-item poses swap one part's mesh without
+    // changing the layer count. Writing a differently sized vertex buffer into
+    // the previous geometry would overflow it (RangeError) or leave UVs behind,
+    // so treat any length change as a topology change and rebuild.
+    const topologyChanged = parts.some((deformed, index) => {
+      const geometry = this.layers[index].mesh.geometry;
+      return deformed.positions.length !== geometry.getBuffer('aPosition').data.length ||
+        deformed.uvs.length !== geometry.getBuffer('aUV').data.length ||
+        deformed.indices.length !== (geometry.indexBuffer?.data.length ?? 0);
+    });
+    if (topologyChanged) {
+      this.rebuild(parts, textures);
+      return;
+    }
     parts.forEach((deformed, index) => {
       const layer = this.layers[index];
       const positionBuffer = layer.mesh.geometry.getBuffer('aPosition');
       positionBuffer.data.set(deformed.positions);
       positionBuffer.update();
+      const uvBuffer = layer.mesh.geometry.getBuffer('aUV');
+      uvBuffer.data.set(deformed.uvs);
+      uvBuffer.update();
       const assetKey = deformed.textureKey ?? deformed.part.asset?.pixelDigest ?? '';
       if (assetKey !== layer.assetKey) {
         layer.assetKey = assetKey;

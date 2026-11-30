@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   assertAssetRef, assertPackManifest, assertPackRef,
@@ -7,7 +7,7 @@ import {
 import type { AssetRef, ClipIndexEntry, ClipRef, DependencyRef, PackLink, PackManifest, PackRef, PackType } from 'aa-avatar-contracts';
 import { assetId, blobPath, bytesDigest, digest, jsonBytes, packageRef, packDirectory, PUBLISHER_ID } from './identity.js';
 import { ImageBuilder, type ImageReport } from './images.js';
-import { DIRECTIONS, meshKey, normalizeDirectionMap, publicDirections, resolveCatalogSourceDirection, resolveMesh, safeRelativePath, sourceArt, sourceDirectionMap, type SourceData, type SourceDirection } from './source.js';
+import { DIRECTIONS, meshKey, normalizeDirectionMap, packageRoot, publicDirections, resolveCatalogSourceDirection, resolveMesh, safeRelativePath, sourceArt, sourceDirectionMap, type SourceData, type SourceDirection } from './source.js';
 
 export interface BuiltPack {
   type: PackType;
@@ -29,6 +29,78 @@ interface PackContext {
   outputRoot: string;
   packs: BuiltPack[];
   blobs: Map<string, string>;
+}
+
+/**
+ * Repo-owned extra sprite for an outfit direction the frozen paper-doll data
+ * cannot express. The game still ships these sprites (for example
+ * `Albedo_Afro_Big_B`, whose name omits the `Hair_` token, so the source
+ * exporter dropped it); the supplement carries the authored mesh and crops.
+ */
+interface OutfitSupplement {
+  name: string;
+  directory: string;
+  slot: string;
+  style: string;
+  direction: SourceDirection;
+  sourcePath: string;
+  file: string;
+  mask?: string;
+  entry: { width: number; height: number; frameWidth: number; frameHeight: number; pivotX: number; pivotY: number; scaleX: number; scaleY: number };
+  mesh: { verts: number[][]; tris: number[] };
+  viewSprites: Record<string, Record<string, string>>;
+}
+
+async function loadOutfitSupplements(): Promise<OutfitSupplement[]> {
+  const root = path.join(packageRoot(), 'supplements');
+  const entries = await readdir(root, { withFileTypes: true }).catch(() => []);
+  const supplements: OutfitSupplement[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const directory = path.join(root, entry.name);
+    const document = JSON.parse(await readFile(path.join(directory, 'sprite.json'), 'utf8')) as Record<string, unknown>;
+    const slot = document.slot;
+    const style = document.style;
+    const direction = document.direction;
+    if (typeof slot !== 'string' || typeof style !== 'string' ||
+        !['F', 'B', 'S', 'L', 'R'].includes(direction as string)) {
+      throw new Error(`Invalid outfit supplement identity: ${entry.name}`);
+    }
+    const layout = document.entry as Record<string, unknown> | undefined;
+    const mesh = document.mesh as { verts?: unknown; tris?: unknown } | undefined;
+    if (!layout || typeof layout !== 'object' || !mesh ||
+        !Array.isArray(mesh.verts) || !Array.isArray(mesh.tris)) {
+      throw new Error(`Invalid outfit supplement payload: ${entry.name}`);
+    }
+    const file = typeof document.file === 'string' ? document.file : 'albedo.png';
+    const numbers = ['width', 'height', 'frameWidth', 'frameHeight', 'pivotX', 'pivotY', 'scaleX', 'scaleY'];
+    for (const key of numbers) if (typeof layout[key] !== 'number') throw new Error(`Supplement ${entry.name} entry.${key} must be a number`);
+    supplements.push({
+      name: entry.name,
+      directory,
+      slot,
+      style,
+      direction: direction as SourceDirection,
+      sourcePath: `supplements/${entry.name}/${file}`,
+      file,
+      ...(typeof document.mask === 'string' ? { mask: document.mask } : {}),
+      entry: Object.fromEntries(numbers.map((key) => [key, layout[key] as number])) as OutfitSupplement['entry'],
+      mesh: { verts: mesh.verts as number[][], tris: mesh.tris as number[] },
+      viewSprites: document.viewSprites && typeof document.viewSprites === 'object' && !Array.isArray(document.viewSprites)
+        ? document.viewSprites as Record<string, Record<string, string>>
+        : {},
+    });
+  }
+  return supplements.sort((left, right) => left.name.localeCompare(right.name));
+}
+
+async function supplementDescriptor(context: PackContext, supplement: OutfitSupplement, role: 'mesh' | 'mask'): Promise<AssetDescriptor> {
+  const relative = role === 'mesh' ? supplement.file : supplement.mask;
+  if (!relative) throw new Error(`Supplement ${supplement.name} has no ${role} file`);
+  safeRelativePath(relative);
+  const sourcePath = role === 'mesh' ? supplement.sourcePath : `supplements/${supplement.name}/${relative}`;
+  const texture = await context.images.textureBytes(sourcePath, await readFile(path.join(supplement.directory, relative)));
+  return { id: assetId(role, sourcePath), texture };
 }
 
 // Compatibility IDs are opaque protocol identifiers, not package IDs.
@@ -206,6 +278,7 @@ interface OutfitBuilt extends BuiltPack {
 
 async function buildOutfits(context: PackContext, rig: BuiltPack): Promise<OutfitBuilt[]> {
   const output: OutfitBuilt[] = [];
+  const supplements = await loadOutfitSupplements();
   for (const slot of Object.keys(context.source.data.catalog).sort()) {
     const styles = context.source.data.catalog[slot];
     for (const style of Object.keys(styles).sort()) {
@@ -242,6 +315,32 @@ async function buildOutfits(context: PackContext, rig: BuiltPack): Promise<Outfi
           mesh: { ...mesh, meshAssetId: main.id, ...(mask ? { maskAssetId: mask.id } : {}) },
         };
       }
+      // Repo-owned supplements restore authored directions the legacy source
+      // exporter dropped (for example Albedo_Afro_Big_B, which the game's
+      // ViewSprite record still references for Hair|Afro_Big|1 back).
+      const extraViewSprites: Record<string, Record<string, string>> = {};
+      for (const supplement of supplements) {
+        if (supplement.slot !== slot || supplement.style !== style || views[supplement.direction]) continue;
+        const main = await supplementDescriptor(context, supplement, 'mesh');
+        const mask = supplement.mask ? await supplementDescriptor(context, supplement, 'mask') : undefined;
+        if (!assets.some((asset) => asset.id === main.id)) assets.push(main);
+        if (mask && !assets.some((asset) => asset.id === mask.id)) assets.push(mask);
+        const key = meshKey(slot, style, supplement.direction);
+        assetBySourceDirection.set(supplement.direction, main);
+        if (mask) maskBySourceDirection.set(supplement.direction, mask);
+        views[supplement.direction] = {
+          sourceDirection: supplement.direction, sourceArt: sourceArt(supplement.direction), meshKey: key,
+          entry: { file: supplement.sourcePath, ...supplement.entry },
+          mesh: {
+            verts: supplement.mesh.verts, tris: supplement.mesh.tris, file: supplement.sourcePath,
+            meshAssetId: main.id,
+            ...(mask ? { mask: `supplements/${supplement.name}/${supplement.mask}`, maskAssetId: mask.id } : {}),
+          },
+        };
+        for (const [spriteKey, directions] of Object.entries(supplement.viewSprites)) {
+          extraViewSprites[spriteKey] = { ...(extraViewSprites[spriteKey] ?? {}), ...directions };
+        }
+      }
       // Hidden source slots are real rig layers, not independent user-selectable outfits.
       // Ship their meshes with the owning Bottom/Hair pack so side/back rigs never lose a layer.
       const companionViews: Record<string, Record<string, unknown>> = {};
@@ -277,11 +376,17 @@ async function buildOutfits(context: PackContext, rig: BuiltPack): Promise<Outfi
           linkedPacks.push(linked.ref);
         }
       }
+      const viewSprites: Record<string, Record<string, string>> = Object.fromEntries(
+        Object.entries(context.source.viewSprites).filter(([key]) =>
+          key.startsWith(`${slot}|${style}|`)).map(([key, value]) => [key, sourceDirectionMap(value)]),
+      );
+      for (const [spriteKey, directions] of Object.entries(extraViewSprites)) {
+        viewSprites[spriteKey] = { ...(viewSprites[spriteKey] ?? {}), ...directions };
+      }
       const built = await emitPack(context, 'outfit', `${slot}-${style}`, assets, {
         schemaVersion: 1, slot, style, sourceDirections: Object.keys(views).sort(), views,
         ...(companionSlot ? { companionViews: { [companionSlot]: companionViews } } : {}),
-        viewSprites: Object.fromEntries(Object.entries(context.source.viewSprites).filter(([key]) =>
-          key.startsWith(`${slot}|${style}|`)).map(([key, value]) => [key, sourceDirectionMap(value)])),
+        viewSprites,
         thumbnail: { path: thumb.path, digest: thumb.digest, bytes: thumb.bytes, purpose: 'thumbnail' },
         colorSetRefs: Object.keys(context.source.library.colorSets).filter((key) => key.startsWith(`${slot}|${style}|`)).sort(),
         linkedParts: linkedPartRefs, topArms,
@@ -526,6 +631,9 @@ function resolveDefaultOutfits(defaults: Record<string, string>, outfits: Outfit
   return [...selected.values()].sort((left, right) => left.slot.localeCompare(right.slot));
 }
 
+/** Slots whose alternatives ship inside the bootstrap graph so they are immediately selectable. */
+const APPEARANCE_SLOTS = new Set(['Blush', 'Expression', 'Eyes', 'FacialHair', 'Hair', 'HairBack', 'Head', 'Mouth']);
+
 async function buildDefaultLook(context: PackContext, outfits: OutfitBuilt[], held: BuiltPack[], actions: BuiltPack[]): Promise<{ pack: BuiltPack; selection: unknown; blobPaths: string[]; graphPackages: PackRef[] }> {
   const defaults = resolveDefaultOutfits(context.source.library.defaults.sel, outfits);
   const slots: Record<string, AssetRef> = {};
@@ -540,7 +648,19 @@ async function buildDefaultLook(context: PackContext, outfits: OutfitBuilt[], he
   }
   // A look graph pins the independently versioned movement families it ships.
   // Runtime sessions select one family at a time without changing the profile graph.
-  const packDependencies = [...dependencies, ...held.map(item => item.ref), ...actions.map(action => action.ref)];
+  // Appearance alternatives are pinned into the same graph so the editor can
+  // switch face/hair/eye/mouth styles without an install round trip.
+  const selectedIds = new Set(dependencies.map((ref) => stablePackKey(ref)));
+  const appearanceExtras = outfits
+    .filter((outfit) => APPEARANCE_SLOTS.has(outfit.slot) && !selectedIds.has(stablePackKey(outfit.ref)))
+    .map((outfit) => outfit.ref)
+    .sort((left, right) => stablePackKey(left).localeCompare(stablePackKey(right)));
+  const packDependencies = [
+    ...dependencies,
+    ...appearanceExtras,
+    ...held.map(item => item.ref),
+    ...actions.map(action => action.ref),
+  ];
   // The source defaultLook() deliberately clears primary/secondary overrides so
   // each selected style's factory ColorSet supplies its authored colors.
   const colors = {};

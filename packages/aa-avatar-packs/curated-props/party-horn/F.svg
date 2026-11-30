@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="1" stop-color="#f0a24b"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f05a7e"/>
+      <stop offset="1" stop-color="#c23155"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 40 Q44 34 64 50 L64 78 Q44 94 14 88 Q6 64 14 40 Z" fill="url(#bell)" stroke="#2b2230" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="18" cy="64" rx="8" ry="22" fill="#ffe9b8" stroke="#2b2230" stroke-width="5"/>
+  <path d="M62 53 L104 57 Q114 64 104 71 L62 75 Z" fill="url(#tube)" stroke="#2b2230" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M74 55 L82 55.5 L79 73.5 L71 73 Z" fill="#ffd98a"/>
+  <path d="M92 56.5 L98 57 L96 72 L90 71.5 Z" fill="#ffd98a"/>
+  <rect x="102" y="57" width="14" height="14" rx="5" fill="#8ecae6" stroke="#2b2230" stroke-width="5"/>
+</svg>

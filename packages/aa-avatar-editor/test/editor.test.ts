@@ -113,6 +113,33 @@ describe('linked outfits', () => {
     assert.equal(getAvatarSaveReadiness(selected, model).ready, true);
   });
 
+  test('clearing head, eyes and mouth restores rig defaults without blocking save', () => {
+    const head = ref('aa:ai00/outfit/head');
+    const eyes = ref('aa:ai00/outfit/eyes');
+    const mouth = ref('aa:ai00/outfit/mouth');
+    const headNode = node(head, 'outfit', { socket: 'Head', assets: [asset(head, 'head-round1', '8')] });
+    const eyesNode = node(eyes, 'outfit', { socket: 'Eyes', assets: [asset(eyes, 'eyes-round-almond', '9')] });
+    const mouthNode = node(mouth, 'outfit', { socket: 'Mouth', assets: [asset(mouth, 'mouth-small-smile', 'b')] });
+    const model = createSaveModel(catalog([rootNode, headNode, eyesNode, mouthNode]));
+    assert.equal(model.errors.length, 0, model.errors.join('\n'));
+    let current = selection({
+      Head: headNode.manifest.assets[0],
+      Eyes: eyesNode.manifest.assets[0],
+      Mouth: mouthNode.manifest.assets[0],
+    });
+    assert.equal(getAvatarSaveReadiness(current, model).ready, true);
+    for (const slot of ['Head', 'Eyes', 'Mouth'] as const) {
+      const style = model.styles.find(candidate => candidate.slot === slot);
+      assert.ok(style, `missing ${slot} style`);
+      const result = removeAvatarStyle(current, model, style.groupId);
+      assert.equal(result.errors.length, 0, result.errors.join('\n'));
+      assert.ok(result.selection);
+      current = result.selection;
+      assert.equal(current.slots[slot], undefined);
+      assert.equal(getAvatarSaveReadiness(current, model).ready, true);
+    }
+  });
+
   test('directional and mask assets collapse into one primary style option', () => {
     const front = asset(top, 'top-front', 'a');
     const mask = asset(top, 'top-mask', 'e');

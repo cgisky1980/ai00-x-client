@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "direction": "F",
+      "name": "pixi8-idle-f-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 88011,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "alphaBounds": {
+        "minX": 221,
+        "minY": 271,
+        "maxX": 478,
+        "maxY": 781,
+        "count": 88011
+      }
+    },
+    {
+      "direction": "B",
+      "name": "pixi8-idle-b-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 2584,
+        "visibleUnion": 89387,
+        "differentRatio": 0.028908006757134706,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 1.3498467338651035
+      },
+      "alphaBounds": {
+        "minX": 222,
+        "minY": 267,
+        "maxX": 479,
+        "maxY": 785,
+        "count": 89357
+      }
+    },
+    {
+      "direction": "L",
+      "name": "pixi8-idle-l-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 4341,
+        "visibleUnion": 71758,
+        "differentRatio": 0.06049499707349703,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 1.6936683017921346
+      },
+      "alphaBounds": {
+        "minX": 240,
+        "minY": 275,
+        "maxX": 455,
+        "maxY": 781,
+        "count": 71123
+      }
+    },
+    {
+      "direction": "R",
+      "name": "pixi8-idle-r-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 4321,
+        "visibleUnion": 71758,
+        "differentRatio": 0.06021628250508654,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 1.6865715320939825
+      },
+      "alphaBounds": {
+        "minX": 244,
+        "minY": 275,
+        "maxX": 459,
+        "maxY": 781,
+        "count": 71131
+      }
+    }
+  ]
+}

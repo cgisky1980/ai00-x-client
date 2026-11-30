@@ -1,6 +1,9 @@
 .ai00-x-avatar-profile-editor {
   display: flex;
-  min-block-size: calc(var(--spacing-4) * 20);
+  /* Fixed editing surface: preview + tabs stay pinned and only the style grid
+     scrolls, matching the loader setup surface. */
+  block-size: min(44rem, 78vh);
+  min-block-size: 0;
   flex-direction: column;
   gap: var(--spacing-3);
   color: var(--color-text-primary);

@@ -1,0 +1,75 @@
+uid=14_1 RootWebArea "loader avatar setup verification" focusable url="http://127.0.0.1:1423/loader-profile.html?v=20261127-loader-avatar-root"
+  uid=14_2 main
+    uid=14_3 StaticText "revision"
+    uid=14_4 StaticText "7"
+    uid=14_5 StaticText "setupRequired"
+    uid=14_6 StaticText "true"
+    uid=14_7 button "reset" focusable
+    uid=14_8 StaticText "昵称"
+    uid=14_9 textbox "昵称" editable="plaintext" focusable settable
+    uid=14_10 region "形象编辑"
+      uid=14_11 heading "形象编辑" level=2
+      uid=14_12 StaticText "可保存"
+      uid=14_13 region "形象预览"
+      uid=14_14 button "F" focusable pressed=true
+      uid=14_15 button "B" focusable pressed=false
+      uid=14_16 button "L" focusable pressed=false
+      uid=14_17 button "R" focusable pressed=false
+      uid=14_18 navigation "分类"
+        uid=14_19 button "Arm" focusable pressed=true
+        uid=14_20 button "Bottom" focusable pressed=false
+        uid=14_21 button "Eyes" focusable pressed=false
+        uid=14_22 button "ForeArm" focusable pressed=false
+        uid=14_23 button "Hair" focusable pressed=false
+        uid=14_24 button "Hands" focusable pressed=false
+        uid=14_25 button "Head" focusable pressed=false
+        uid=14_26 button "Held" focusable pressed=false
+        uid=14_27 button "Leg" focusable pressed=false
+        uid=14_28 button "Mouth" focusable pressed=false
+        uid=14_29 button "Shoes" focusable pressed=false
+        uid=14_30 button "Sleeve" focusable pressed=false
+        uid=14_31 button "Top" focusable pressed=false
+      uid=14_32 heading "部位" level=3
+      uid=14_33 listbox "部位"
+        uid=14_34 option "Arm" selected
+      uid=14_35 heading "款式" level=3
+      uid=14_36 listbox "款式"
+        uid=14_37 option "mesh-assets-sprites-arm-limb-upper-c-f-19754-png-9d192e69555c 联动" selected
+      uid=14_38 button "移除款式"
+      uid=14_39 heading "动作" level=3
+      uid=14_40 listbox "动作"
+        uid=14_41 option "idle-ab0171ca0494" selected
+      uid=14_42 button "默认动作"
+      uid=14_43 heading "颜色" level=3
+      uid=14_44 StaticText "肤色"
+      uid=14_45 button "肤色 · 默认颜色" pressed=true
+      uid=14_46 button "肤色 · #F6D9C0" pressed=false
+      uid=14_47 button "肤色 · #EEC3A3" pressed=false
+      uid=14_48 button "肤色 · #DCAA83" pressed=false
+      uid=14_49 button "肤色 · #C68D63" pressed=false
+      uid=14_50 button "肤色 · #A86D47" pressed=false
+      uid=14_51 button "肤色 · #82503A" pressed=false
+      uid=14_52 button "肤色 · #5D3729" pressed=false
+      uid=14_53 StaticText "源图配色"
+      uid=14_54 StaticText "Bottom"
+      uid=14_55 button "Bottom · 默认颜色" pressed=true
+      uid=14_56..66 button "Bottom · authored preset colors"
+      uid=14_68 StaticText "Eyes"
+      uid=14_69 button "Eyes · 默认颜色" pressed=true
+      uid=14_70..74 button "Eyes · authored preset colors"
+      uid=14_76 StaticText "Hair"
+      uid=14_77 button "Hair · 默认颜色" pressed=true
+      uid=14_78..87 button "Hair · authored preset colors"
+      uid=14_89 StaticText "Mouth"
+      uid=14_90 button "Mouth · 默认颜色" pressed=true
+      uid=14_91..97 button "Mouth · authored preset colors"
+      uid=14_99 StaticText "Top"
+      uid=14_100 button "Top · 默认颜色" pressed=true
+      uid=14_101..111 button "Top · authored preset colors"
+      uid=14_113 button "保存形象"
+
+Automated checks:
+- input[type=color] count = 0
+- text input count = 1 (nickname only)
+- buttons = 81
+- canvas backing = 512x512; CSS = 418x418

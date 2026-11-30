@@ -58,9 +58,10 @@ export function AvatarProfileEditor({ profile, onUpdated }: AvatarProfileEditorP
     <AvatarPreview
       {...props}
       source={host!.source}
-      width={512}
-      height={512}
+      width={448}
+      height={448}
       scale={1}
+      zoom={1.75}
       antialias
       textureScaleMode="linear"
       onError={handlePreviewError}
@@ -119,6 +120,9 @@ export function AvatarProfileEditor({ profile, onUpdated }: AvatarProfileEditorP
           onChange={setSelection}
           onSave={save}
           renderPreview={renderPreview}
+          showActions={false}
+          hiddenGroups={['outfit', 'accessory']}
+          compact
         />
       )}
       {status === 'saving' && <p role="status">{t('profileEdit.avatarSaving', { defaultValue: 'Saving avatar…' })}</p>}

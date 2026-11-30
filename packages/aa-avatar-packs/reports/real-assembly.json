@@ -1,0 +1,34 @@
+{
+  "root": "C:\\work\\ai00-x-dev\\client\\dist\\avatar-build-a",
+  "registryRelease": "sha256:255ad379df731bc8275f6bed1e96cdff2953bb3df6035660685197ed86082ed2",
+  "results": [
+    {
+      "action": "base",
+      "graphNodes": 40,
+      "requiredBlobs": 108,
+      "parts": 45,
+      "actions": 0
+    },
+    {
+      "action": "Idle",
+      "graphNodes": 41,
+      "requiredBlobs": 112,
+      "parts": 45,
+      "actions": 1
+    },
+    {
+      "action": "Walk",
+      "graphNodes": 41,
+      "requiredBlobs": 112,
+      "parts": 45,
+      "actions": 1
+    }
+  ],
+  "usage": {
+    "bytes": 5612602,
+    "budgetBytes": 536870912,
+    "blobCount": 198,
+    "protectedBlobCount": 116,
+    "prunableBlobCount": 82
+  }
+}

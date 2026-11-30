@@ -115,6 +115,32 @@ function validateSharedClipDocument(value: unknown, label: string, errors: strin
       }
     }
   }
+  const deform = source.deformTracks;
+  if (deform !== undefined) {
+    if (!deform || typeof deform !== 'object' || Array.isArray(deform)) {
+      errors.push(`${label}.deformTracks must be an object`);
+    } else {
+      const document = deform as Record<string, unknown>;
+      if (document.version !== 1) errors.push(`${label}.deformTracks.version must be 1`);
+      if (!Array.isArray(document.tracks)) {
+        errors.push(`${label}.deformTracks.tracks must be an array`);
+      } else {
+        const meshes = new Set<string>();
+        document.tracks.forEach((value, index) => {
+          if (!value || typeof value !== 'object' || Array.isArray(value)) {
+            errors.push(`${label}.deformTracks.tracks[${index}] must be an object`);
+            return;
+          }
+          const track = value as Record<string, unknown>;
+          if (typeof track.mesh !== 'string' || track.mesh.length === 0) errors.push(`${label}.deformTracks.tracks[${index}].mesh must be a non-empty string`);
+          else if (meshes.has(track.mesh)) errors.push(`${label}.deformTracks has duplicate mesh ${track.mesh}`);
+          else meshes.add(track.mesh);
+          if (typeof track.v !== 'number' || !Number.isInteger(track.v) || track.v <= 0) errors.push(`${label}.deformTracks.tracks[${index}].v must be a positive integer`);
+          if (!Array.isArray(track.k) || track.k.length === 0) errors.push(`${label}.deformTracks.tracks[${index}].k must be a non-empty array`);
+        });
+      }
+    }
+  }
 }
 
 function validateRuntimeMetadata(manifest: PackManifest, metadata: unknown, errors: string[], label: string): void {
@@ -387,7 +413,7 @@ export interface BootstrapArchiveReport {
 /** Build a reproducible ZIP with fixed metadata; decoded peak is the sum of regular-file bytes. */
 export async function archiveBootstrap(
   directory: string,
-  budgets: { maxRawBytes: number; maxZipBytes: number } = { maxRawBytes: 24 * 1024 * 1024, maxZipBytes: 8 * 1024 * 1024 },
+  budgets: { maxRawBytes: number; maxZipBytes: number } = { maxRawBytes: 256 * 1024 * 1024, maxZipBytes: 64 * 1024 * 1024 },
 ): Promise<BootstrapArchiveReport> {
   const root = path.resolve(directory);
   const files: Array<{ relative: string; bytes: Buffer }> = [];

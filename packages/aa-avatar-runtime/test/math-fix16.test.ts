@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveNode } from '../src/fix16';
-import { artDirOf } from '../src/fix16';
+import { artDirOf, completeRig, expressionMesh } from '../src/fix16';
 import { authoredView, IDENTITY } from '../src/math';
 import { deformPart, mirrorAroundCenter } from '../src/skinning';
 import type { Direction, PartPlan, RigNode } from '../src/types';
@@ -92,4 +92,76 @@ test('fix16 top-arm binding distinguishes Blazer from SlingBag instead of using 
     'Arm|Blazer_Business|F');
   assert.equal(resolveNode(dataset, node, { direction: 'F', slots: { Top: 'Army_Jacket_SlingBag' } })?.key,
     'Arm|Army_Jacket_SlingBag|F');
+});
+
+test('expression styles override only the face part they name, falling back across art directions', () => {
+  const dataset = makeDataset();
+  const eyes: RigNode = {
+    node: 'EyesSprite', sort: 9, slot: 'Eyes', slots: ['Eyes'], lib: ['Eyes'], rest: [IDENTITY],
+  };
+  dataset.library['Eyes|A|F'] = mesh('Eyes|A|F');
+  dataset.library['Eyes|A|S'] = mesh('Eyes|A|S');
+  dataset.library['Expression|Eyes_Closed|F'] = mesh('Expression|Eyes_Closed|F');
+  dataset.library['Expression|Eyes_Closed|S'] = mesh('Expression|Eyes_Closed|S');
+  dataset.defaults.sel.Eyes = 'A';
+  assert.equal(resolveNode(dataset, eyes, { direction: 'F', slots: {} })?.key, 'Eyes|A|F');
+  const front = resolveNode(dataset, eyes, { direction: 'F', slots: {} }, { expression: { eyes: 'Eyes_Closed' } });
+  assert.equal(front?.key, 'Expression|Eyes_Closed|F');
+  assert.equal(front?.source, 'expression');
+  // App L maps to art R, which has no Expression mesh and falls back to S.
+  const side = resolveNode(dataset, eyes, { direction: 'L', slots: {} }, { expression: { eyes: 'Eyes_Closed' } });
+  assert.equal(side?.key, 'Expression|Eyes_Closed|S');
+  assert.equal(expressionMesh(dataset, 'Eyes_Closed', 'R')?.key, 'Expression|Eyes_Closed|S');
+  assert.equal(resolveNode(dataset, eyes, { direction: 'F', slots: {} }, { expression: { mouth: 'Mouth_Smile' } })?.key,
+    'Eyes|A|F');
+});
+
+test('blink resolves the Eyes-slot closed style and side-specific HairBack is never mirrored', () => {
+  const dataset = makeDataset();
+  const eyes: RigNode = {
+    node: 'EyesSprite', sort: 9, slot: 'Eyes', slots: ['Eyes'], lib: ['Eyes'], rest: [IDENTITY],
+  };
+  dataset.library['Eyes|A|F'] = mesh('Eyes|A|F');
+  dataset.library['Eyes|Closed1|F'] = mesh('Eyes|Closed1|F');
+  dataset.library['Eyes|Closed1|S'] = mesh('Eyes|Closed1|S');
+  dataset.defaults.sel.Eyes = 'A';
+  assert.equal(resolveNode(dataset, eyes, { direction: 'F', slots: {} }, { expression: { eyes: 'Closed1' } })?.key,
+    'Eyes|Closed1|F');
+  assert.equal(resolveNode(dataset, eyes, { direction: 'L', slots: {} }, { expression: { eyes: 'Closed1' } })?.key,
+    'Eyes|Closed1|S');
+
+  const hairBack: RigNode = {
+    node: 'HairBack', sort: 18, slot: 'HairBack', slots: ['HairBack'], lib: ['HairBack'], rest: [IDENTITY],
+  };
+  dataset.library['HairBack|SideBraid|R'] = mesh('HairBack|SideBraid|R');
+  assert.equal(resolveNode(dataset, hairBack, { direction: 'L', slots: { Hair: 'SideBraid' } })?.key, 'HairBack|SideBraid|R');
+  assert.equal(resolveNode(dataset, hairBack, { direction: 'R', slots: { Hair: 'SideBraid' } }), null);
+
+  dataset.library['HairBack|Wavy_Twin|S'] = mesh('HairBack|Wavy_Twin|S');
+  assert.equal(resolveNode(dataset, hairBack, { direction: 'L', slots: { Hair: 'Wavy_Twin' } })?.key, 'HairBack|Wavy_Twin|S');
+  assert.equal(resolveNode(dataset, hairBack, { direction: 'R', slots: { Hair: 'Wavy_Twin' } })?.key, 'HairBack|Wavy_Twin|S');
+});
+
+test('completeRig draws the head under the hair in the back view', () => {
+  const dataset = makeDataset();
+  const head: RigNode = {
+    node: 'HeadSprite', sort: 7, slot: 'Head', slots: ['Head'], lib: ['Head'], rest: [IDENTITY],
+  };
+  const hair: RigNode = {
+    node: 'HairSprite', sort: 18, slot: 'Hair', slots: ['Hair'], lib: ['Hair'],
+    rest: [[1, 0, 0.05, 0, 1, 0.1]],
+  };
+  const backHair: RigNode = {
+    node: 'HairSprite', sort: 11, slot: 'Hair', slots: ['Hair'], lib: ['Hair'],
+    rest: [[1, 0, -0.02, 0, 1, 0.08]],
+  };
+  dataset.rig.F.push(head, hair);
+  dataset.rig.B.push(backHair);
+  const rig = completeRig(dataset);
+  assert.equal(rig.F.filter(node => node.node === 'HeadSprite').length, 1);
+  const synthesized = rig.B.find(node => node.node === 'HeadSprite');
+  assert.ok(synthesized);
+  assert.equal(synthesized.sort, 10);
+  assert.deepEqual(synthesized.anchor, { node: 'HairSprite', rest: backHair.rest[0] });
+  assert.equal(rig.B.filter(node => node.node === 'HeadSprite').length, 1);
 });

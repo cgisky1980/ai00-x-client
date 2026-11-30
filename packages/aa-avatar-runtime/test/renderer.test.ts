@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BufferImageSource, Container, Texture } from 'pixi.js';
 import { LayeredContainer } from '../src/layeredContainer';
+import { IDENTITY } from '../src/math';
 import { PixiAvatarRenderer } from '../src/renderer/PixiAvatarRenderer';
 import { skinRequestFrame } from '../src/skinning';
-import type { RendererOptions, RuntimeDataset, TextureAssetLoader } from '../src/types';
-import { deferred, actionClip, makeActionDataset, makeDataset, mesh } from './fixtures';
+import type { MeshEntry, RendererOptions, RuntimeDataset, TextureAssetLoader } from '../src/types';
+import { asset, deferred, actionClip, makeActionDataset, makeDataset, mesh } from './fixtures';
 
 function pixelTexture(): Texture {
   return new Texture({
@@ -18,6 +19,7 @@ class FakeCanvas {
   height = 0;
   style = { width: '', height: '', imageRendering: '' };
   onBlob?: () => void;
+  drawCalls: unknown[][] = [];
   handler: (callback: (blob: Blob | null) => void, type: string, quality?: number) => void =
     (callback, type) => callback(new Blob(['avatar'], { type }));
 
@@ -27,7 +29,9 @@ class FakeCanvas {
   }
 
   getContext(): CanvasRenderingContext2D {
-    return { drawImage: () => {} } as unknown as CanvasRenderingContext2D;
+    return {
+      drawImage: (...args: unknown[]) => { this.drawCalls.push(args); },
+    } as unknown as CanvasRenderingContext2D;
   }
 }
 
@@ -366,6 +370,47 @@ test('destroy is idempotent and releases texture sources only after the GPU rend
   assert.equal(renderer.isDestroyed, true);
 });
 
+function makePortraitDataset(): RuntimeDataset {
+  const dataset = makeDataset();
+  for (const view of ['F', 'B', 'S'] as const) {
+    dataset.rig[view].push({
+      node: 'HeadSprite', sort: 5, slot: 'Head', slots: ['Head'], lib: ['Head'], rest: [IDENTITY],
+    });
+    dataset.idle.frames[view][0].HeadSprite = [IDENTITY];
+    dataset.library[`Head|Default|${view}`] = mesh(`Head|Default|${view}`);
+  }
+  dataset.defaults.sel.Head = 'Default';
+  return dataset;
+}
+
+test('portrait snapshot crops to head bounds and supersamples before downscaling', async () => {
+  const renderer = new TestRenderer(makePortraitDataset(), immediateLoader());
+  await renderer.setLook({ direction: 'F', slots: { Top: 'A' } });
+  renderer.fake.canvas.handler = callback => callback(new Blob(['avatar'], { type: 'image/webp' }));
+
+  await assert.rejects(
+    renderer.snapshot({ width: 100, height: 80, portrait: true }),
+    /square dimensions/,
+  );
+
+  const blob = await renderer.snapshot({ width: 128, height: 128, portrait: true, type: 'image/webp' });
+  assert.equal(blob.type, 'image/webp');
+  const draw = renderer.fake.canvas.drawCalls.at(-1);
+  assert.ok(draw, 'portrait snapshot must draw a cropped source region');
+  assert.equal(draw.length, 9);
+  const [, sx, sy, size, sizeY, dx, dy, dw, dh] = draw as number[];
+  assert.equal(dx, 0);
+  assert.equal(dy, 0);
+  assert.equal(dw, 128);
+  assert.equal(dh, 128);
+  assert.ok(sx >= 0 && sy >= 0);
+  assert.ok(size > 0 && size === sizeY);
+  assert.ok(size < 512, 'crop must be a sub-rectangle of the 4x supersampled frame');
+  assert.equal(renderer.fake.screen.width, 64);
+  assert.equal(renderer.fake.screen.height, 64);
+  renderer.destroy();
+});
+
 test('snapshot encodes lossless WebP/PNG at requested dimensions using deterministic Idle', async () => {
   const dataset = makeActionDataset();
   const renderer = new TestRenderer(dataset, immediateLoader());
@@ -418,5 +463,83 @@ test('snapshot restores canvas/root dimensions when encoding fails or WebP is un
   assert.equal(renderer.fake.screen.height, 64);
   assert.equal(renderer.fake.canvas.width, 64);
   assert.equal(renderer.fake.canvas.height, 64);
+  renderer.destroy();
+});
+
+test('host clock survives the gap between a dataset swap and its next look', async () => {
+  const renderer = new TestRenderer(makeDataset(), immediateLoader());
+  const look = { direction: 'F' as const, slots: { Top: 'A' } };
+  await renderer.setLook(look);
+  renderer.replaceDataset(makeDataset());
+  assert.doesNotThrow(() => renderer.update(16));
+  assert.doesNotThrow(() => renderer.render());
+  await renderer.setLook(look);
+  assert.doesNotThrow(() => renderer.update(16));
+  assert.equal(renderer.actionSnapshot?.action, 'Idle');
+  renderer.destroy();
+});
+
+test('a dataset swap keeps the previous look animating until the next look commits', async () => {
+  const renderer = new TestRenderer(makeDataset(), immediateLoader());
+  await renderer.setLook({ direction: 'F', slots: { Top: 'A' } });
+  renderer.update(100);
+  const before = renderer.actionSnapshot!.time;
+  renderer.replaceDataset(makeDataset());
+  renderer.update(100);
+  assert.ok(renderer.actionSnapshot!.time > before);
+  renderer.destroy();
+});
+
+test('a failed look after a dataset swap leaves the prior animation running', async () => {
+  const renderer = new TestRenderer(makeDataset(), async descriptor => {
+    if (descriptor.assetId === 'Top|B|B') throw new Error('new look unavailable');
+    return pixelTexture();
+  });
+  await renderer.setLook({ direction: 'F', slots: { Top: 'A' } });
+  renderer.replaceDataset(makeDataset());
+  await assert.rejects(renderer.setLook({ direction: 'B', slots: { Top: 'B' } }), /All variants failed/);
+  const before = renderer.actionSnapshot!.time;
+  renderer.update(100);
+  assert.ok(renderer.actionSnapshot!.time > before);
+  renderer.destroy();
+});
+
+function expressionMesh(key: string, count: number): MeshEntry {
+  const verts = Array.from({ length: count }, (_, index) => [
+    index, index * 0.5, index / 10, index / 20, 1, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+  const tris = Array.from({ length: count - 2 }, (_, index) => [0, index + 1, index + 2]).flat();
+  return { key, asset: asset(key), verts, tris };
+}
+
+test('a blink mesh with a different vertex count rebuilds layer geometry instead of overflowing buffers', async () => {
+  const dataset = makeDataset();
+  const eyesNode = {
+    node: 'EyesSprite', sort: 5, slot: 'Eyes', slots: ['Eyes'], lib: ['Eyes'], rest: [IDENTITY],
+  };
+  const base = mesh('Eyes|Default|F');
+  const blink = expressionMesh('Eyes|Closed1|F', 6);
+  dataset.library['Eyes|Default|F'] = base;
+  dataset.library['Eyes|Closed1|F'] = blink;
+  for (const view of ['F', 'B', 'S'] as const) {
+    dataset.rig[view].push(eyesNode);
+    dataset.idle.frames[view][0].EyesSprite = [IDENTITY];
+  }
+  const renderer = new TestRenderer(dataset, immediateLoader());
+  await renderer.setLook({ direction: 'F', slots: { Top: 'A', Eyes: 'Default' } });
+  const layers = visibleLayers(renderer);
+  const eyesLayer = () => layers.layers.find(layer => layer.mesh.label === 'EyesSprite')!;
+  assert.equal(eyesLayer().mesh.geometry.getBuffer('aPosition').data.length, base.verts.length * 2);
+
+  // Idle-Front blinks at 2.8333s; the closed-eye mesh has a different topology.
+  assert.doesNotThrow(() => renderer.setTime(2.9));
+  assert.equal(eyesLayer().mesh.geometry.getBuffer('aPosition').data.length, blink.verts.length * 2);
+  assert.deepEqual(
+    [...eyesLayer().mesh.geometry.getBuffer('aUV').data],
+    blink.verts.flatMap(vertex => [Math.fround(vertex[2]), Math.fround(vertex[3])]),
+  );
+
+  assert.doesNotThrow(() => renderer.setTime(3.2));
+  assert.equal(eyesLayer().mesh.geometry.getBuffer('aPosition').data.length, base.verts.length * 2);
   renderer.destroy();
 });

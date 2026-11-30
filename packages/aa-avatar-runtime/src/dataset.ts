@@ -25,6 +25,8 @@ import type {
   AuthoredView,
   BakedClip,
   CameraDataset,
+  DeformTrack,
+  DeformTracksDocument,
   Hand,
   HeldDataset,
   HeldItemDirection,
@@ -54,6 +56,8 @@ export interface AvatarClipDocument {
   loop: boolean;
   /** Source baked shape, isolated here; d is seconds and f contains sparse poses. */
   animation: BakedClip;
+  /** Optional per-mesh vertex deformation driven by the same clip clock. */
+  deformTracks?: DeformTracksDocument;
   heldTracks?: Record<string, Record<AuthoredView, Partial<Record<Hand, ItemTracks>>>>;
   bodySort?: Record<string, Record<AuthoredView, Record<string, NumericTrack>>>;
 }
@@ -432,7 +436,12 @@ function assetById(node: DependencyNode, assetId: string, label: string): AssetR
   return asset;
 }
 
-function parseMesh(value: unknown, node: DependencyNode, key: string, label: string): MeshEntry {
+function parseMesh(
+  value: unknown,
+  node: DependencyNode,
+  key: string,
+  label: string,
+): MeshEntry {
   const source = record(value, label);
   const verts = array(source.verts, `${label}.verts`, 1_000_000).map((vertex, index) => {
     const values = array(vertex, `${label}.verts[${index}]`, 64);
@@ -641,7 +650,12 @@ function parseHeldItem(node: DependencyNode, metadata: Record<string, unknown>):
     dirs[direction] = numeric;
   }
   if (Object.keys(dirs).length === 0) fail(AVATAR_ERROR_CODES.NOT_FOUND, `Held item ${id} has no directions`);
-  return { id, item: { name, dirs } };
+  const forceVisible = metadata.forceVisible;
+  if (forceVisible !== undefined && typeof forceVisible !== 'boolean') {
+    fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, 'held-item.metadata.forceVisible must be a boolean');
+  }
+  const sort = metadata.sort === undefined ? undefined : finite(metadata.sort, 'held-item.metadata.sort');
+  return { id, item: { name, dirs, ...(forceVisible === true ? { forceVisible } : {}), ...(sort === undefined ? {} : { sort }) } };
 }
 
 function parseHeldEvents(value: unknown, label: string): Array<[number, Hand, number]> {
@@ -747,6 +761,47 @@ function assembleHeld(options: AssembleRuntimeDatasetOptions, rig: ParsedRig, cl
   };
 }
 
+function parseDeformTracks(value: unknown, duration: number, label: string): DeformTracksDocument {
+  const source = record(value, label);
+  if (source.version !== 1) fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, `${label}.version must be 1`);
+  const entries = array(source.tracks, `${label}.tracks`, 64);
+  const seen = new Set<string>();
+  const tracks: DeformTrack[] = entries.map((entry, index) => {
+    const track = record(entry, `${label}.tracks[${index}]`);
+    const mesh = text(track.mesh, `${label}.tracks[${index}].mesh`);
+    if (seen.has(mesh)) fail(AVATAR_ERROR_CODES.CONFLICT, `Duplicate deform track for ${mesh}`);
+    seen.add(mesh);
+    const v = finite(track.v, `${label}.tracks[${index}].v`);
+    if (!Number.isInteger(v) || v <= 0) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}].v must be a positive integer`);
+    const keys = array(track.k, `${label}.tracks[${index}].k`, 10_000);
+    if (keys.length === 0) fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, `${label}.tracks[${index}].k must not be empty`);
+    let previous = -Infinity;
+    const k = keys.map((keyValue, keyIndex) => {
+      const key = record(keyValue, `${label}.tracks[${index}].k[${keyIndex}]`);
+      const t = finite(key.t, `${label}.tracks[${index}].k[${keyIndex}].t`);
+      if (t < 0 || t > duration + 1e-6) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}].k[${keyIndex}].t is outside the clip`);
+      if (t <= previous) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}].k must be strictly ordered`);
+      previous = t;
+      const values = array(key.o, `${label}.tracks[${index}].k[${keyIndex}].o`, Math.max(v * 2, 1));
+      if (values.length !== v * 2) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}].k[${keyIndex}].o must contain ${v * 2} numbers`);
+      const o = values.map((offset, offsetIndex) => {
+        const result = finite(offset, `${label}.tracks[${index}].k[${keyIndex}].o[${offsetIndex}]`);
+        if (Math.abs(result) > 32767) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}] offset exceeds the int16 range`);
+        return result;
+      });
+      return { t, o };
+    });
+    const parsed: DeformTrack = { mesh, v, k };
+    if (track.sig !== undefined) {
+      const sig = text(track.sig, `${label}.tracks[${index}].sig`);
+      if (!/^sha256:[0-9a-f]{64}$/.test(sig)) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `${label}.tracks[${index}].sig is invalid`);
+      parsed.sig = sig;
+    }
+    return parsed;
+  });
+  return { version: 1, tracks };
+}
+
 function parseClipDocument(value: unknown, ref: ClipRef, descriptor: { n: string[]; k: number[] }, view: AuthoredView, label: string): AvatarClipDocument {
   const source = record(value, label);
   if (source.schemaVersion !== 1) fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, `${label}.schemaVersion must be 1`);
@@ -785,6 +840,7 @@ function parseClipDocument(value: unknown, ref: ClipRef, descriptor: { n: string
     fps,
     loop,
     animation: { v: view, d, f: validatedFrames },
+    ...(source.deformTracks !== undefined ? { deformTracks: parseDeformTracks(source.deformTracks, duration, `${label}.deformTracks`) } : {}),
     ...(source.heldTracks !== undefined ? { heldTracks: heldTracks(source.heldTracks, `${label}.heldTracks`) } : {}),
     ...(source.bodySort !== undefined ? { bodySort: bodySorts(source.bodySort, `${label}.bodySort`) } : {}),
   };
@@ -875,10 +931,15 @@ async function assembleActions(options: AssembleRuntimeDatasetOptions, graph: Gr
         loaded.set(ref.digest, pending);
       }
       const document = await pending;
-      if (Object.hasOwn(clips, document.name) && canonicalJson(clips[document.name]) !== canonicalJson(document.animation)) {
+      const baked: BakedClip = document.deformTracks ? { ...document.animation, dt: document.deformTracks } : document.animation;
+      if (Object.hasOwn(clips, document.name) && canonicalJson(document.animation) !== canonicalJson({
+        v: clips[document.name].v,
+        d: clips[document.name].d,
+        f: clips[document.name].f,
+      })) {
         fail(AVATAR_ERROR_CODES.CONFLICT, `Clip name ${document.name} maps to different baked content`);
       }
-      clips[document.name] = document.animation;
+      clips[document.name] = baked;
       if (entry.events?.length) {
         const parsed = entry.events.map(event => {
           if (event.at > document.duration + 1e-6) fail(AVATAR_ERROR_CODES.INVALID_VALUE, `Clip ${document.name} event occurs after its duration`);
@@ -949,6 +1010,37 @@ export async function assembleRuntimeDataset(options: AssembleRuntimeDatasetOpti
     const style = text(value.metadata.style, `${slot}.style`);
     queue.push({ node: value.node, metadata: value.metadata, slot, style, selected: true });
   }
+  // Expression outfits are never part of the player's selection, but the face
+  // layer needs their meshes. The blink styles live in the Eyes slot, so load
+  // those two as well. Both go into the mesh library, not the style catalog.
+  const FACE_SIDECAR_STYLES = new Set(['Closed1', 'Closed2']);
+  // Editor slots whose "restore default" card clears the override; the rig
+  // default must stay resident or clearing the slot would erase the feature.
+  // Other clearable slots (Hair, FacialHair...) intentionally keep no default,
+  // because their "none" card means the part is absent, not reset.
+  const RESTORE_DEFAULT_SLOTS = new Set(['Head', 'Eyes', 'Mouth']);
+  const selectedSlots = new Set(selected.keys());
+  const restoreDefaults = new Map<string, string>();
+  for (const [slot, style] of Object.entries(rig.defaults.sel)) {
+    if (RESTORE_DEFAULT_SLOTS.has(slot) && !selectedSlots.has(slot)) restoreDefaults.set(slot, style);
+  }
+  for (const node of options.nodes) {
+    if (node.manifest.type !== 'outfit') continue;
+    if ([...selected.values()].some(value => value.node === node)) continue;
+    let metadata: Record<string, unknown>;
+    try {
+      metadata = metadataFor(options, node);
+    } catch {
+      continue;
+    }
+    if (typeof metadata.style !== 'string' || !metadata.style) continue;
+    const expression = metadata.slot === 'Expression';
+    const blink = metadata.slot === 'Eyes' && FACE_SIDECAR_STYLES.has(metadata.style);
+    const restoresDefault = typeof metadata.slot === 'string' &&
+      restoreDefaults.get(metadata.slot) === metadata.style;
+    if (!expression && !blink && !restoresDefault) continue;
+    queue.push({ node, metadata, slot: expression ? 'Expression' : metadata.slot as string, style: metadata.style, selected: false });
+  }
   const topArms: NonNullable<RigDataset['topArms']> = {};
   for (let index = 0; index < queue.length; index += 1) {
     const current = queue[index];
@@ -1001,6 +1093,18 @@ export async function assembleRuntimeDataset(options: AssembleRuntimeDatasetOpti
     ...(action.actions ? { actions: action.actions } : {}),
     ...(action.fps !== undefined ? { fps: action.fps } : {}),
   };
+  // Dev-only preview hook: the action studio swaps in an alpha-triangulated hair mesh.
+  const meshOverride = (globalThis as {
+    __AA_AVATAR_MESH_OVERRIDE__?: Record<string, { verts: number[][]; tris: number[] }>;
+  }).__AA_AVATAR_MESH_OVERRIDE__;
+  if (meshOverride) {
+    for (const [key, value] of Object.entries(meshOverride)) {
+      const entry = library[key];
+      if (!entry) continue;
+      entry.verts = value.verts;
+      entry.tris = value.tris;
+    }
+  }
   return {
     rig: rig.rig,
     library,

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="144" viewBox="0 0 160 144">
+  <g transform="translate(160 0) scale(-1 1)">
+    <defs>
+      <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c68c58"/>
+        <stop offset="1" stop-color="#9e673d"/>
+      </linearGradient>
+      <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d8a572"/>
+        <stop offset="1" stop-color="#b0794a"/>
+      </linearGradient>
+    </defs>
+    <path d="M10 34 L52 14 Q80 8 108 14 L150 34 L150 46 L10 46 Z" fill="url(#flap)" stroke="#3a2a22" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M80 15 L80 46" stroke="#3a2a22" stroke-width="3" opacity="0.45"/>
+    <rect x="10" y="42" width="140" height="94" rx="5" fill="url(#body)" stroke="#3a2a22" stroke-width="5"/>
+    <rect x="72" y="15" width="16" height="121" fill="#f4dcba" opacity="0.7"/>
+    <rect x="72" y="15" width="16" height="121" fill="none" stroke="#3a2a22" stroke-width="2" opacity="0.3"/>
+    <path d="M24 60 L44 76 M44 60 L24 76" stroke="#7d5233" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+    <path d="M10 116 Q80 132 150 116 L150 131 Q80 142 10 131 Z" fill="#744a2c" opacity="0.3"/>
+  </g>
+</svg>

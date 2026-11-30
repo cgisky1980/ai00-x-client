@@ -1,0 +1,335 @@
+{
+  "ok": true,
+  "logical": [
+    64,
+    64
+  ],
+  "textureScaleMode": "nearest",
+  "roundPixels": true,
+  "results": [
+    {
+      "direction": "F",
+      "scale": 2,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        128,
+        128
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 128,
+        "height": 128,
+        "differentPixels": 0,
+        "visibleUnion": 2064,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "F",
+      "scale": 3,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        192,
+        192
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 192,
+        "height": 192,
+        "differentPixels": 0,
+        "visibleUnion": 4644,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "F",
+      "scale": 4,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        256,
+        256
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 256,
+        "height": 256,
+        "differentPixels": 0,
+        "visibleUnion": 8256,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "B",
+      "scale": 2,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        128,
+        128
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 128,
+        "height": 128,
+        "differentPixels": 0,
+        "visibleUnion": 2080,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "B",
+      "scale": 3,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        192,
+        192
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 192,
+        "height": 192,
+        "differentPixels": 0,
+        "visibleUnion": 4680,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "B",
+      "scale": 4,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        256,
+        256
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 256,
+        "height": 256,
+        "differentPixels": 0,
+        "visibleUnion": 8320,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "L",
+      "scale": 2,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        128,
+        128
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 128,
+        "height": 128,
+        "differentPixels": 0,
+        "visibleUnion": 1676,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "L",
+      "scale": 3,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        192,
+        192
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 192,
+        "height": 192,
+        "differentPixels": 0,
+        "visibleUnion": 3771,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "L",
+      "scale": 4,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        256,
+        256
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 256,
+        "height": 256,
+        "differentPixels": 0,
+        "visibleUnion": 6704,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "R",
+      "scale": 2,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        128,
+        128
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 128,
+        "height": 128,
+        "differentPixels": 0,
+        "visibleUnion": 1676,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "R",
+      "scale": 3,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        192,
+        192
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 192,
+        "height": 192,
+        "differentPixels": 0,
+        "visibleUnion": 3771,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    },
+    {
+      "direction": "R",
+      "scale": 4,
+      "backing": [
+        64,
+        64
+      ],
+      "css": [
+        256,
+        256
+      ],
+      "imageRendering": "pixelated",
+      "backingDifferentPixels": 0,
+      "comparison": {
+        "width": 256,
+        "height": 256,
+        "differentPixels": 0,
+        "visibleUnion": 6704,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "exactDifferentPixels": 0,
+      "transparentRgbPixels": 0,
+      "cssMatches": true,
+      "ok": true
+    }
+  ]
+}

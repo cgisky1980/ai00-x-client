@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "source": "http://127.0.0.1:8765/mesh_full.html",
+  "capture": {
+    "action": "Idle",
+    "time": 0.5,
+    "resetLook": true,
+    "scale": 1,
+    "alignment": "reset",
+    "background": "transparent",
+    "decorativeBackgroundHidden": true,
+    "logicalCanvas": {
+      "width": 700,
+      "height": 1000
+    }
+  },
+  "frames": [
+    {
+      "direction": "F",
+      "path": "idle-F-t0.5.png",
+      "bytes": 124299,
+      "sha256": "sha256:de8f263df1cf7855b98877e9d0fb91fb65078f2cfac6e48ea652a9b69a2feea3",
+      "width": 700,
+      "height": 1000,
+      "channels": 4
+    },
+    {
+      "direction": "B",
+      "path": "idle-B-t0.5.png",
+      "bytes": 105612,
+      "sha256": "sha256:8ea2871daa24b6cf2fa1ffc93fd0a418584f1006d07add34667e8b7ca4acafbb",
+      "width": 700,
+      "height": 1000,
+      "channels": 4
+    },
+    {
+      "direction": "L",
+      "path": "idle-L-t0.5.png",
+      "bytes": 94724,
+      "sha256": "sha256:23a499670233ed969834d0fcacc7eb55f4a94258118187075b50f9b217fdc611",
+      "width": 700,
+      "height": 1000,
+      "channels": 4
+    },
+    {
+      "direction": "R",
+      "path": "idle-R-t0.5.png",
+      "bytes": 94825,
+      "sha256": "sha256:934594cb176c218bfb27b2a21432a138e19b3fba27f7aee11897b39b931faf90",
+      "width": 700,
+      "height": 1000,
+      "channels": 4
+    }
+  ]
+}

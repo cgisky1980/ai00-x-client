@@ -1,0 +1,158 @@
+{
+  "actionSection": true,
+  "colorInputs": 0,
+  "frame": {
+    "height": 680,
+    "width": 1024
+  },
+  "metrics": [
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 680,
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "scrollHeight": 1595,
+      "scrollWidth": 1023,
+      "selector": ".aa-loader-browser-frame",
+      "width": 1024,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "display": "block",
+      "gridTemplateColumns": "none",
+      "height": 1433.666748046875,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 1434,
+      "scrollWidth": 1023,
+      "selector": ".aa-avatar-loader-setup",
+      "width": 1022.6666870117188,
+      "x": 20.666667938232422,
+      "y": 182
+    },
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 1379,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 1379,
+      "scrollWidth": 1023,
+      "selector": ".aa-avatar-editor",
+      "width": 1022.6666870117188,
+      "x": 20.666667938232422,
+      "y": 236.6666717529297
+    },
+    {
+      "display": "grid",
+      "gridTemplateColumns": "397.229px 537.438px",
+      "height": 1186.3333740234375,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 1186,
+      "scrollWidth": 959,
+      "selector": ".aa-avatar-editor__layout",
+      "width": 958.6666870117188,
+      "x": 52.66666793823242,
+      "y": 316.66668701171875
+    },
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 445.22918701171875,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 444,
+      "scrollWidth": 396,
+      "selector": ".aa-avatar-editor__preview",
+      "width": 397.22918701171875,
+      "x": 52.66666793823242,
+      "y": 687.21875
+    },
+    {
+      "display": "grid",
+      "gridTemplateColumns": "363.896px",
+      "height": 363.8958435058594,
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "scrollHeight": 364,
+      "scrollWidth": 364,
+      "selector": ".aa-avatar-editor__viewport",
+      "width": 363.8958435058594,
+      "x": 69.33333587646484,
+      "y": 703.8854370117188
+    },
+    {
+      "display": "block",
+      "gridTemplateColumns": "none",
+      "height": 363.8958435058594,
+      "overflowX": "clip",
+      "overflowY": "clip",
+      "scrollHeight": 364,
+      "scrollWidth": 364,
+      "selector": ".aa-avatar-editor__viewport canvas",
+      "width": 363.8958435058594,
+      "x": 69.33333587646484,
+      "y": 703.8854370117188
+    },
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 1186.3333740234375,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 1186,
+      "scrollWidth": 537,
+      "selector": ".aa-avatar-editor__controls",
+      "width": 537.4375,
+      "x": 473.8958435058594,
+      "y": 316.66668701171875
+    },
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 505,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 505,
+      "scrollWidth": 504,
+      "selector": ".aa-avatar-editor__colors",
+      "width": 504.10418701171875,
+      "x": 490.5625,
+      "y": 981.3333740234375
+    },
+    {
+      "display": "flex",
+      "gridTemplateColumns": "none",
+      "height": 56.66666793823242,
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "scrollHeight": 56,
+      "scrollWidth": 959,
+      "selector": ".aa-avatar-editor__footer",
+      "width": 958.6666870117188,
+      "x": 52.66666793823242,
+      "y": 1527
+    }
+  ],
+  "sections": [
+    {
+      "height": 130.33334350585938,
+      "title": "部位"
+    },
+    {
+      "height": 174.33334350585938,
+      "title": "款式"
+    },
+    {
+      "height": 174.33334350585938,
+      "title": "动作"
+    },
+    {
+      "height": 571.3333740234375,
+      "title": "颜色"
+    }
+  ]
+}

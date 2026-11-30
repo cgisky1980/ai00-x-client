@@ -28,13 +28,13 @@ export function artDirOf(direction: Direction): ArtDirection {
   return direction === 'L' ? 'R' : direction === 'R' ? 'L' : direction;
 }
 function legacyDir(dir: ArtDirection): ArtDirection { return dir === 'L' || dir === 'R' ? 'S' : dir; }
-export type ResolutionSource = 'view-sprite' | 'hairback' | 'shoes' | 'top-arms' | 'strict-side' | 'hands' | 'chains' | 'fallback' | 'hidden';
+export type ResolutionSource = 'view-sprite' | 'hairback' | 'shoes' | 'top-arms' | 'strict-side' | 'hands' | 'chains' | 'fallback' | 'hidden' | 'expression';
 export interface NodeResolution {
   entry: MeshEntry; key: string; slot: string; style: string; source: ResolutionSource;
   fallbackReason?: 'missing-map' | 'conflicting-map' | 'missing-bottomback-map' | 'missing-hands-map' | 'missing-mesh';
 }
 interface Result { entry: MeshEntry; key: string; slot: string; style: string; source: ResolutionSource; fallbackReason?: NodeResolution['fallbackReason'] }
-interface ResolveOptions { handStyle?: string | null; poseDrive?: boolean; playing?: boolean }
+interface ResolveOptions { handStyle?: string | null; poseDrive?: boolean; playing?: boolean; expression?: { eyes?: string; mouth?: string } | null }
 
 function make(library: Record<string, MeshEntry>, key: string, slot: string, style: string, source: ResolutionSource, fallbackReason?: NodeResolution['fallbackReason']): Result | null {
   const entry = library[key];
@@ -65,6 +65,18 @@ function findMesh(dataset: RigDataset, prefix: string, style: string, dir: ArtDi
 function strict(dataset: RigDataset, prefix: string, style: string, dir: ArtDirection, slot: string): Result | null {
   return make(dataset.library, `${prefix}|${style}|${dir}`, slot, style, 'strict-side');
 }
+/** Expression sprites live under Expression|<style>|<dir>, but face events may
+ * reference base Eyes/Mouth styles (e.g. blink -> Eyes Closed1). Try all three. */
+export function expressionMesh(dataset: RigDataset, style: string, dir: ArtDirection): { entry: MeshEntry; key: string } | null {
+  for (const candidate of CHAINS[dir]) {
+    for (const prefix of ['Expression', 'Eyes', 'Mouth']) {
+      const key = `${prefix}|${style}|${candidate}`;
+      const entry = dataset.library[key];
+      if (entry) return { entry, key };
+    }
+  }
+  return null;
+}
 function tryStyle(dataset: RigDataset, node: RigNode, slot: string, style: string, dir: ArtDirection): Result | null {
   const first = dataset.catalog?.[slot]?.[style]?.[dir] ?? dir;
   const dirs = [first, ...CHAINS[dir].filter(d => d !== first)];
@@ -88,6 +100,11 @@ function fallbackReason(dataset: RigDataset, node: RigNode, prefix: string, styl
 export function resolveNode(dataset: RigDataset, node: RigNode, look: LookInput, options: ResolveOptions = {}): NodeResolution | null {
   const dir = artDirOf(look.direction);
   const fallback = legacyDir(dir);
+  const expressionStyle = node.node === 'EyesSprite' ? options.expression?.eyes : node.node === 'MouthSprite' ? options.expression?.mouth : undefined;
+  if (expressionStyle) {
+    const hit = expressionMesh(dataset, expressionStyle, dir);
+    if (hit) return { entry: hit.entry, key: hit.key, slot: 'Expression', style: expressionStyle, source: 'expression' };
+  }
   const sel = look.slots;
   const defaults = dataset.defaults.sel;
   const conflictReason = fallbackReason(dataset, node, node.lib[0] ?? node.slot, sel[node.slot] ?? '', dir);
@@ -96,9 +113,15 @@ export function resolveNode(dataset: RigDataset, node: RigNode, look: LookInput,
     if (!style) return null;
     const hit = mappedNode(dataset, node, 'HairBack', style, dir, 'HairBack');
     if (hit) return hit;
-    for (const d of HAIRBACK_CHAIN[fallback]) {
-      const r = make(dataset.library, `HairBack|${style}|${d}`, 'HairBack', style, 'hairback', 'missing-map');
-      if (r) return r;
+    const exact = make(dataset.library, `HairBack|${style}|${dir}`, 'HairBack', style, 'hairback', 'missing-map');
+    if (exact) return exact;
+    // HairBack companions can be authored for one side only (SideBraid ships
+    // just R). If the opposite side exists, this is a side-specific layer and
+    // must never be mirrored onto the other view; otherwise fall back to S.
+    if (dir === 'L' || dir === 'R') {
+      const opposite = dir === 'L' ? 'R' : 'L';
+      if (dataset.library[`HairBack|${style}|${opposite}`]) return null;
+      return make(dataset.library, `HairBack|${style}|S`, 'HairBack', style, 'hairback', 'missing-map');
     }
     return null;
   }
@@ -226,8 +249,12 @@ export function completeRig(dataset: RigDataset): Record<'F' | 'B' | 'S', RigNod
       const rest = matMul(target.rest[0], offset);
       result.push({ ...tpl, sort, rest: [rest], anchor: { node: anchor, rest: target.rest[0] } });
     };
+    // The exported back rig has no head node; the hair normally covers the
+    // skull, but short/partial styles would leave a transparent hole. Draw the
+    // authored head B sprite under the hair and follow the hair's head bone.
+    add('HeadSprite', 10, 'HairSprite');
     add('HatSprite', 10002, 'HairSprite');
-    if (view === 'S') { add('GlassesSprite', 10000, 'EyesSprite'); add('FacialHairSprite', 10001, 'MouthSprite'); }
+    if (view === 'S') { add('GlassesSprite', 10000, 'EyesSprite'); add('FacialHairSprite', 11, 'MouthSprite'); }
     out[view] = result;
   }
   return out;

@@ -36,7 +36,10 @@ export interface PreparedInstalledAvatar {
   graph: AvatarGraph;
   dataset: AssembledRuntimeDataset;
   textureLoader: TextureAssetLoader;
+  metadata: ReadonlyMap<string, unknown>;
   look: LookInput;
+  /** Reassembles runtime data for another selection in the same graph. */
+  loadDataset(selection: AvatarSelection, signal?: AbortSignal): Promise<AssembledRuntimeDataset>;
 }
 
 export interface OpenInstalledAvatarOptions extends Omit<RendererOptions, 'textureLoader'>, PrepareInstalledAvatarOptions {}
@@ -47,6 +50,10 @@ export interface InstalledAvatarSession {
   selection: AvatarSelection;
   graph: AvatarGraph;
   look: LookInput;
+  /** Re-derives the renderer look (slot styles included) for a new selection in the same graph. */
+  resolveLook(selection: AvatarSelection, direction?: Direction): LookInput;
+  /** Switches slots/styles in place without recreating the Pixi application or canvas. */
+  applySelection(selection: AvatarSelection, direction?: Direction): Promise<void>;
   destroy(): void;
 }
 
@@ -111,8 +118,8 @@ export async function loadVerifiedPackMetadata(
 }
 
 function assertGraphIdentity(nodes: readonly DependencyNode[], selection: AvatarSelection): AvatarGraph {
-  if (nodes.length === 0 || nodes.length > 256) {
-    fail(AVATAR_ERROR_CODES.GRAPH_MISMATCH, 'Avatar graph must contain between 1 and 256 packages', {
+  if (nodes.length === 0 || nodes.length > 2048) {
+    fail(AVATAR_ERROR_CODES.GRAPH_MISMATCH, 'Avatar graph must contain between 1 and 2048 packages', {
       packages: nodes.length,
     });
   }
@@ -146,6 +153,34 @@ function assertGraphIdentity(nodes: readonly DependencyNode[], selection: Avatar
   return graph;
 }
 
+function lookForSelection(
+  selection: AvatarSelection,
+  metadata: ReadonlyMap<string, unknown>,
+  direction: Direction,
+): LookInput {
+  const styles: Record<string, string> = {};
+  for (const [slot, asset] of Object.entries(selection.slots)) {
+    const document = metadata.get(stablePackKey(asset));
+    const style = document && typeof document === 'object' && !Array.isArray(document)
+      ? (document as Record<string, unknown>).style
+      : undefined;
+    if (typeof style !== 'string' || style.length === 0) {
+      fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, `Selected avatar asset has no outfit style for ${slot}`, {
+        packageId: asset.packageId,
+        assetId: asset.assetId,
+      });
+    }
+    styles[slot] = style;
+  }
+  return {
+    direction,
+    slots: styles,
+    colors: selection.colors,
+    ...(selection.secondaryColors === undefined ? {} : { secondaryColors: selection.secondaryColors }),
+    selection,
+  };
+}
+
 /** Builds renderer inputs from a verified installation without creating Pixi objects. */
 export async function prepareInstalledAvatar(
   source: InstalledAvatarSource,
@@ -163,21 +198,6 @@ export async function prepareInstalledAvatar(
   const metadata = await loadVerifiedPackMetadata(source, nodes, options.signal);
   options.signal?.throwIfAborted();
 
-  const styles: Record<string, string> = {};
-  for (const [slot, asset] of Object.entries(selection.slots)) {
-    const document = metadata.get(stablePackKey(asset));
-    const style = document && typeof document === 'object' && !Array.isArray(document)
-      ? (document as Record<string, unknown>).style
-      : undefined;
-    if (typeof style !== 'string' || style.length === 0) {
-      fail(AVATAR_ERROR_CODES.INVALID_SCHEMA, `Selected avatar asset has no outfit style for ${slot}`, {
-        packageId: asset.packageId,
-        assetId: asset.assetId,
-      });
-    }
-    styles[slot] = style;
-  }
-
   const declarations = new Map<string, { path: string; digest: string }>();
   for (const node of nodes) {
     for (const [path, digest] of Object.entries(node.manifest.externalBlobs)) {
@@ -189,30 +209,27 @@ export async function prepareInstalledAvatar(
     }
   }
 
-  const dataset = await assembleRuntimeDataset({
+  const loadDataset = (next: AvatarSelection, signal?: AbortSignal) => assembleRuntimeDataset({
     nodes,
-    selection,
-    graphRevision: selection.graphRevision,
+    selection: next,
+    graphRevision: next.graphRevision,
     metadata,
     loadClip: async digest => {
       const declaration = declarations.get(digest);
       if (!declaration) fail(AVATAR_ERROR_CODES.INVALID_REFERENCE, 'Avatar clip is not declared by the selected graph', { digest });
-      return readJsonBlob(source, declaration, options.signal);
+      return readJsonBlob(source, declaration, signal);
     },
   });
+  const dataset = await loadDataset(selection, options.signal);
   options.signal?.throwIfAborted();
   return {
     selection,
     graph,
     dataset,
     textureLoader: createInstalledTextureLoader(source),
-    look: {
-      direction: options.direction ?? 'F',
-      slots: styles,
-      colors: selection.colors,
-      ...(selection.secondaryColors === undefined ? {} : { secondaryColors: selection.secondaryColors }),
-      selection,
-    },
+    metadata,
+    look: lookForSelection(selection, metadata, options.direction ?? 'F'),
+    loadDataset,
   };
 }
 
@@ -234,16 +251,36 @@ export async function openInstalledAvatar(
     throw error;
   }
   let destroyed = false;
-  return {
+  const session: InstalledAvatarSession = {
     renderer,
     dataset: prepared.dataset,
     selection: prepared.selection,
     graph: prepared.graph,
     look: prepared.look,
+    resolveLook: (next, direction) => lookForSelection(next, prepared.metadata, direction ?? prepared.look.direction),
+    applySelection: async (next, direction) => {
+      const checked = validateAvatarSelection(next);
+      if (!checked.ok) {
+        throw new AvatarContractError(AVATAR_ERROR_CODES.INVALID_SCHEMA, 'Invalid avatar selection', {
+          errors: checked.errors,
+        });
+      }
+      if (checked.value.graphRevision !== prepared.graph.graphRevision) {
+        throw new AvatarContractError(AVATAR_ERROR_CODES.GRAPH_MISMATCH, 'Selection belongs to a different avatar graph');
+      }
+      const dataset = await prepared.loadDataset(checked.value, options.signal);
+      renderer.replaceDataset(dataset);
+      const look = lookForSelection(checked.value, prepared.metadata, direction ?? session.look.direction);
+      await renderer.setLook(look, 'Idle', 'Loop');
+      session.dataset = dataset;
+      session.selection = checked.value;
+      session.look = look;
+    },
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
       renderer.destroy();
     },
   };
+  return session;
 }

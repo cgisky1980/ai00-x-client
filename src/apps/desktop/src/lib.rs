@@ -188,6 +188,11 @@ pub async fn run() {
 
     setup_panic_hook();
 
+    // Bind the embedded server before Tauri creates windows: the loader window
+    // starts loading http://127.0.0.1:2100 immediately, and a late bind would
+    // surface the WebView connection-error page during startup.
+    server::start_salvo_server();
+
     tauri::Builder::default()
         // 单实例守卫：必须第一个注册。二次启动时新进程立即退出，
         // 回调里聚焦已有主窗口（loader）。
@@ -234,10 +239,15 @@ pub async fn run() {
             // Recover avatar staging/activation before the local renderer seam or
             // frontend commands can observe the store. Corrupt state is never
             // reset automatically; the error remains visible to the adapter.
-            if let Err(error) = tauri::async_runtime::block_on(aa_avatar::initialize_aa_avatar_storage()) {
+            // The app runs inside `#[tokio::main]`; entering Tauri's async
+            // runtime here panics with "Cannot start a runtime from within a
+            // runtime". The storage initializer only uses tokio synchronisation
+            // primitives, so a plain executor is enough.
+            if let Err(error) =
+                futures::executor::block_on(aa_avatar::initialize_aa_avatar_storage())
+            {
                 log::warn!("[aa-avatar] storage recovery failed: {error}");
             }
-            server::start_salvo_server();
             // 划词翻译：默认开启全局取词监听（拖选 / Alt+T），见 selection_translate.rs
             #[cfg(target_os = "windows")]
             selection_translate::init_selection_translate(app_handle.clone());
@@ -265,8 +275,8 @@ pub async fn run() {
             });
             // Loader 窗口统一从内嵌 salvo 服务器加载（与正式环境一致，走目录/zip 服务），
             // 不再依赖 dev 模式的 Vite dev server，避免 dev/正式运行环境偏差。
-            // 窗口在 tauri.conf.json 中设为 visible:false，此处等 salvo 就绪后
-            // 再导航并显示，避免窗口先于内嵌服务器启动导致加载失败。
+            // 服务器已在 tauri::Builder 之前完成端口绑定，隐藏窗口的首次加载不会再落到
+            // WebView 的连接错误页；这里只等监听可连通并留出首帧绘制时间后显示窗口。
             {
                 let handle = app_handle.clone();
                 let loader_url = format!(
@@ -275,14 +285,14 @@ pub async fn run() {
                     ai00_x_core::service::config::server_endpoints::LOCAL_EMBEDDED_SERVER_PORT
                 );
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_millis(1200));
+                    if !server::wait_until_ready(std::time::Duration::from_secs(10)) {
+                        log::warn!("[loader-window] embedded server did not accept connections in time");
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(200));
                     if let Some(loader) = handle.get_webview_window("loader") {
-                        if let Ok(url) = loader_url.parse::<tauri::Url>() {
-                            let _ = loader.navigate(url);
-                        }
                         let _ = loader.show();
                         let _ = loader.set_focus();
-                        log::info!("[loader-window] loaded from {}", loader_url);
+                        log::info!("[loader-window] shown from {}", loader_url);
                     }
                 });
             }
@@ -1098,6 +1108,10 @@ fn setup_panic_hook() {
             .unwrap_or("unknown panic message");
 
         log::error!("Application panic at {}: {}", location, message);
+        log::error!(
+            "panic backtrace:\n{}",
+            std::backtrace::Backtrace::force_capture()
+        );
         eprintln!("[PANIC] {}: {}", location, message);
         let _ = std::io::Write::flush(&mut std::io::stderr());
 

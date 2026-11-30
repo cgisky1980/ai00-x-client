@@ -1,8 +1,33 @@
 {
   "actions": [
+    "blowpartyhorn-9796ee322c48",
+    "cardboard-4c5895c2638f",
+    "dance1-6722b394520f",
+    "dance2-d50e0343ecd3",
+    "dance3-3509c02fd8bc",
+    "dance4-864dbf51b124",
+    "dance5-fe212997b930",
+    "dance6-026ae8ad8eae",
+    "emotebow-4c94c108aff3",
+    "emotecry-86cb7d64d351",
+    "emotefacepalm-24ce12ad9e62",
+    "emotelaugh-c70cd348771d",
+    "emotemocking-06aa619a45a3",
+    "emoteshy-c82d221ed9a8",
+    "emotewave-62c62bf0cd82",
+    "faint-7ca04cc8b93b",
+    "idlehunger-55fa82fc734f",
+    "idlelowcomfort-2c29aeaeeba4",
+    "idlelowenergy-f4062c9a1de2",
+    "idlelowhealth-99f1ac32b2b8",
     "idlevariation1-c8fba3f8797a",
     "idlevariation2-2923286e6ad0",
-    "idlevarsleepy-4f0374334e48",
-    "idlevarwhistle-cf3a2e5cc65a"
+    "idlevarwhistle-cf3a2e5cc65a",
+    "run-00d60e31a4e6",
+    "sneezing-9230dda84c2b",
+    "talking-5316afd24ff4",
+    "temperaturecold-e762ce729e34",
+    "temperaturehot-b8cfdd6acb74",
+    "think-7ed41c126536"
   ]
 }

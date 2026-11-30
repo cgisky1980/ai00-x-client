@@ -524,7 +524,7 @@ const vGraph: Validator = (value, path, issues) => {
   const record = fields(value, path, issues, ['graphRevision', 'packs']);
   if (!record) return;
   vDigest(record.graphRevision, `${path}.graphRevision`, issues);
-  array(record.packs, `${path}.packs`, issues, vPackRef, 256);
+  array(record.packs, `${path}.packs`, issues, vPackRef, 2048);
   if (!Array.isArray(record.packs)) return;
   if (record.packs.length === 0) {
     issue(issues, AVATAR_ERROR_CODES.INVALID_VALUE, `${path}.packs`, 'must contain at least one package');
@@ -582,7 +582,7 @@ const vPlan: Validator = (value, path, issues) => {
   if (!record) return;
   vOpaqueId(record.planId, `${path}.planId`, issues);
   vPackRef(record.root, `${path}.root`, issues);
-  array(record.nodes, `${path}.nodes`, issues, vDependencyNode, 256);
+  array(record.nodes, `${path}.nodes`, issues, vDependencyNode, 4096);
   array(record.assets, `${path}.assets`, issues, vAssetRef);
   for (const key of ['sharedBlobs', 'required', 'deferred']) {
     array(record[key], `${path}.${key}`, issues, vBlobPath);
@@ -728,7 +728,7 @@ const vInstallation: Validator = (value, path, issues) => {
   vTimestamp(record.installedAt, `${path}.installedAt`, issues);
   vTimestamp(record.updatedAt, `${path}.updatedAt`, issues);
   enumString(['staged', 'active', 'rolled-back', 'pruned'] as const)(record.state, `${path}.state`, issues);
-  array(record.packs, `${path}.packs`, issues, vPackRef, 256);
+  array(record.packs, `${path}.packs`, issues, vPackRef, 2048);
   if (typeof record.installedAt === 'string' && typeof record.updatedAt === 'string' &&
       TIMESTAMP.test(record.installedAt) && TIMESTAMP.test(record.updatedAt) &&
       Date.parse(record.updatedAt) < Date.parse(record.installedAt)) {

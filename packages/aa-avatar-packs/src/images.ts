@@ -74,7 +74,13 @@ export class ImageBuilder {
   async texture(sourcePath: string): Promise<TextureRecord> {
     const existing = this.textures.get(sourcePath);
     if (existing) return existing;
-    const source = await verifiedSource(this.root, sourcePath, this.whitelist);
+    return this.textureBytes(sourcePath, await verifiedSource(this.root, sourcePath, this.whitelist));
+  }
+
+  /** Repo-owned supplement textures bypass the frozen source whitelist by design. */
+  async textureBytes(sourcePath: string, source: Uint8Array): Promise<TextureRecord> {
+    const existing = this.textures.get(sourcePath);
+    if (existing) return existing;
     const decoded = await sharp(source, { limitInputPixels: 100_000_000 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const pixelDigest = `sha256:${hash(decoded.data)}`;
     // The authorized source PNG itself is the immutable fallback; never re-encode it.

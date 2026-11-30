@@ -9,6 +9,8 @@ import {
   sampleNumeric,
   sampleTrack,
 } from './math';
+import { faceExpressionAt, idleClipName, type FaceExpression } from './faceExpressions';
+import { sampleDeformTracks } from './deform';
 import type {
   ActionClipMeta,
   ActionSnapshot,
@@ -83,6 +85,41 @@ export function decodeClipFrame(encoded: string, view: AuthoredView, spec: Anima
     output[node] = matrices;
   });
   return output;
+}
+
+function encodeBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunk));
+  }
+  if (typeof btoa !== 'function') throw new Error('Browser base64 encoding is unavailable');
+  return btoa(binary);
+}
+
+/** Strict i16 LE encode; inverse of decodeClipFrame for authored/edited poses. */
+export function encodeClipFrame(pose: Record<string, AffineMatrix[]>, view: AuthoredView, spec: AnimationSpec): string {
+  const descriptor = descriptorFor(spec, view);
+  const matrixCount = descriptor.k.reduce((total, value) => total + value, 0);
+  const bytes = new Uint8Array(matrixCount * 6 * 2);
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let position = 0;
+  descriptor.n.forEach((node, index) => {
+    const matrices = pose[node];
+    if (!Array.isArray(matrices) || matrices.length !== descriptor.k[index]) {
+      throw new Error(`Clip node ${node} must contain ${descriptor.k[index]} matrices`);
+    }
+    for (const matrix of matrices) {
+      if (!saneMatrix(matrix)) throw new Error(`Invalid clip pose for ${node}`);
+      for (const value of matrix) {
+        const scaled = Math.round(value * 10000);
+        if (scaled < -32768 || scaled > 32767) throw new Error(`Clip value out of range for ${node}`);
+        data.setInt16(position, scaled, true);
+        position += 2;
+      }
+    }
+  });
+  return encodeBase64(bytes);
 }
 
 function saneMatrix(matrix: AffineMatrix): boolean {
@@ -180,6 +217,13 @@ export class AvatarActionState {
       usingIdleFallback: this.fallback,
       handStyle: this.handStyle,
     };
+  }
+
+  /** Expression sprites active at the current clip/time, rebuilt every sample. */
+  faceExpression(): FaceExpression | null {
+    const view = authoredView(this.currentDirection);
+    const clipName = this.clip?.name ?? (this.fallback ? idleClipName(view) : null);
+    return faceExpressionAt(view, clipName, this.time);
   }
 
   get phaseDuration(): number {
@@ -355,6 +399,13 @@ export class AvatarActionState {
     }
     return output;
   }
+
+  /** Per-mesh vertex offsets for the active clip; null when the clip has none. */
+  deformSample(): Map<string, Float32Array> | null {
+    const baked = this.baked;
+    if (this.fallback || !baked?.dt || baked.dt.tracks.length === 0) return null;
+    return sampleDeformTracks(baked.dt, this.time, this.phaseDuration, this.clip?.loop ?? false);
+  }
 }
 
 export function heldDirection(dataset: RuntimeDataset, view: AuthoredView, direction: Direction): ArtDirection {
@@ -399,14 +450,19 @@ export function heldItemState(held: HeldDataset | undefined, clipName: string | 
   return current;
 }
 
-export function heldQuad(direction: HeldItemDirection): number[][] {
-  const x0 = direction.ox - direction.px * direction.rw;
-  const y0 = direction.oy - direction.py * direction.rh;
+export function heldQuad(direction: HeldItemDirection, ppu = 1): number[][] {
+  // Held item geometry is authored in texture pixels; skin matrices are in world
+  // units, so convert with the held palette's pixels-per-unit.
+  const scale = 1 / ppu;
+  const x0 = (direction.ox - direction.px * direction.rw) * scale;
+  const y0 = (direction.oy - direction.py * direction.rh) * scale;
+  const w = direction.w * scale;
+  const h = direction.h * scale;
   return [
     [x0, -y0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-    [x0 + direction.w, -y0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-    [x0, -(y0 + direction.h), 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-    [x0 + direction.w, -(y0 + direction.h), 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [x0 + w, -y0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    [x0, -(y0 + h), 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [x0 + w, -(y0 + h), 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
   ];
 }
 
@@ -445,11 +501,14 @@ export function sampleHeldWithState(
   const snapshot = state.snapshot;
   const clipName = snapshot.clipName ?? (snapshot.usingIdleFallback ? 'Idle' : null);
   const tracks = held.tracks?.[clipName ?? '']?.[view]?.[hand];
-  const gate = sampleNumeric(tracks?.g, snapshot.time, snapshot.duration) ?? 1;
-  const sort = Math.round(sampleNumeric(tracks?.s, snapshot.time, snapshot.duration) ?? held.socket.sort[view][hand]);
   const id = ids[hand];
+  const item = id ? held.items[String(id)] : undefined;
+  // Authored props may carry their own gate; the frozen Cardboard clip gates both
+  // hands to 0 because the box was a world object, not a held item.
+  const gate = item?.forceVisible ? 1 : sampleNumeric(tracks?.g, snapshot.time, snapshot.duration) ?? 1;
+  const sort = item?.sort ?? Math.round(sampleNumeric(tracks?.s, snapshot.time, snapshot.duration) ?? held.socket.sort[view][hand]);
   const assetDirection = heldDirection(request.dataset, view, request.look.direction);
-  const direction = id ? held.items[String(id)]?.dirs[assetDirection] : undefined;
+  const direction = item?.dirs[assetDirection];
   const flipX = sampleNumeric(tracks?.fx, snapshot.time, snapshot.duration);
   const flipY = sampleNumeric(tracks?.fy, snapshot.time, snapshot.duration);
   const handMatrix = pose[`HandSprite_${hand}`]?.[0];

@@ -412,7 +412,7 @@ fn write_and_sync(path: &Path, bytes: &[u8]) -> Result<(), ApiError> {
 fn wide_path(path: &Path) -> Result<Vec<u16>, ApiError> {
     use std::os::windows::ffi::OsStrExt;
     let mut wide: Vec<u16> = path.as_os_str().encode_wide().collect();
-    if wide.iter().any(|unit| *unit == 0) {
+    if wide.contains(&0) {
         return Err(validation("storage path contains NUL"));
     }
     wide.push(0);
@@ -1106,7 +1106,7 @@ impl AvatarStore {
         // Staging is never an activation source after restart unless state.json
         // contains the matching pending transaction.
         if self.graphs_staging().exists() {
-            for entry in std::fs::read_dir(&self.graphs_staging()).map_err(io_error)? {
+            for entry in std::fs::read_dir(self.graphs_staging()).map_err(io_error)? {
                 let entry = entry.map_err(io_error)?;
                 let name = entry.file_name();
                 let Some(name) = name.to_str() else { continue };
@@ -1374,13 +1374,9 @@ impl AvatarStore {
             .dns_resolver(std::sync::Arc::new(GuardedDnsResolver))
             .redirect(redirect)
             .build()
-            .map_err(|error| ApiError::Http(error))?;
+            .map_err(ApiError::Http)?;
         let download = async {
-            let response = client
-                .get(parsed)
-                .send()
-                .await
-                .map_err(|error| ApiError::Http(error))?;
+            let response = client.get(parsed).send().await.map_err(ApiError::Http)?;
             if !response.status().is_success() {
                 return Err(ApiError::service(format!(
                     "avatar download returned HTTP {}",
@@ -1404,7 +1400,7 @@ impl AvatarStore {
             let mut hasher = Sha256::new();
             let mut total = 0u64;
             while let Some(chunk) = stream.next().await {
-                let chunk = chunk.map_err(|error| ApiError::Http(error))?;
+                let chunk = chunk.map_err(ApiError::Http)?;
                 total = total
                     .checked_add(chunk.len() as u64)
                     .ok_or_else(|| validation("download length overflow"))?;
@@ -1872,7 +1868,7 @@ impl AvatarStore {
                     "cannot prune protected installation {id}"
                 )));
             }
-            if let Some(record) = self.record(&state, &id).ok() {
+            if let Ok(record) = self.record(&state, &id) {
                 if !matches!(
                     record.state,
                     InstallationState::RolledBack | InstallationState::Pruned
@@ -1930,7 +1926,7 @@ impl AvatarStore {
         let (blobs_bytes, blob_count) = Self::directory_usage(&self.root.join("blobs"))?;
         let (manifests_bytes, _) = Self::directory_usage(&self.manifests_dir())?;
         let (staging_bytes, _) = Self::directory_usage(&self.root.join("staging"))?;
-        let state_bytes = std::fs::metadata(&self.state_path())
+        let state_bytes = std::fs::metadata(self.state_path())
             .map(|metadata| metadata.len())
             .unwrap_or(0);
         let total_bytes = blobs_bytes
@@ -2114,7 +2110,7 @@ impl AvatarStore {
                 .iter()
                 .map(|record| storage_key(&record.installation_id))
                 .collect();
-            for entry in std::fs::read_dir(&self.manifests_dir()).map_err(io_error)? {
+            for entry in std::fs::read_dir(self.manifests_dir()).map_err(io_error)? {
                 let entry = entry.map_err(io_error)?;
                 let name = entry.file_name();
                 let Some(name) = name.to_str() else { continue };

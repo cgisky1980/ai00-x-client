@@ -1,0 +1,195 @@
+{
+  "decoder": "image-bitmap",
+  "pngOnly": false,
+  "capture": "canvas-toBlob",
+  "ok": false,
+  "results": [
+    {
+      "direction": "F",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 87976,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 87976,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobDifferenceSamples": [],
+      "alphaBounds": {
+        "minX": 221,
+        "minY": 271,
+        "maxX": 478,
+        "maxY": 781,
+        "count": 87976
+      }
+    },
+    {
+      "direction": "B",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 88805,
+        "differentRatio": 0.000011260627216935984,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000008445470412701988
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 88805,
+        "differentRatio": 0.000011260627216935984,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000008445470412701988
+      },
+      "blobDifferenceSamples": [
+        {
+          "x": 342,
+          "y": 692,
+          "rgba": [
+            192,
+            168,
+            28,
+            254
+          ],
+          "expectedRgba": [
+            193,
+            169,
+            29,
+            254
+          ],
+          "delta": [
+            -1,
+            -1,
+            -1,
+            0
+          ],
+          "maxDelta": 1
+        }
+      ],
+      "alphaBounds": {
+        "minX": 222,
+        "minY": 267,
+        "maxX": 479,
+        "maxY": 780,
+        "count": 88805
+      }
+    },
+    {
+      "direction": "L",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 71743,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 71743,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobDifferenceSamples": [],
+      "alphaBounds": {
+        "minX": 240,
+        "minY": 275,
+        "maxX": 455,
+        "maxY": 781,
+        "count": 71743
+      }
+    },
+    {
+      "direction": "R",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 2,
+        "visibleUnion": 71730,
+        "differentRatio": 0.000027882336539802036,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000020911752404851527
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 2,
+        "visibleUnion": 71730,
+        "differentRatio": 0.000027882336539802036,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000020911752404851527
+      },
+      "blobDifferenceSamples": [
+        {
+          "x": 342,
+          "y": 480,
+          "rgba": [
+            101,
+            101,
+            101,
+            255
+          ],
+          "expectedRgba": [
+            100,
+            100,
+            100,
+            255
+          ],
+          "delta": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "maxDelta": 1
+        },
+        {
+          "x": 343,
+          "y": 480,
+          "rgba": [
+            20,
+            20,
+            20,
+            255
+          ],
+          "expectedRgba": [
+            19,
+            19,
+            19,
+            255
+          ],
+          "delta": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "maxDelta": 1
+        }
+      ],
+      "alphaBounds": {
+        "minX": 244,
+        "minY": 275,
+        "maxX": 459,
+        "maxY": 781,
+        "count": 71730
+      }
+    }
+  ]
+}

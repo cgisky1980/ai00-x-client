@@ -142,37 +142,51 @@ function slotFor(manifest: PackManifest, assetId: string): string {
 }
 
 /**
- * Semantic editor categories. The source rig groups slots by paint channel
- * (skin / face / hair / cloth / accessory); exposing each raw slot as its own
- * tab made the editor long and hard to scan.
+ * Semantic editor categories. "外貌" bundles every appearance slot into one
+ * panel; skin is a single global color, not a per-limb selector. Pose/limb
+ * layers inherit geometry and tint from their linked outfit packs, so they are
+ * not separate editor entries.
  */
+export const AVATAR_EDITOR_SKIN_SLOT = '__skin__';
+
 const SLOT_GROUPS: Readonly<Record<string, string>> = {
-  Head: 'skin', Arm: 'skin', ForeArm: 'skin', Hands: 'skin', Leg: 'skin',
-  Eyes: 'face', Mouth: 'face', Blush: 'face', Expression: 'face', FacialHair: 'face',
-  Glasses: 'face', Glassess: 'face',
-  Hair: 'hair', HairBack: 'hair',
+  Head: 'appearance', Eyes: 'appearance', Mouth: 'appearance', Blush: 'appearance',
+  Expression: 'appearance', FacialHair: 'appearance', Hair: 'appearance', HairBack: 'appearance',
+  Glasses: 'accessory', Glassess: 'accessory',
   Top: 'outfit', Jacket: 'outfit', Dress: 'outfit', Sleeve: 'outfit', Skirt: 'outfit',
   Bottom: 'outfit', BottomBack: 'outfit', Bottoms: 'outfit', Pants: 'outfit',
   Tights: 'outfit', Belt: 'outfit',
-  Shoes: 'shoes', Slippers: 'shoes',
+  Shoes: 'outfit', Slippers: 'outfit',
   Hat: 'accessory', Held: 'accessory', HandProp: 'accessory',
 };
 
-const GROUP_ORDER = ['skin', 'face', 'hair', 'outfit', 'shoes', 'accessory'];
+/**
+ * Linked pose/limb layers, the hair back layer and action-driven expressions are
+ * never separate parts. Head is also hidden: the rig ships one canonical face,
+ * and the authored face variants differ too little to justify a picker.
+ */
+const EXCLUDED_SLOTS = new Set(['Arm', 'ForeArm', 'Hands', 'Leg', 'HairBack', 'Expression', 'Head']);
+
+/**
+ * Authored accents the editor does not expose a user-facing color choice for.
+ * Eye color is also omitted: the iris is too small for the swatch to read.
+ */
+const COLORLESS_SLOTS = new Set(['Mouth', 'Glasses', 'Glassess', 'Eyes']);
+
+const GROUP_ORDER = ['appearance', 'outfit', 'accessory'];
 
 const GROUP_LABELS: Readonly<Record<string, string>> = {
-  skin: '皮肤', face: '面部', hair: '发型', outfit: '服装', shoes: '鞋袜', accessory: '配饰',
+  appearance: '外貌', outfit: '服装', accessory: '配饰',
 };
 
-/** Short body-part labels for the skin group; the rig labels are longer ("脸型"/"手臂 / 姿势"). */
-const SKIN_SLOT_LABELS: Readonly<Record<string, string>> = {
-  Head: '脸', Arm: '上臂', ForeArm: '下臂', Hands: '手', Leg: '腿',
+const APPEARANCE_SLOT_ORDER = [
+  'Head', 'Eyes', 'Mouth', 'Hair', 'FacialHair', 'Blush',
+];
+
+const APPEARANCE_SLOT_LABELS: Readonly<Record<string, string>> = {
+  Head: '脸型', Eyes: '眼睛', Mouth: '嘴巴', Hair: '发型',
+  HairBack: '后发', FacialHair: '胡须', Blush: '腮红',
 };
-
-const SKIN_SLOT_ORDER = ['Head', 'Arm', 'ForeArm', 'Hands', 'Leg'];
-
-/** The single skin channel paints every skin-masked pixel, across these body regions. */
-export const AVATAR_EDITOR_SKIN_COVERAGE = ['脸', '上臂', '下臂', '手', '脖子', '身体', '腿', '脚'] as const;
 
 export function avatarEditorGroupForSlot(slot: string): string {
   return SLOT_GROUPS[slot] ?? slot;
@@ -187,7 +201,7 @@ function slotLabel(
   group: string,
   slots?: Readonly<Record<string, { label?: string }>>,
 ): string {
-  if (group === 'skin') return SKIN_SLOT_LABELS[slot] ?? slots?.[slot]?.label ?? slot;
+  if (group === 'appearance') return APPEARANCE_SLOT_LABELS[slot] ?? slots?.[slot]?.label ?? slot;
   return slots?.[slot]?.label ?? slot;
 }
 
@@ -197,8 +211,8 @@ function groupOrder(group: string): number {
 }
 
 function slotOrder(slot: string, group: string, slots?: AvatarEditorCatalog['slots']): number {
-  if (group === 'skin') {
-    const index = SKIN_SLOT_ORDER.indexOf(slot);
+  if (group === 'appearance') {
+    const index = APPEARANCE_SLOT_ORDER.indexOf(slot);
     if (index >= 0) return index;
   }
   const order = slots?.[slot]?.order;
@@ -235,6 +249,7 @@ export function avatarEditorColorFields(
 ): AvatarEditorColorField[] {
   if (!selection) return [];
   const selected = styles
+    .filter(style => !COLORLESS_SLOTS.has(style.slot))
     .filter(style => {
       const asset = selection.slots[style.slot];
       return asset !== undefined && stableAssetKey(asset) === style.id;
@@ -262,20 +277,36 @@ export function avatarEditorColorKeys(
 }
 
 /**
- * Color channels shown for one editor category. The skin group exposes exactly
- * one skin channel (the runtime paints every skin-masked pixel with it); every
- * other category only exposes channels owned by its own slots.
+ * Color channels shown for the active part. When the part has no selected
+ * style (e.g. beard "无"), its authored dye group still exposes one editable
+ * channel so the part palette stays visible. Skin lives beside the preview.
  */
-export function avatarEditorColorFieldsInCategory(
+export function avatarEditorColorFieldsForSlot(
   selection: AvatarSelection | undefined,
   styles: readonly AvatarEditorStyleOption[],
-  categoryId: string,
-  slotIds: readonly string[],
+  slot: string,
+  dye?: string,
 ): AvatarEditorColorField[] {
   if (!selection) return [];
-  if (categoryId === 'skin') return [{ key: 'Arm', channel: 'primary' }];
-  const owned = new Set(slotIds);
-  return avatarEditorColorFields(selection, styles).filter(field => owned.has(field.key));
+  if (slot === AVATAR_EDITOR_SKIN_SLOT) return [{ key: 'Arm', channel: 'primary' }];
+  if (COLORLESS_SLOTS.has(slot)) return [];
+  const fields = avatarEditorColorFields(selection, styles).filter(field => field.key === slot);
+  if (fields.length > 0) return fields;
+  if (dye && dye !== 'skin') return [{ key: slot, channel: 'primary' }];
+  return [];
+}
+
+/** Parts without a selected style still accept their own primary channel. */
+function hasColorChannel(
+  selection: AvatarSelection,
+  styles: readonly AvatarEditorStyleOption[],
+  field: AvatarEditorColorField,
+): boolean {
+  if (avatarEditorColorFields(selection, styles)
+    .some(candidate => candidate.key === field.key && candidate.channel === field.channel)) {
+    return true;
+  }
+  return field.channel === 'primary' && styles.some(style => style.slot === field.key);
 }
 
 interface StyleGroup {
@@ -410,13 +441,19 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
         if (requiresSourceStyle && input.packMetadata !== undefined && !validSourceStyle) {
           errors.push(`Selected avatar asset has no valid outfit style for ${slot}.`);
         }
+        // The source art keeps a one-sided mustache next to its complete `_Full` pack;
+        // only the complete look belongs in the picker.
+        if (validSourceStyle && PARTIAL_STYLES.has(sourceStyle as string)) continue;
+        const displayStyle = validSourceStyle
+          ? COMPLETE_STYLE_BASES[sourceStyle as string] ?? sourceStyle
+          : undefined;
         const colorSet = validSourceStyle ? colorSets[`${slot}|${sourceStyle}`] : undefined;
         const fields = colorFieldsFor(asset.assetId, slot, colorSet);
         styles.push({
           id: stableAssetKey(asset),
           styleId: packKey,
           groupId: group.id,
-          name: styleName(member.node.ref, slot, validSourceStyle ? sourceStyle : undefined),
+          name: styleName(member.node.ref, slot, displayStyle as string | undefined),
           slot,
           category: avatarEditorGroupForSlot(slot),
           asset,
@@ -437,6 +474,7 @@ export function deriveAvatarEditorModel(input: AvatarEditorCatalog): AvatarEdito
 
   const categoryMap = new Map<string, { label: string; slots: Map<string, string> }>();
   for (const style of styles) {
+    if (EXCLUDED_SLOTS.has(style.slot)) continue;
     const group = style.category;
     const entry = categoryMap.get(group) ?? {
       label: groupLabel(group, style.slot, input.slots),
@@ -585,8 +623,7 @@ export function setAvatarColorChannel(
 ): AvatarEditorChange {
   const current = requireReady(value, model);
   if (!current.selection) return current;
-  if (!avatarEditorColorFields(current.selection, model.styles)
-    .some(candidate => candidate.key === field.key && candidate.channel === field.channel)) {
+  if (!hasColorChannel(current.selection, model.styles, field)) {
     return { errors: [`Color channel ${field.key}.${field.channel} is not available for this selection.`] };
   }
   if (!HEX_COLOR.test(color)) return { errors: ['Color must be an uppercase six-digit hex value.'] };
@@ -611,8 +648,7 @@ export function resetAvatarColorChannel(
 ): AvatarEditorChange {
   const current = requireReady(value, model);
   if (!current.selection) return current;
-  if (!avatarEditorColorFields(current.selection, model.styles)
-    .some(candidate => candidate.key === field.key && candidate.channel === field.channel)) {
+  if (!hasColorChannel(current.selection, model.styles, field)) {
     return { errors: [`Color channel ${field.key}.${field.channel} is not available for this selection.`] };
   }
   return applyAvatarColor(current.selection, model, field.key, undefined, field.channel);
@@ -636,6 +672,56 @@ function applyAvatarColor(
   const readiness = getAvatarSaveReadiness(next, model);
   return readiness.ready ? { selection: next, errors: [] } : { errors: readiness.errors };
 }
+
+/**
+ * One skin color drives several runtime paint channels: the shader's global
+ * skin channel (Arm) plus the per-slot primary channels of face and hands.
+ */
+export const AVATAR_EDITOR_SKIN_COLOR_KEYS = ['Arm', 'Head', 'Hands'] as const;
+
+/** The effective skin override, whichever key the record carries. */
+export function avatarEditorSkinColor(selection: AvatarSelection | undefined): string | undefined {
+  return selection?.colors?.Arm ?? selection?.colors?.Head ?? selection?.colors?.Hands;
+}
+
+export function setAvatarSkinColor(
+  value: unknown,
+  model: SaveModel,
+  color: string,
+): AvatarEditorChange {
+  const current = requireReady(value, model);
+  if (!current.selection) return current;
+  if (!HEX_COLOR.test(color)) return { errors: ['Color must be an uppercase six-digit hex value.'] };
+  return applySkinColor(current.selection, model, color);
+}
+
+export function resetAvatarSkinColor(value: unknown, model: SaveModel): AvatarEditorChange {
+  const current = requireReady(value, model);
+  if (!current.selection) return current;
+  return applySkinColor(current.selection, model, undefined);
+}
+
+function applySkinColor(
+  selection: AvatarSelection,
+  model: SaveModel,
+  color: string | undefined,
+): AvatarEditorChange {
+  const colors = { ...selection.colors };
+  for (const key of AVATAR_EDITOR_SKIN_COLOR_KEYS) {
+    if (color === undefined) delete colors[key];
+    else colors[key] = color;
+  }
+  const next: AvatarSelection = { ...selection, colors };
+  const readiness = getAvatarSaveReadiness(next, model);
+  return readiness.ready ? { selection: next, errors: [] } : { errors: readiness.errors };
+}
+
+/** Complete packs and the one-sided source style they replace in the picker. */
+const COMPLETE_STYLE_BASES: Readonly<Record<string, string>> = {
+  'FuManchu_Full': 'FuManchu',
+  'Beard_Circle_Full': 'Beard_Circle',
+};
+const PARTIAL_STYLES = new Set(Object.values(COMPLETE_STYLE_BASES));
 
 /** The complete public direction set; authored side views never leak into it. */
 export function stepAvatarDirection(direction: ClipDirection, delta: number): ClipDirection {

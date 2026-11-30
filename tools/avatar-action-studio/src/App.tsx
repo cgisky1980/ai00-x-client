@@ -6,6 +6,26 @@ import { stablePackKey, type AvatarSelection, type PackRef } from 'aa-avatar-con
 const PREVIEW_BASE_URL = '/avatar-preview/';
 const PREVIEW_STORE_NAME = 'aa-avatar-preview-studio';
 const CURATED_STORAGE_KEY = 'ai00-x:action-studio:curated';
+/** Dev-only: replace Short_Bob's textures with the AI short-bob preview. */
+const AI_HAIR_PARAM = new URLSearchParams(window.location.search).get('hair');
+const AI_HAIR_PREVIEW = AI_HAIR_PARAM === 'ai' || AI_HAIR_PARAM === 'source';
+const AI_HAIR_TEXTURE_OVERRIDE = AI_HAIR_PARAM === 'ai';
+if (AI_HAIR_TEXTURE_OVERRIDE) {
+  (globalThis as { __AA_AVATAR_SKIP_PIXEL_DIGEST__?: boolean }).__AA_AVATAR_SKIP_PIXEL_DIGEST__ = true;
+}
+const AI_HAIR_OVERRIDE: Readonly<Record<string, string>> = {
+  'sha256:2905f30c1ca08b74c1561ca5fb004749933536ab931d40b6a178b33c5e60094f': '/hair-preview/hair-F.webp',
+  'sha256:af871e4fa55ea0653e64d90d56a1c88f379f046cbf4132fd85c1b02c13d6eaa5': '/hair-preview/hair-F.png',
+  'sha256:6acdcede875e0a8c834534855493aa3a526599d67d83f275d6204b8f15b0627d': '/hair-preview/hair-B.webp',
+  'sha256:af2d502b03265097d08b8ca55726884bb22e8ed0d090c3b938400790d286bb46': '/hair-preview/hair-B.png',
+  'sha256:bf37c78bfcb3246b703c20efa25c49aa7c5e325ca81079a8585a9d53ecda507b': '/hair-preview/hair-L.webp',
+  'sha256:10c8275fac500c385a8c302227192bd1ccf4aaf77ab54527f831579fd813bee2': '/hair-preview/hair-L.png',
+  'sha256:5c87c92177a9b286251ad87f36cb2d2059a1564ddcaf75c2239d32f43b6788b3': '/hair-preview/mask-F.png',
+  'sha256:172601b212fd060ecd362c713f860d6269fea82d12a0cfa621f1b7786d4dea8b': '/hair-preview/mask-B.png',
+  'sha256:42ab82ad187e1de5f76c069c90cab791a2a65877b0ca0ce8f98334b1733e5026': '/hair-preview/mask-L.png',
+  'sha256:44cd0707211ec41e394597d5ba0d62134568becf337089ff00fa8ef949bee124': '/hair-preview/mask-R.png',
+};
+const AI_HAIR_MESH_DIRECTIONS = ['F', 'B', 'L', 'R'] as const;
 const DIRECTIONS = [
   { id: 'F', label: '前' },
   { id: 'B', label: '后' },
@@ -144,6 +164,37 @@ export default function App() {
   const [curated, setCurated] = useState<Set<string>>(readCurated);
   const [actionStatus, setActionStatus] = useState<ActionStatus>('idle');
   const [actionMessage, setActionMessage] = useState('');
+  const [meshReady, setMeshReady] = useState(!AI_HAIR_TEXTURE_OVERRIDE);
+
+  useEffect(() => {
+    if (!AI_HAIR_TEXTURE_OVERRIDE) return;
+    let cancelled = false;
+    void Promise.all(AI_HAIR_MESH_DIRECTIONS.map(async (item) => {
+      const file = item === 'R' ? 'L' : item;
+      const response = await fetch(`/hair-preview/mesh-${file}.json`);
+      if (!response.ok) throw new Error(`Hair mesh missing: mesh-${file}.json`);
+      const value = await response.json() as { mesh?: { verts?: number[][]; tris?: number[] } };
+      const verts = value.mesh?.verts;
+      const tris = value.mesh?.tris;
+      if (!verts || !tris) throw new Error(`Hair mesh malformed: mesh-${file}.json`);
+      return [item, { verts, tris }] as const;
+    })).then((meshes) => {
+      if (cancelled) return;
+      const override: Record<string, { verts: number[][]; tris: number[] }> = {};
+      for (const [item, mesh] of meshes) {
+        override[`Hair|Short_Bob|${item}`] = mesh;
+      }
+      (globalThis as { __AA_AVATAR_MESH_OVERRIDE__?: typeof override }).__AA_AVATAR_MESH_OVERRIDE__ = override;
+      setMeshReady(true);
+    }).catch((reason: unknown) => {
+      if (cancelled) return;
+      setLoadStatus('error');
+      setLoadError(reason instanceof Error ? reason.message : String(reason));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -212,7 +263,38 @@ export default function App() {
 
   const previewSelection = useMemo<AvatarSelection | undefined>(() => {
     if (!host) return undefined;
-    return { ...host.selection, graphRevision: host.graph.graphRevision };
+    if (!AI_HAIR_PREVIEW) return { ...host.selection, graphRevision: host.graph.graphRevision };
+    const shortBob = host.catalog.nodes.find((node) => node.ref.packageId.includes('hair-short-bob'));
+    const hair = shortBob?.manifest.assets.find((asset) => asset.assetId.includes('hair-short-bob-f-'));
+    if (!hair) return { ...host.selection, graphRevision: host.graph.graphRevision };
+    return {
+      ...host.selection,
+      slots: { ...host.selection.slots, Hair: hair },
+      graphRevision: host.graph.graphRevision,
+    };
+  }, [host]);
+
+  const previewSource = useMemo(() => {
+    if (!host) return undefined;
+    if (!AI_HAIR_TEXTURE_OVERRIDE) return host.source;
+    const source = host.source;
+    return new Proxy(source, {
+      get(target, prop) {
+        if (prop === 'readBlob') {
+          return async (digest: string, signal?: AbortSignal) => {
+            const url = AI_HAIR_OVERRIDE[digest];
+            if (url) {
+              const response = await fetch(url, { signal });
+              if (!response.ok) throw new Error(`Hair preview asset missing: ${url}`);
+              return new Uint8Array(await response.arrayBuffer());
+            }
+            return target.readBlob(digest, signal);
+          };
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }) as typeof source;
   }, [host]);
 
   const toggle = useCallback((familyId: string) => {
@@ -353,11 +435,11 @@ export default function App() {
             </button>
           </div>
         )}
-        {loadStatus === 'ready' && host && previewSelection && selected && (
+        {loadStatus === 'ready' && meshReady && host && previewSource && previewSelection && selected && (
           <>
             <div className="studio__stage">
               <AvatarPreview
-                source={host.source}
+                source={previewSource}
                 selection={previewSelection}
                 direction={direction}
                 ready

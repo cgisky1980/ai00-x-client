@@ -1,18 +1,23 @@
 import { AvatarActionState, heldItemState, heldQuad, sampleHeldWithState } from './animation';
-import { completeRig, hatCenterFix, resolveNode } from './fix16';
+import { artDirOf, completeRig, expressionMesh, hatCenterFix, resolveNode } from './fix16';
 import { avatarPalette } from './coloring';
+import { PART_BIND_FIXES } from './partBindFixes';
+import { S_FACE_FIXES } from './sFaceFixes';
 import { applyMat, authoredView, matInv, matMul, sampleNumeric } from './math';
 import type {
   AffineMatrix,
+  AssetRef,
   AuthoredView,
   DeformedPart,
   Direction,
   Hand,
   LogicalViewport,
+  MeshEntry,
   PartPlan,
   RigNode,
   RuntimeDataset,
   SkinRequest,
+  Vertex,
 } from './types';
 
 export const DEFAULT_LOGICAL: LogicalViewport = { width: 64, height: 64, centerX: 32, pivotY: 32, scale: 1 };
@@ -27,6 +32,15 @@ export function logicalViewport(input?: Partial<LogicalViewport>): LogicalViewpo
     pivotY: input?.pivotY ?? height / 2,
     scale: input?.scale ?? 1,
   };
+}
+
+/** True when a style ships HairBack art for exactly one side and no front/side layer. */
+function sideOnlyHairBack(dataset: RuntimeDataset, style: string): boolean {
+  const hasFront = !!dataset.library[`HairBack|${style}|F`];
+  const hasSide = !!dataset.library[`HairBack|${style}|S`];
+  const hasLeft = !!dataset.library[`HairBack|${style}|L`];
+  const hasRight = !!dataset.library[`HairBack|${style}|R`];
+  return !hasFront && !hasSide && hasLeft !== hasRight;
 }
 
 function planNode(request: SkinRequest, node: RigNode, state: AvatarActionState, rig: RigNode[]): PartPlan | null {
@@ -45,7 +59,13 @@ function planNode(request: SkinRequest, node: RigNode, state: AvatarActionState,
     if (fix) rest = rest.map(matrix => [matrix[0], matrix[1], matrix[2] + fix, matrix[3], matrix[4], matrix[5]]);
   }
   const view = authoredView(request.look.direction);
-  const baseSort = node.node === 'HairBack' ? (view === 'F' ? -9999 : 9999) : node.sort;
+  // HairBack has two authored roles. Side-only companions (SideBraid ships
+  // just R2) are braids that hang past the body and must stay behind it.
+  // Multi-view companions (Micro_Braids, Wavy_Twin...) are the outer back-hair
+  // layer and draw above the body/hair. F always hides HairBack behind all.
+  const baseSort = node.node === 'HairBack'
+    ? (view === 'F' || (view === 'S' && sideOnlyHairBack(request.dataset, resolved.style)) ? -9999 : 9999)
+    : node.sort;
   return {
     node: node.node,
     sort: baseSort,
@@ -99,6 +119,8 @@ export interface PartBuild {
   logical: LogicalViewport;
   camera: RuntimeDataset['camera'];
   held?: RuntimeDataset['held'];
+  /** Base (non-expression) meshes for the two swappable face parts. */
+  faceBase: Map<string, { key: string; mesh: MeshEntry; asset?: AssetRef; maskAsset?: AssetRef; verts: Vertex[]; tris: number[] }>;
 }
 
 export function buildPartPlan(request: SkinRequest, suppliedState?: AvatarActionState): PartBuild {
@@ -122,6 +144,19 @@ export function buildPartPlan(request: SkinRequest, suppliedState?: AvatarAction
     for (const hand of ['R', 'L'] as const) parts.push(heldPart(hand, request.dataset.held.socket.sort[view][hand]));
   }
   parts.sort((a, b) => a.sort - b.sort || (a.node < b.node ? -1 : a.node > b.node ? 1 : 0));
+  const faceBase: PartBuild['faceBase'] = new Map();
+  for (const part of parts) {
+    if (part.node !== 'EyesSprite' && part.node !== 'MouthSprite') continue;
+    if (!part.mesh) continue;
+    faceBase.set(part.node, {
+      key: part.key,
+      mesh: part.mesh,
+      asset: part.asset,
+      maskAsset: part.maskAsset,
+      verts: part.verts,
+      tris: part.tris,
+    });
+  }
   return {
     parts,
     view,
@@ -130,6 +165,7 @@ export function buildPartPlan(request: SkinRequest, suppliedState?: AvatarAction
     logical: logicalViewport(request.logical),
     camera: request.dataset.camera,
     held: request.dataset.held,
+    faceBase,
   };
 }
 
@@ -141,9 +177,12 @@ export function samplePartSkins(
 ): Record<Hand, number> {
   const held = request.dataset.held;
   const snapshot = build.state.snapshot;
+  const expression = build.state.faceExpression();
   const clipName = snapshot.clipName ?? (snapshot.usingIdleFallback ? 'Idle' : null);
   const ids = heldItemState(held, clipName, snapshot.time, build.view);
+  const deformTracks = build.state.deformSample();
   for (const part of build.parts) {
+    part.deform = undefined;
     if (part.held) {
       const sample = sampleHeldWithState(request, part, pose, build.state, ids);
       if (!sample) continue;
@@ -153,27 +192,66 @@ export function samplePartSkins(
       part.flipY = sample.flipY;
       part.heldOn = !!sample.id && !!pose[`HandSprite_${part.hand}`]?.length && sample.gate > 0.5;
       if (sample.direction) {
-        part.verts = heldQuad(sample.direction);
+        part.verts = heldQuad(sample.direction, held?.ppu ?? 1);
         part.asset = sample.direction.asset;
         part.key = sample.direction.img;
       }
       if (part.heldOn) part.skin = sample.skin;
       continue;
     }
+    if (part.node === 'EyesSprite' || part.node === 'MouthSprite') {
+      const base = build.faceBase.get(part.node);
+      if (base) {
+        part.key = base.key;
+        part.mesh = base.mesh;
+        part.asset = base.asset;
+        part.maskAsset = base.maskAsset;
+        part.verts = base.verts;
+        part.tris = base.tris;
+        const style = part.node === 'EyesSprite' ? expression?.eyes : expression?.mouth;
+        if (style) {
+          const hit = expressionMesh(request.dataset, style, artDirOf(request.look.direction));
+          if (hit) {
+            part.key = hit.key;
+            part.mesh = hit.entry;
+            part.asset = hit.entry.asset;
+            part.maskAsset = hit.entry.maskAsset;
+            part.verts = hit.entry.verts;
+            part.tris = hit.entry.tris;
+          }
+        }
+      }
+    }
+    const deform = deformTracks?.get(part.key);
+    if (deform && deform.length === part.verts.length * 2) part.deform = deform;
     const matrices = pose[part.node];
     if (!matrices && part.anchor) {
       const animated = pose[part.anchor.node]?.[0];
       if (animated) {
         part.skin = [matMul(matMul(animated, matInv(part.anchor.rest)), part.rest[0])];
+        const faceFix = build.view === 'S' ? S_FACE_FIXES[part.node] : undefined;
+        if (faceFix) part.skin = [matMul(part.skin[0], faceFix)];
         continue;
       }
     }
     part.skin = matrices ?? part.rest;
+    // Each sprite stores its own bind pose; paper-doll only kept one reference
+    // set per rig node. Map the style's bind pose back onto the reference so
+    // every part sits where the original game renders it, in every view.
+    const bindFix = PART_BIND_FIXES[`${build.view}|${part.node}|${part.style ?? ''}`];
+    if (bindFix) {
+      part.skin = part.skin.map((matrix, index) => bindFix[index] ? matMul(matrix, bindFix[index]) : matrix);
+    }
     // The authored back-view barefoot texture sits 0.01 world units below the leg.
     // Match the source renderer's explicit seam correction; never move other shoes/views.
     if (build.view === 'B' && part.slot === 'Shoes' && part.style === 'Barefoot' && /^Shoe/.test(part.node)) {
       part.skin = part.skin.map(matrix => [matrix[0], matrix[1], matrix[2], matrix[3], matrix[4], matrix[5] + 0.01]);
     }
+    // SideView facial sockets are authored under bn_head/FaceSocket; the layout
+    // source lost that relative offset for these nodes. Generated from the
+    // original Fake_Player prefab, applied after per-style bind corrections.
+    const faceFix = build.view === 'S' ? S_FACE_FIXES[part.node] : undefined;
+    if (faceFix) part.skin = part.skin.map(matrix => matMul(matrix, faceFix));
     const value = sampleNumeric(held?.bodySorts?.[clipName ?? '']?.[build.view]?.[part.node], snapshot.time, snapshot.duration);
     part.sort = value === null ? part.baseSort : Math.round(value);
   }
@@ -232,6 +310,11 @@ export function mirrorAroundCenter(x: number, centerX: number): number {
   return 2 * centerX - x;
 }
 
+/** Projects a node-space point to logical pixels; mirrors only when the caller asks. */
+export function projectPoint(worldX: number, worldY: number, viewport: LogicalViewport, camera: RuntimeDataset['camera']): [number, number] {
+  return project(worldX, worldY, viewport, camera);
+}
+
 interface DeformContext {
   logical: LogicalViewport;
   camera: RuntimeDataset['camera'];
@@ -247,8 +330,12 @@ function deformUnchecked(part: PartPlan, build: DeformContext): Float32Array {
   if (part.skin.length === 0) throw new Error(`Part ${part.node} has no skin matrices`);
   part.verts.forEach((vertex, index) => {
     if (vertex.length < 10) throw new Error(`Part ${part.node} has an invalid weighted vertex`);
-    let x = part.flipX ? -vertex[0] : vertex[0];
-    let y = part.flipY ? -vertex[1] : vertex[1];
+    const offsetX = part.deform ? part.deform[index * 2] : 0;
+    const offsetY = part.deform ? part.deform[index * 2 + 1] : 0;
+    let x = vertex[0] + offsetX;
+    let y = vertex[1] + offsetY;
+    if (part.flipX) x = -x;
+    if (part.flipY) y = -y;
     if (radians) {
       const rotatedX = x * cosine - y * sine;
       y = x * sine + y * cosine;
@@ -297,11 +384,29 @@ export function deformPart(
 }
 
 export function skinRequestFrame(request: SkinRequest, state?: AvatarActionState): DeformedPart[] {
+  return buildSkinFrame(request, state).deformed;
+}
+
+/** One synchronous frame shared by the renderer and the animation editor. */
+export function buildSkinFrame(
+  request: SkinRequest,
+  state?: AvatarActionState,
+  overrides?: { verts?: (key: string) => Vertex[] | undefined },
+): { build: PartBuild; deformed: DeformedPart[] } {
   const build = buildPartPlan(request, state);
+  if (overrides?.verts) {
+    for (const part of build.parts) {
+      const verts = overrides.verts(part.key);
+      if (verts && verts.length === part.verts.length) part.verts = verts;
+    }
+  }
   const pose = build.state.pose(build.view, request.dataset.idle);
   samplePartSkins(request, build, pose);
-  return build.parts.map((part, index) => ({
-    ...deformPart(part, build.logical, build.direction, build.camera),
-    zIndex: part.sort * 100 + index,
-  }));
+  return {
+    build,
+    deformed: build.parts.map((part, index) => ({
+      ...deformPart(part, build.logical, build.direction, build.camera),
+      zIndex: part.sort * 100 + index,
+    })),
+  };
 }

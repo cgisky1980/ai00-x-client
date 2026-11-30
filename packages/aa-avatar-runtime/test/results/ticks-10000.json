@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "ticks": 10000,
+  "elapsedMS": 44608.09999990463,
+  "initialCache": {
+    "textureCount": 19,
+    "textureUsageBytes": 1471736
+  },
+  "finalCache": {
+    "textureCount": 19,
+    "textureUsageBytes": 1471736
+  },
+  "cacheStable": true,
+  "geometryMatchesFreshReplay": true
+}

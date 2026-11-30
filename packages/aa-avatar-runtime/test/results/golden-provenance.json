@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-27",
+  "frozenSource": {
+    "root": "C:/baidunetdiskdownload/XD10425/Little Sim World/paper-doll",
+    "whitelist": "client/packages/aa-avatar-packs/reports/source-whitelist.json",
+    "checkedFiles": 8530,
+    "changedFiles": 0,
+    "missingFiles": 0,
+    "meshFullAppJs": {
+      "bytes": 92296,
+      "sha256": "df953e3a7a5b117ede1d8a1ff3ad8641e1e93577552a09ffe280a8940a532f1a"
+    },
+    "meshFullHtml": {
+      "bytes": 7701,
+      "sha256": "04b08ad8b549dac36d60fc539f5f363d0891f5d2ab4275b3b6d82c5772b4d8be"
+    },
+    "pixiBundle": {
+      "version": "7.4.3",
+      "bytes": 456150,
+      "sha256": "712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6"
+    }
+  },
+  "goldenCaptureEnvironment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "currentQoderBrowserEnvironment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) QoderCN/0.5.17 Chrome/150.0.7871.250 Electron/43.8.4 Safari/537.36",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2080 Ti (0x00001E07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)"
+  },
+  "recapture": {
+    "action": "Idle",
+    "phase": "Loop",
+    "time": 0.5,
+    "resetLook": true,
+    "scale": 1,
+    "alignment": "reset",
+    "background": "transparent",
+    "decorativeBackgroundHidden": true,
+    "logicalCanvas": {
+      "width": 700,
+      "height": 1000
+    },
+    "frames": [
+      {
+        "direction": "F",
+        "path": "source-chrome-recapture-f-t0.5.png",
+        "sha256": "sha256:de8f263df1cf7855b98877e9d0fb91fb65078f2cfac6e48ea652a9b69a2feea3",
+        "matchesGolden": true
+      },
+      {
+        "direction": "B",
+        "path": "source-chrome-recapture-b-t0.5.png",
+        "sha256": "sha256:8ea2871daa24b6cf2fa1ffc93fd0a418584f1006d07add34667e8b7ca4acafbb",
+        "matchesGolden": true
+      },
+      {
+        "direction": "L",
+        "path": "source-chrome-recapture-l-t0.5.png",
+        "sha256": "sha256:23a499670233ed969834d0fcacc7eb55f4a94258118187075b50f9b217fdc611",
+        "matchesGolden": true
+      },
+      {
+        "direction": "R",
+        "path": "source-chrome-recapture-r-t0.5.png",
+        "sha256": "sha256:934594cb176c218bfb27b2a21432a138e19b3fba27f7aee11897b39b931faf90",
+        "matchesGolden": true
+      }
+    ]
+  },
+  "conclusion": "The frozen Source and all 8,530 whitelisted data/assets are unchanged. The original golden is reproducible byte-for-byte in HeadlessChrome 157 with SwiftShader. Cross-browser comparisons against the Qoder Electron/NVIDIA D3D11 capture are diagnostic only and must not replace the golden assertion."
+}

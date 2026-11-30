@@ -62,6 +62,8 @@ export function AvatarPreview({
   const sessionRef = useRef<InstalledAvatarSession | undefined>(undefined);
   const directionRef = useRef(direction);
   directionRef.current = direction;
+  const actionRef = useRef({ name: actionName, phase: actionPhase });
+  actionRef.current = { name: actionName, phase: actionPhase };
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -101,7 +103,7 @@ export function AvatarPreview({
       try {
         // setLook keeps the last committed frame visible until the requested
         // view/color textures are ready, and reuses this session's texture cache.
-        await session.renderer.setLook(latest, 'Idle', 'Loop');
+        await session.renderer.setLook(latest, actionRef.current.name ?? 'Idle', actionRef.current.phase ?? 'Loop');
         if (sessionRef.current === session && !session.renderer.isDestroyed) {
           session.look = latest;
         }
@@ -229,12 +231,18 @@ export function AvatarPreview({
     if (!switchActionInPlace || !actionName) return;
     const session = sessionRef.current;
     if (!session || session.renderer.isDestroyed) return;
-    void session.renderer.setAction(actionName, actionPhase).catch((error: unknown) => {
+    const parsed = selectionJson ? validateAvatarSelection(JSON.parse(selectionJson) as unknown) : undefined;
+    // Commit look + action together: setAction() reuses the previous request, so
+    // a direction change racing it would otherwise fall back to Idle.
+    const look = parsed?.ok ? session.resolveLook(parsed.value, direction) : session.look;
+    void session.renderer.setLook(look, actionName, actionPhase).then(() => {
+      if (sessionRef.current === session && !session.renderer.isDestroyed) session.look = look;
+    }).catch((error: unknown) => {
       if (sessionRef.current !== session || session.renderer.isDestroyed) return;
       setStatus('error');
       onErrorRef.current?.(error);
     });
-  }, [switchActionInPlace, actionName, actionPhase, playToken, sessionReady]);
+  }, [switchActionInPlace, actionName, actionPhase, playToken, sessionReady, direction, selectionJson]);
 
   return <div ref={mountRef} className="aa-avatar-host__preview" data-status={status} aria-busy={status === 'loading'} />;
 }

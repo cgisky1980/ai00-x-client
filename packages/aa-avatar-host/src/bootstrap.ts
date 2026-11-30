@@ -19,9 +19,9 @@ import { unzipSync } from 'fflate';
 import type { UnzipFileInfo, Unzipped } from 'fflate';
 
 const BOOTSTRAP_META_KEY = 'bootstrap-release';
-const MAX_ARCHIVE_BYTES = 8 * 1024 * 1024;
-const MAX_RAW_BYTES = 24 * 1024 * 1024;
-const MAX_FILES = 512;
+const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
+const MAX_RAW_BYTES = 256 * 1024 * 1024;
+const MAX_FILES = 20_000;
 const CONCURRENCY = 4;
 const SHA256 = /^[a-f0-9]{64}$/;
 

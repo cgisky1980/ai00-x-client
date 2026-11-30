@@ -26,6 +26,7 @@ import {
   type PackRef,
 } from 'aa-avatar-contracts';
 import { archiveBootstrap } from '../src/validate';
+import { addCuratedProps } from './curated-props';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const clientRoot = path.resolve(packageRoot, '..', '..');
@@ -72,6 +73,10 @@ for (const family of curated.actions ?? []) {
   if (!entry) throw new Error(`Registry entry missing for ${manifest.package.packageId}`);
   entry.bootstrap = true;
 }
+
+// Curated props are authored in-pack; add them before Idle's dependency seal.
+const propRefs = await addCuratedProps({ outputDir: mergeDir, bootstrap, registry });
+addedRefs.push(...propRefs);
 
 const hasRef = (list: PackRef[], ref: PackRef) => list.some((item) => stablePackKey(item) === stablePackKey(ref));
 const upsert = (list: PackRef[], ref: PackRef) => {

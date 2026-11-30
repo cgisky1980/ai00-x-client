@@ -1,0 +1,15 @@
+{
+  "datasetsEqual": true,
+  "commonDigest": "sha256:0146963dbacbdf204274f81138c04d001fa6349108d02a4062299c081997b7a1",
+  "legacyDigest": "sha256:0146963dbacbdf204274f81138c04d001fa6349108d02a4062299c081997b7a1",
+  "looksEqual": true,
+  "comparison": {
+    "width": 700,
+    "height": 1000,
+    "differentPixels": 0,
+    "visibleUnion": 88011,
+    "differentRatio": 0,
+    "maxChannelDelta": 0,
+    "meanChannelDelta": 0
+  }
+}

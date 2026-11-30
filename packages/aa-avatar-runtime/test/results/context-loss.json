@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "wasLost": true,
+  "restored": true,
+  "textureCountBefore": 19,
+  "textureCountAfter": 19,
+  "textureUsageBefore": 1471736,
+  "textureUsageAfter": 1471736,
+  "comparison": {
+    "width": 700,
+    "height": 1000,
+    "differentPixels": 0,
+    "visibleUnion": 700000,
+    "differentRatio": 0,
+    "maxChannelDelta": 0,
+    "meanChannelDelta": 0
+  }
+}

@@ -1,0 +1,54 @@
+loader aa-avatar browser verification
+Date: 2026-11-27
+Browser: Qoder browser-use (Electron 43.8.4)
+Production page under test: client/src/loader-ui/src/components/AvatarProfileSetup.tsx and client/src/loader-ui/src/pages/Home.tsx
+
+[profile setup]
+- direction buttons: F, B, L, R
+- preset skin buttons: #F6D9C0, #EEC3A3, #DCAA83, #C68D63, #A86D47, #82503A, #5D3729
+- input[type=color]: 0
+- free HEX input: 0
+- canvas: 512x512 backing, 418x418 CSS, connected=true
+- direction switch B -> L -> R: same canvas DOM object, childList mutations=0, pressed=R
+- default color: clears Arm override, displays source color
+- selected color: Arm=#DCAA83
+
+[atomic save]
+- PATCH count: 1
+- PATCH keys: avatarData, avatarGraph, avatarSnapshot, expectedAvatarRevision, nickname
+- expectedAvatarRevision: 7
+- saved avatarRevision: 8
+- saved avatarSetupRequired: false
+- saved nickname: 头像验收员
+- snapshot bytes: 1490
+- snapshot header: RIFF / WEBP / VP8L / signature=47
+- snapshot dimensions: 128x128
+- snapshot alpha: true
+
+[Home gate: profile GET 500]
+- message: 无法读取会员资料，请重试。
+- retry button: true
+- avatar editor: false
+- enter button: false
+- open_overlay_force calls: 0
+
+[Home gate: avatarSetupRequired=true]
+- avatar editor: true
+- enter button: false
+- input[type=color]: 0
+- open_overlay_force calls: 0
+
+[Home gate: avatarSetupRequired=false + initialized]
+- server snapshot image: true
+- avatar editor: false
+- auto-enter text: 打开主应用...
+- open_overlay_force calls: 1
+
+[console]
+- application errors: 0
+- application warnings: 0
+- expected messages only: Vite connect, React DevTools info, HomePage dev-mode model-check log
+
+[limitations]
+- Tauri invoke and profile API were mocked in the browser harness.
+- This verifies the real component/transaction/gate logic, not a live authenticated server or packaged desktop application.

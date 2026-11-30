@@ -34,6 +34,8 @@ export interface AvatarEditorCatalog {
   packMetadata?: Readonly<Record<string, unknown>>;
   /** Digest-verified core-rig slot metadata keyed by runtime slot id. */
   slots?: Readonly<Record<string, AvatarEditorSlotMeta>>;
+  /** Optional picker thumbnails keyed by style id (stable asset key). */
+  thumbnails?: Readonly<Record<string, string>>;
 }
 
 export interface AvatarEditorStyleOption {

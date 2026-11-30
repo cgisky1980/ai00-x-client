@@ -98,6 +98,21 @@ export interface ActionDefinition {
   name: string;
   clips: ActionClipMeta[];
 }
+export interface DeformTrack {
+  /** Resolved mesh key (`PartPlan.key`, e.g. `Bottom|Shorts_Baggy|F`). */
+  mesh: string;
+  /** Authored vertex count; applied only when it matches the rendered mesh exactly. */
+  v: number;
+  /** Optional topology signature for cross-style retarget validation. */
+  sig?: string;
+  /** Sparse samples in seconds; `o` is a flat [dx, dy, ...] array with v*2 entries. */
+  k: Array<{ t: number; o: number[] }>;
+}
+
+export interface DeformTracksDocument {
+  version: 1;
+  tracks: DeformTrack[];
+}
 export interface BakedClip {
   /** Authored view. */
   v: AuthoredView;
@@ -105,6 +120,8 @@ export interface BakedClip {
   d: number;
   /** Sparse int16 little-endian base64 frames, or already decoded JSON frames. */
   f: Array<string | Record<string, AffineMatrix[]>>;
+  /** Optional per-mesh vertex deformation sharing the clip clock. */
+  dt?: DeformTracksDocument;
 }
 export interface AnimationSpec {
   views: Record<AuthoredView, { n: string[]; k: number[] }>;
@@ -128,7 +145,7 @@ export interface HeldDataset {
   ppu: number;
   viewmap: Record<AuthoredView, ArtDirection>;
   socket: { offset: readonly [number, number]; sort: Record<AuthoredView, Record<Hand, number>> };
-  items: Record<string, { name: string; dirs: Partial<Record<ArtDirection, HeldItemDirection>> }>;
+  items: Record<string, { name: string; dirs: Partial<Record<ArtDirection, HeldItemDirection>>; forceVisible?: boolean; sort?: number }>;
   events: Record<string, Array<[number, Hand, number]>>;
   pre?: Record<string, string[]>;
   seed?: Record<string, Array<[Hand, number]> | Partial<Record<AuthoredView, Array<[Hand, number]>>>>;
@@ -159,6 +176,8 @@ export interface PartPlan {
   tris: number[];
   rest: AffineMatrix[];
   skin: AffineMatrix[];
+  /** Local-space per-vertex offsets sampled from the active clip, if any. */
+  deform?: Float32Array;
   anchor?: { node: string; rest: AffineMatrix };
   flipX: boolean; flipY: boolean; rot: number;
   held?: boolean;
@@ -210,6 +229,8 @@ export interface RendererOptions {
   height?: number;
   /** Integer CSS display scale. The backing canvas stays logical-sized for crisp nearest-neighbour enlargement. */
   scale?: number;
+  /** Scene zoom inside the logical viewport (1 = authored camera scale). Preview-only; snapshots keep 1. */
+  zoom?: number;
   resolution?: number;
   background?: number;
   backgroundAlpha?: number;
@@ -231,4 +252,6 @@ export interface RendererSnapshotOptions {
   scale?: number;
   type?: 'image/png' | 'image/webp';
   quality?: number;
+  /** Crop to the head (HeadSprite/HairSprite/HatSprite bounds) with 4x supersampling. Requires square dimensions. */
+  portrait?: boolean;
 }

@@ -48,7 +48,7 @@ function staticVp8lFixture(): Blob {
 }
 
 describe('installed avatar profile transaction', () => {
-  test('commits selection, exact graph, lossless snapshot and revision together', async () => {
+  test('commits selection, lossless snapshot and revision together', async () => {
     const blob = staticVp8lFixture();
     const commit = vi.fn(async (_patch: AvatarProfilePatch) => response);
     const result = await saveInstalledAvatar(source, selection, {
@@ -62,7 +62,7 @@ describe('installed avatar profile transaction', () => {
     const [patch, signal] = commit.mock.calls[0];
     expect(patch.expectedAvatarRevision).toBe(7);
     expect(patch.avatarData).toEqual(selection);
-    expect(patch.avatarGraph).toEqual(graph);
+    expect(patch.avatarGraph).toBeUndefined();
     expect(patch.avatarSnapshot).toMatch(/^data:image\/webp;base64,/);
     expect(signal).toBeUndefined();
     expect(result.record.snapshot.digest).toBe(`sha256:${sha256Hex(new Uint8Array(await blob.arrayBuffer()))}`);

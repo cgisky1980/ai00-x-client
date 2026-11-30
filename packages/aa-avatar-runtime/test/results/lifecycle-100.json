@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "count": 100,
+  "elapsedMS": 50225.90000009537,
+  "final": {
+    "index": 99,
+    "textureCount": 0,
+    "textureUsageBytes": 0
+  },
+  "failures": []
+}

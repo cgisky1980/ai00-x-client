@@ -1,0 +1,172 @@
+{
+  "decoder": "image-data",
+  "pngOnly": false,
+  "capture": "canvas-toBlob",
+  "ok": false,
+  "results": [
+    {
+      "direction": "F",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 87976,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 87976,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobDifferenceSamples": [],
+      "alphaBounds": {
+        "minX": 221,
+        "minY": 271,
+        "maxX": 478,
+        "maxY": 781,
+        "count": 87976
+      }
+    },
+    {
+      "direction": "B",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 88805,
+        "differentRatio": 0.000011260627216935984,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000008445470412701988
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 88805,
+        "differentRatio": 0.000011260627216935984,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.000008445470412701988
+      },
+      "blobDifferenceSamples": [
+        {
+          "x": 342,
+          "y": 692,
+          "rgba": [
+            192,
+            168,
+            28,
+            254
+          ],
+          "expectedRgba": [
+            193,
+            169,
+            29,
+            254
+          ],
+          "delta": [
+            -1,
+            -1,
+            -1,
+            0
+          ],
+          "maxDelta": 1
+        }
+      ],
+      "alphaBounds": {
+        "minX": 222,
+        "minY": 267,
+        "maxX": 479,
+        "maxY": 780,
+        "count": 88805
+      }
+    },
+    {
+      "direction": "L",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 71743,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 0,
+        "visibleUnion": 71743,
+        "differentRatio": 0,
+        "maxChannelDelta": 0,
+        "meanChannelDelta": 0
+      },
+      "blobDifferenceSamples": [],
+      "alphaBounds": {
+        "minX": 240,
+        "minY": 275,
+        "maxX": 455,
+        "maxY": 781,
+        "count": 71743
+      }
+    },
+    {
+      "direction": "R",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 71730,
+        "differentRatio": 0.000013941168269901018,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.0000034852920674752545
+      },
+      "blobComparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 1,
+        "visibleUnion": 71730,
+        "differentRatio": 0.000013941168269901018,
+        "maxChannelDelta": 1,
+        "meanChannelDelta": 0.0000034852920674752545
+      },
+      "blobDifferenceSamples": [
+        {
+          "x": 281,
+          "y": 646,
+          "rgba": [
+            0,
+            0,
+            0,
+            206
+          ],
+          "expectedRgba": [
+            0,
+            0,
+            0,
+            205
+          ],
+          "delta": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "maxDelta": 1
+        }
+      ],
+      "alphaBounds": {
+        "minX": 244,
+        "minY": 275,
+        "maxX": 459,
+        "maxY": 781,
+        "count": 71730
+      }
+    }
+  ]
+}

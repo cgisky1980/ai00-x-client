@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "environment": {
+    "ready": true,
+    "status": "initializing Pixi F",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36"
+  },
+  "checks": [
+    {
+      "file": "production-sampling-64.json",
+      "ok": true,
+      "returnedOk": true,
+      "sha256": "sha256:44c29f505e8d0b5a93bc3659cececde2c067d7e342eb6c6bec43cb04907eb49f"
+    },
+    {
+      "file": "assembly-ab-f.json",
+      "ok": true,
+      "returnedOk": true,
+      "sha256": "sha256:5437e94d9ce7cc9cea1e88757ed65ceffee92a183358936faa328ea628f63342"
+    },
+    {
+      "file": "ticks-10000.json",
+      "ok": true,
+      "returnedOk": true,
+      "sha256": "sha256:949c39cd2228e4e2883ed1d2b5a62e323ef4319bfc836ce625649baa41c6ef0a"
+    },
+    {
+      "file": "lifecycle-100.json",
+      "ok": true,
+      "returnedOk": true,
+      "sha256": "sha256:d453afecd98dbfb6613a5d6908f7f057b75e19179320b9950e0fb0a27b9d7881"
+    },
+    {
+      "file": "context-loss.json",
+      "ok": true,
+      "returnedOk": true,
+      "sha256": "sha256:aaef5df0a831bbc0a03a4be8babf06bb316d3e8dd78c9d80102ac753ab4cecd6"
+    }
+  ]
+}

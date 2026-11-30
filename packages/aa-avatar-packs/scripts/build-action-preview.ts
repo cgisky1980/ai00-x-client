@@ -24,6 +24,7 @@ import {
   type PackRef,
 } from 'aa-avatar-contracts';
 import { archiveBootstrap } from '../src/validate';
+import { addCuratedProps } from './curated-props';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const clientRoot = path.resolve(packageRoot, '..', '..');
@@ -297,10 +298,11 @@ const idleEntry = registry.packs.find((entry) => /\/idle-[0-9a-f]+$/.test(entry.
 if (!idleEntry) throw new Error('Registry is missing the Idle action family');
 const idleManifestPath = path.join(outDir, idleEntry.path);
 const idleManifest = JSON.parse(readFileSync(idleManifestPath, 'utf8')) as PackManifest;
+const propRefs = await addCuratedProps({ outputDir: outDir, bootstrap, registry });
 const actionRefs = [...kept.values()]
   .filter((manifest) => manifest.type === 'action-family' && !/\/idle-[0-9a-f]+$/.test(manifest.package.packageId))
   .map((manifest) => manifest.package);
-for (const ref of actionRefs) {
+for (const ref of [...actionRefs, ...propRefs]) {
   if (!idleManifest.dependencies.some((dependency) => dependency.packageId === ref.packageId)) {
     idleManifest.dependencies.push({ packageId: ref.packageId, range: ref.version });
   }

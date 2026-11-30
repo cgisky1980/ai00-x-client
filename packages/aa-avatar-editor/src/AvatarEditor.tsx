@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, label } from '@ai00-x/design-system';
+import { Button, Popover, PopoverContent, PopoverTrigger, label } from '@ai00-x/design-system';
 import { stableAssetKey, stablePackKey, validateAvatarSelection } from 'aa-avatar-contracts';
 import type { AvatarSelection, ClipDirection } from 'aa-avatar-contracts';
 import {
   AVATAR_EDITOR_DIRECTIONS,
-  AVATAR_EDITOR_SKIN_COVERAGE,
-  avatarEditorColorFields,
-  avatarEditorColorFieldsInCategory,
+  AVATAR_EDITOR_SKIN_SLOT,
+  AVATAR_EDITOR_COLOR_PALETTES,
+  avatarEditorColorFieldsForSlot,
   avatarEditorColorPalette,
+  avatarEditorSkinColor,
   createSaveModel,
   directionForPreviewKey,
   getAvatarSaveReadiness,
   removeAvatarStyle,
   resetAvatarColorChannel,
+  resetAvatarSkinColor,
   selectAvatarAction,
   selectAvatarStyle,
   setAvatarColorChannel,
+  setAvatarSkinColor,
 } from './logic';
 import type {
   AvatarEditorActionOption,
@@ -43,9 +46,17 @@ export interface AvatarEditorProps {
   compact?: boolean;
   /** The host owns Pixi/canvas lifecycle and renders the controlled preview. */
   renderPreview: (props: AvatarPreviewProps) => ReactNode;
+  /** Optional content above the preview inside the preview column (e.g. a nickname field). */
+  previewHeader?: ReactNode;
 }
 
 const ACTIONS_CATEGORY = '__actions__';
+const SLOT_GLYPHS = new Set(['Head', 'Eyes', 'Mouth', 'Hair', 'FacialHair', 'Blush']);
+/** Bundled default-look shorts are authored yellow/blue; the product default is white. */
+const DEFAULT_BOTTOM_STYLE = 'Shorts_Baggy';
+const WHITE = '#FFFFFF';
+/** Required slots whose leading card restores the rig default instead of removing the part. */
+const RESTORE_DEFAULT_SLOTS = new Set(['Head', 'Eyes', 'Mouth']);
 const DIRECTION_LABELS: Readonly<Record<ClipDirection, string>> = {
   F: '前',
   B: '后',
@@ -59,31 +70,12 @@ const actionIdentity = (action: AvatarEditorActionOption) => action.id;
 function CategoryIcon({ id }: { id: string }) {
   const shape = (() => {
     switch (id) {
-      case 'skin':
+      case 'appearance':
         return (
           <>
-            <circle cx="12" cy="5" r="1" />
-            <path d="m9 20 3-6 3 6" />
-            <path d="m6 8 6 2 6-2" />
-            <path d="M12 10v4" />
-          </>
-        );
-      case 'face':
-        return (
-          <>
-            <circle cx="12" cy="12" r="10" />
-            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-            <path d="M9 9h.01M15 9h.01" />
-          </>
-        );
-      case 'hair':
-        return (
-          <>
-            <circle cx="6" cy="6" r="3" />
-            <path d="M8.12 8.12 12 12" />
-            <path d="M20 4 8.12 15.88" />
-            <circle cx="6" cy="18" r="3" />
-            <path d="M14.8 14.8 20 20" />
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2" />
+            <path d="M9 9.5h.01M15 9.5h.01" />
           </>
         );
       case 'outfit':
@@ -137,40 +129,183 @@ function CategoryIcon({ id }: { id: string }) {
   );
 }
 
-function ColorField({ field, value, defaultValue, dualColor, palette, disabled, onSelect, onReset }: {
+/** Picker-row glyph per appearance slot; thumbnails stay for slots without a glyph. */
+function SlotGlyph({ slot }: { slot: string }) {
+  const shape = (() => {
+    switch (slot) {
+      case 'Head':
+        return (
+          <>
+            <path d="M12 3c4.4 0 7 3.2 7 7.6 0 4.9-3.1 9.4-7 9.4s-7-4.5-7-9.4C5 6.2 7.6 3 12 3Z" />
+            <path d="M9.2 10.2h.01M14.8 10.2h.01" />
+          </>
+        );
+      case 'Eyes':
+        return (
+          <>
+            <path d="M2.5 12S6 6.8 12 6.8 21.5 12 21.5 12 18 17.2 12 17.2 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="2.6" />
+          </>
+        );
+      case 'Mouth':
+        return (
+          <>
+            <path d="M3.5 11.5c2.4-1.9 5.4-2.9 8.5-2.9s6.1 1 8.5 2.9c-2.4 3.5-5.4 5.2-8.5 5.2s-6.1-1.7-8.5-5.2Z" />
+            <path d="M7.5 11.5c1.4.9 2.9 1.4 4.5 1.4s3.1-.5 4.5-1.4" />
+          </>
+        );
+      case 'Hair':
+        return (
+          <>
+            <path d="M4 4v5.5A2.5 2.5 0 0 0 6.5 12h11a2.5 2.5 0 0 0 2.5-2.5V4" />
+            <path d="M7 12v8M10.5 12v8M14 12v5M17.5 12v8" />
+          </>
+        );
+      case 'FacialHair':
+        return (
+          <path d="M4 14.2c0-1.9 1.7-3 3.5-2.2 1.4.6 2.5 1.7 4.5 1.7s3.1-1.1 4.5-1.7c1.8-.8 3.5.3 3.5 2.2 0 2.8-2.2 4.4-4.3 3.6-1.5-.6-2.4-1.6-3.7-1.6s-2.2 1-3.7 1.6C6.2 18.6 4 17 4 14.2Z" />
+        );
+      case 'Blush':
+        return (
+          <>
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="8" cy="13.5" r="1.6" />
+            <circle cx="16" cy="13.5" r="1.6" />
+          </>
+        );
+      default:
+        return undefined;
+    }
+  })();
+  if (!shape) return null;
+  return (
+    <svg
+      className="aa-avatar-editor__part-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {shape}
+    </svg>
+  );
+}
+
+interface HsvColor {
+  h: number;
+  s: number;
+  v: number;
+}
+
+function hexToHsv(hex: string): HsvColor {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return { h: 0, s: 0, v: 1 };
+  const value = Number.parseInt(match[1], 16);
+  const r = ((value >> 16) & 0xff) / 255;
+  const g = ((value >> 8) & 0xff) / 255;
+  const b = (value & 0xff) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let h = 0;
+  if (delta !== 0) {
+    if (max === r) h = ((g - b) / delta) % 6;
+    else if (max === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  return { h, s: max === 0 ? 0 : delta / max, v: max };
+}
+
+function hsvToHex({ h, s, v }: HsvColor): string {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0]
+    : h < 120 ? [x, c, 0]
+      : h < 180 ? [0, c, x]
+        : h < 240 ? [0, x, c]
+          : h < 300 ? [x, 0, c]
+            : [c, 0, x];
+  const channel = (value: number) => Math.round((value + m) * 255).toString(16).padStart(2, '0').toUpperCase();
+  return `#${channel(r)}${channel(g)}${channel(b)}`;
+}
+
+function ColorField({ field, value, dualColor, palette, disabled, bare = false, allowCustom = false, slotLabel, onSelect, onReset }: {
   field: AvatarEditorColorField;
   value?: string;
-  defaultValue?: string;
   dualColor: boolean;
   palette: readonly string[];
   disabled: boolean;
+  bare?: boolean;
+  /** Non-skin channels additionally accept an arbitrary colour from a popover picker. */
+  allowCustom?: boolean;
+  /** Authored Chinese slot name shown when several channels share one row. */
+  slotLabel?: string;
   onSelect: (color: string) => void;
   onReset: () => void;
 }) {
-  const id = useId();
   const colorKey = field.key;
   // Previously stored custom colors remain visible and selectable, but new
   // colors can only be chosen from the authored button palette.
   const colors = value && !palette.includes(value) ? [value, ...palette] : palette;
-  const baseLabel = colorKey === 'Arm' ? label('avatarEditor.skinColor', '肤色') : colorKey;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [customColor, setCustomColor] = useState((value ?? palette[0] ?? '#FFFFFF').toUpperCase());
+  const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(customColor));
+  const svRef = useRef<HTMLDivElement>(null);
+  const hueRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const next = (value ?? palette[0] ?? '#FFFFFF').toUpperCase();
+    setCustomColor(next);
+    setHsv(hexToHsv(next));
+  }, [pickerOpen, value, palette]);
+  const applyHsv = (next: HsvColor) => {
+    const hex = hsvToHex(next);
+    setHsv(next);
+    setCustomColor(hex);
+    onSelect(hex);
+  };
+  const updateSv = (clientX: number, clientY: number) => {
+    const rect = svRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const s = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+    const v = 1 - Math.min(Math.max((clientY - rect.top) / rect.height, 0), 1);
+    applyHsv({ ...hsv, s, v });
+  };
+  const updateHue = (clientX: number) => {
+    const rect = hueRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return;
+    const h = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1) * 360;
+    applyHsv({ ...hsv, h });
+  };
+  const baseLabel = colorKey === 'Arm' ? label('avatarEditor.skinColor', '肤色') : slotLabel ?? colorKey;
   const channelLabel = field.channel === 'secondary'
     ? label('avatarEditor.secondaryColor', '第二色')
     : dualColor ? label('avatarEditor.primaryColor', '第一色') : undefined;
-  const displayLabel = channelLabel ? `${baseLabel} · ${channelLabel}` : baseLabel;
+  const displayLabel = channelLabel ?? baseLabel;
   return (
-    <fieldset className="aa-avatar-editor__field" disabled={disabled}>
-      <legend className="aa-avatar-editor__field-label" title={colorKey === 'Arm' ? '肤色 · Arm' : colorKey}>{displayLabel}</legend>
-      <div className="aa-avatar-editor__swatches" role="group" aria-label={`${displayLabel} · ${label('avatarEditor.presetColors', '预设颜色')}`} aria-describedby={id}>
+    <fieldset className="aa-avatar-editor__field" disabled={disabled} aria-label={displayLabel}>
+      {!bare && <legend className="aa-avatar-editor__field-label" title={colorKey === 'Arm' ? '肤色 · Arm' : colorKey}>{displayLabel}</legend>}
+      <div className="aa-avatar-editor__swatches" role="group" aria-label={`${displayLabel} · ${label('avatarEditor.presetColors', '预设颜色')}`}>
         <Button
           type="button"
-          size="sm"
+          size="icon"
           variant="ghost"
           className="aa-avatar-editor__swatch aa-avatar-editor__swatch--default"
           aria-label={`${displayLabel} · ${label('avatarEditor.defaultColor', '默认颜色')}`}
+          title={label('avatarEditor.defaultColor', '默认颜色')}
           aria-pressed={value === undefined}
           onClick={onReset}
         >
-          {label('avatarEditor.defaultColorShort', '默认')}
+          <svg className="aa-avatar-editor__swatch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
         </Button>
         {colors.map((color, index) => (
           <Button
@@ -187,10 +322,90 @@ function ColorField({ field, value, defaultValue, dualColor, palette, disabled, 
             <span className="aa-avatar-editor__swatch-color" style={{ backgroundColor: color }} aria-hidden="true" />
           </Button>
         ))}
+        {allowCustom && (
+          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="aa-avatar-editor__swatch aa-avatar-editor__swatch--custom"
+                aria-label={`${displayLabel} · ${label('avatarEditor.customColor', '自定义颜色')}`}
+                title={label('avatarEditor.customColor', '自定义颜色')}
+                aria-pressed={!!value && !palette.includes(value)}
+                disabled={disabled}
+              >
+                <span className="aa-avatar-editor__swatch-color aa-avatar-editor__swatch-color--custom" aria-hidden="true" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="aa-avatar-editor__color-popover" side="bottom" align="start">
+              <p className="aa-avatar-editor__custom-color-title">{label('avatarEditor.customColor', '自定义颜色')}</p>
+              <div
+                ref={svRef}
+                className="aa-avatar-editor__sv"
+                aria-label={`${displayLabel} · ${label('avatarEditor.customColor', '自定义颜色')}`}
+                style={{
+                  background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))`,
+                }}
+                onPointerDown={event => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  updateSv(event.clientX, event.clientY);
+                }}
+                onPointerMove={event => {
+                  if (event.buttons === 0) return;
+                  updateSv(event.clientX, event.clientY);
+                }}
+              >
+                <span
+                  className="aa-avatar-editor__sv-thumb"
+                  style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }}
+                  aria-hidden="true"
+                />
+              </div>
+              <div
+                ref={hueRef}
+                className="aa-avatar-editor__hue"
+                aria-label={label('avatarEditor.hue', '色相')}
+                onPointerDown={event => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  updateHue(event.clientX);
+                }}
+                onPointerMove={event => {
+                  if (event.buttons === 0) return;
+                  updateHue(event.clientX);
+                }}
+              >
+                <span
+                  className="aa-avatar-editor__hue-thumb"
+                  style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: `hsl(${hsv.h} 100% 50%)` }}
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="aa-avatar-editor__hex-row">
+                <span className="aa-avatar-editor__hex-preview" style={{ backgroundColor: customColor }} aria-hidden="true" />
+                <input
+                  type="text"
+                  className="aa-avatar-editor__hex-input"
+                  aria-label={`${displayLabel} · ${label('avatarEditor.hexValue', 'HEX')}`}
+                  value={customColor}
+                  maxLength={7}
+                  spellCheck={false}
+                  disabled={disabled}
+                  onChange={event => {
+                    const next = event.target.value.toUpperCase();
+                    setCustomColor(next);
+                    if (/^#[0-9A-F]{6}$/.test(next)) {
+                      setHsv(hexToHsv(next));
+                      onSelect(next);
+                    }
+                  }}
+                  onBlur={() => setCustomColor(hsvToHex(hsv))}
+                />
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
-      <span id={id} className="aa-avatar-editor__field-value aa-avatar-editor__sr-only">
-        {value ?? defaultValue ?? label('avatarEditor.sourceColor', '源图配色')}
-      </span>
     </fieldset>
   );
 }
@@ -203,15 +418,45 @@ export function AvatarEditor({
   onSave,
   onInstall,
   renderPreview,
+  previewHeader,
   showActions = true,
   hiddenGroups,
   compact = false,
 }: AvatarEditorProps) {
   const model = useMemo(() => createSaveModel(catalog), [catalog]);
   const contract = validateAvatarSelection(value);
-  const readiness = getAvatarSaveReadiness(value, model);
-  const ready = contract.ok && readiness.ready;
-  const selection = ready && contract.ok ? contract.value : undefined;
+  // One canonical face: the rig default. Records that pinned a face variant are
+  // previewed, edited and re-saved without the override. The bundled default
+  // shorts are painted white unless the record already carries bottom colors.
+  const effectiveValue = (() => {
+    if (!contract.ok) return value;
+    let next = contract.value;
+    let changed = false;
+    if (next.slots.Head !== undefined) {
+      const slots = { ...next.slots };
+      delete slots.Head;
+      next = { ...next, slots };
+      changed = true;
+    }
+    const bottomAsset = next.slots.Bottom;
+    const bottomStyle = bottomAsset
+      ? model.styles.find(style => style.slot === 'Bottom' && style.id === stableAssetKey(bottomAsset))
+      : undefined;
+    if (bottomStyle?.sourceStyle === DEFAULT_BOTTOM_STYLE &&
+        next.colors.Bottom === undefined && next.secondaryColors?.Bottom === undefined) {
+      next = {
+        ...next,
+        colors: { ...next.colors, Bottom: WHITE },
+        secondaryColors: { ...next.secondaryColors, Bottom: WHITE },
+      };
+      changed = true;
+    }
+    return changed ? next : value;
+  })();
+  const effectiveContract = validateAvatarSelection(effectiveValue);
+  const readiness = getAvatarSaveReadiness(effectiveValue, model);
+  const ready = effectiveContract.ok && readiness.ready;
+  const selection = ready && effectiveContract.ok ? effectiveContract.value : undefined;
   const [direction, setDirection] = useState<ClipDirection>('F');
   const [categoryId, setCategoryId] = useState<string>();
   const [slotId, setSlotId] = useState<string>();
@@ -231,45 +476,49 @@ export function AvatarEditor({
     categories.find((category) => category.id === categoryId) ?? categories[0];
   const activeIsActions = activeCategory?.id === ACTIONS_CATEGORY;
   const activeSlot = activeCategory?.slots.find((slot) => slot.id === slotId) ?? activeCategory?.slots[0];
+  const activeIsSkin = activeSlot?.id === AVATAR_EDITOR_SKIN_SLOT;
   const slotStyles = useMemo(
-    () => model.styles.filter((style) => style.slot === activeSlot?.id),
-    [model.styles, activeSlot],
+    () => (activeIsSkin ? [] : model.styles.filter((style) => style.slot === activeSlot?.id)),
+    [model.styles, activeSlot, activeIsSkin],
   );
-  const selectedStyle = selection && activeSlot
-    ? slotStyles.find((style) => stableAssetKey(selection.slots[activeSlot.id]) === style.id)
+  const selectedSlotAsset = activeSlot && selection ? selection.slots[activeSlot.id] : undefined;
+  const selectedStyle = selectedSlotAsset && activeSlot
+    ? slotStyles.find((style) => stableAssetKey(selectedSlotAsset) === style.id)
     : undefined;
+  // Every appearance slot exposes reset as its first card; the rig defaults
+  // fill Head/Eyes/Mouth when their optional override is cleared.
+  const clearableSlot = !!activeSlot && !activeIsSkin;
+  const restoresDefault = !!activeSlot && RESTORE_DEFAULT_SLOTS.has(activeSlot.id);
+  const slotCleared = clearableSlot && !selectedSlotAsset;
   const installStyle = slotStyles.find((style) => !style.installed);
   const installAction = model.actions.find((action) => !action.installed);
   const selectedActionId = selection?.action ? stablePackKey(selection.action) : undefined;
+  const thumbnails = catalog.thumbnails;
+  const defaultSkin = avatarEditorSkinColor(selection) ?? AVATAR_EDITOR_COLOR_PALETTES.skin[0];
+  const slotSelections = useMemo(() => {
+    const map = new Map<string, AvatarEditorStyleOption>();
+    if (!selection) return map;
+    for (const style of model.styles) {
+      const asset = selection.slots[style.slot];
+      if (asset && stableAssetKey(asset) === style.id) map.set(style.slot, style);
+    }
+    return map;
+  }, [selection, model.styles]);
 
+  // Only the active part exposes its palette; a part without a selected style
+  // (e.g. beard "无") still shows its authored dye channel. Skin is a single
+  // global channel rendered beside the preview.
+  const activeSlotDye = activeSlot ? catalog.slots?.[activeSlot.id]?.dye : undefined;
   const colorFields = useMemo(
-    () => (activeCategory && !activeIsActions
-      ? avatarEditorColorFieldsInCategory(
-        selection,
-        model.styles,
-        activeCategory.id,
-        activeCategory.slots.map((slot) => slot.id),
-      )
+    () => (activeCategory && !activeIsActions && activeSlot && activeSlotDye !== 'skin'
+      ? avatarEditorColorFieldsForSlot(selection, model.styles, activeSlot.id, activeSlotDye)
       : []),
-    [selection, model.styles, activeCategory, activeIsActions],
+    [selection, model.styles, activeCategory, activeSlot, activeIsActions, activeSlotDye],
   );
   const dualColorKeys = useMemo(
     () => new Set(colorFields.filter(field => field.channel === 'secondary').map(field => field.key)),
     [colorFields],
   );
-  const colorDefaults = useMemo(() => {
-    const defaults = new Map<string, string>();
-    if (!selection) return defaults;
-    for (const style of model.styles) {
-      const asset = selection.slots[style.slot];
-      if (!asset || stableAssetKey(asset) !== style.id || !style.colorSet) continue;
-      for (const field of avatarEditorColorFields(selection, [style])) {
-        const value = field.channel === 'primary' ? style.colorSet.p : style.colorSet.s;
-        defaults.set(`${field.key}\0${field.channel}`, value);
-      }
-    }
-    return defaults;
-  }, [selection, model.styles]);
 
   const commit = useCallback((change: { selection?: AvatarSelection; errors: readonly string[] }) => {
     setActionErrors(change.errors);
@@ -292,9 +541,9 @@ export function AvatarEditor({
   };
 
   const save = () => {
-    if (!ready || !contract.ok) return;
-    const latest = getAvatarSaveReadiness(value, model);
-    if (latest.ready && contract.ok) onSave(contract.value);
+    if (!ready || !effectiveContract.ok) return;
+    const latest = getAvatarSaveReadiness(effectiveValue, model);
+    if (latest.ready && effectiveContract.ok) onSave(effectiveContract.value);
   };
 
   return (
@@ -308,8 +557,23 @@ export function AvatarEditor({
 
       <div className="aa-avatar-editor__layout">
         <div className="aa-avatar-editor__preview">
-          <div className="aa-avatar-editor__viewport" role="region" aria-label={label('avatarEditor.preview', '形象预览')}>
-            {renderPreview({ selection: selection ?? null, direction, ready })}
+          {previewHeader && <div className="aa-avatar-editor__preview-header">{previewHeader}</div>}
+          <div className="aa-avatar-editor__stage">
+            <div className="aa-avatar-editor__viewport" role="region" aria-label={label('avatarEditor.preview', '形象预览')}>
+              {renderPreview({ selection: selection ?? null, direction, ready })}
+            </div>
+            <div className="aa-avatar-editor__skin">
+              <ColorField
+                field={{ key: 'Arm', channel: 'primary' }}
+                value={avatarEditorSkinColor(selection)}
+                dualColor={false}
+                palette={avatarEditorColorPalette('Arm', model.dyePalette)}
+                disabled={!ready}
+                bare
+                onSelect={(color) => commit(setAvatarSkinColor(effectiveValue, model, color))}
+                onReset={() => commit(resetAvatarSkinColor(effectiveValue, model))}
+              />
+            </div>
           </div>
           <div className="aa-avatar-editor__directions" role="group" aria-label={label('avatarEditor.directions', '预览方向')}>
             {AVATAR_EDITOR_DIRECTIONS.map((item) => (
@@ -334,28 +598,30 @@ export function AvatarEditor({
         </div>
 
         <div className="aa-avatar-editor__panel">
-          <nav className="aa-avatar-editor__categories" role="tablist" aria-label={label('avatarEditor.categories', '分类')}>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                className="aa-avatar-editor__category"
-                aria-selected={category.id === activeCategory?.id}
-                disabled={!ready}
-                onClick={() => {
-                  setCategoryId(category.id);
-                  setSlotId(category.slots[0]?.id);
-                }}
-              >
-                <CategoryIcon id={category.id} />
-                <span className="aa-avatar-editor__category-label">{category.label}</span>
-                <span className="aa-avatar-editor__category-meta">
-                  {category.id === ACTIONS_CATEGORY ? model.actions.length : category.slots.length}
-                </span>
-              </button>
-            ))}
-          </nav>
+          {categories.length > 1 ? (
+            <nav className="aa-avatar-editor__categories" role="tablist" aria-label={label('avatarEditor.categories', '分类')}>
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  role="tab"
+                  className="aa-avatar-editor__category"
+                  aria-selected={category.id === activeCategory?.id}
+                  disabled={!ready}
+                  onClick={() => {
+                    setCategoryId(category.id);
+                    setSlotId(category.slots[0]?.id);
+                  }}
+                >
+                  <CategoryIcon id={category.id} />
+                  <span className="aa-avatar-editor__category-label">{category.label}</span>
+                  <span className="aa-avatar-editor__category-meta">
+                    {category.id === ACTIONS_CATEGORY ? model.actions.length : category.slots.length}
+                  </span>
+                </button>
+              ))}
+            </nav>
+          ) : null}
 
           <div className="aa-avatar-editor__body" role="tabpanel">
             {activeIsActions ? (
@@ -368,7 +634,7 @@ export function AvatarEditor({
                       className="aa-avatar-editor__style-card"
                       aria-pressed={action.id === selectedActionId}
                       disabled={!ready || !action.installed}
-                      onClick={() => commit(selectAvatarAction(value, model, action.id))}
+                      onClick={() => commit(selectAvatarAction(effectiveValue, model, action.id))}
                     >
                       <span className="aa-avatar-editor__style-name">{action.name}</span>
                       {!action.installed && <span className="aa-avatar-editor__style-meta">{label('avatarEditor.installRequired', '需要安装')}</span>}
@@ -377,7 +643,7 @@ export function AvatarEditor({
                   {model.actions.length === 0 && <p className="aa-avatar-editor__empty">{label('avatarEditor.noActions', '没有可用动作。')}</p>}
                 </div>
                 <div className="aa-avatar-editor__row">
-                  <Button size="sm" disabled={!ready || !selection?.action} onClick={() => commit(selectAvatarAction(value, model, undefined))}>
+                  <Button size="sm" disabled={!ready || !selection?.action} onClick={() => commit(selectAvatarAction(effectiveValue, model, undefined))}>
                     {label('avatarEditor.defaultAction', '默认动作')}
                   </Button>
                   {installAction && onInstall && (
@@ -391,74 +657,47 @@ export function AvatarEditor({
               <>
                 {activeCategory && activeCategory.slots.length > 1 && (
                   <div className="aa-avatar-editor__parts" role="group" aria-label={label('avatarEditor.slots', '部位')}>
-                    {activeCategory.slots.map((slot) => (
-                      <button
-                        key={slot.id}
-                        type="button"
-                        className="aa-avatar-editor__part"
-                        aria-pressed={slot.id === activeSlot?.id}
-                        disabled={!ready}
-                        onClick={() => setSlotId(slot.id)}
-                      >
-                        {slot.label}
-                      </button>
-                    ))}
+                    {activeCategory.slots.map((slot) => {
+                      const slotStyle = slotSelections.get(slot.id) ?? model.styles.find((style) => style.slot === slot.id);
+                      const thumb = slotStyle ? thumbnails?.[slotStyle.id] : undefined;
+                      const isSkinSlot = slot.id === AVATAR_EDITOR_SKIN_SLOT;
+                      const skinDye = catalog.slots?.[slot.id]?.dye === 'skin';
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          className="aa-avatar-editor__part"
+                          aria-pressed={slot.id === activeSlot?.id}
+                          disabled={!ready}
+                          onClick={() => setSlotId(slot.id)}
+                        >
+                          <span
+                            className={`aa-avatar-editor__part-preview${skinDye ? ' aa-avatar-editor__part-preview--skin' : ''}`}
+                            style={skinDye && !isSkinSlot ? { backgroundColor: defaultSkin } : undefined}
+                            aria-hidden="true"
+                          >
+                            {isSkinSlot ? (
+                              <span className="aa-avatar-editor__part-swatch" style={{ backgroundColor: defaultSkin }} />
+                            ) : SLOT_GLYPHS.has(slot.id) ? (
+                              <SlotGlyph slot={slot.id} />
+                            ) : thumb ? (
+                              <img
+                                className={`aa-avatar-editor__part-thumb${skinDye ? ' aa-avatar-editor__part-thumb--skin' : ''}`}
+                                src={thumb}
+                                alt=""
+                                loading="lazy"
+                              />
+                            ) : null}
+                          </span>
+                          <span className="aa-avatar-editor__part-label">{slot.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
-                <div className="aa-avatar-editor__styles" role="group" aria-label={label('avatarEditor.styles', '款式')}>
-                  {slotStyles.map((style) => (
-                    <button
-                      key={styleIdentity(style)}
-                      type="button"
-                      className="aa-avatar-editor__style-card"
-                      aria-pressed={style.id === selectedStyle?.id}
-                      disabled={!ready || !style.installed}
-                      title={style.installed ? style.name : `${style.name} · ${label('avatarEditor.installRequired', '需要安装')}`}
-                      onClick={() => commit(selectAvatarStyle(value, model, style.id))}
-                    >
-                      {style.colorSet && (
-                        <span
-                          className="aa-avatar-editor__style-swatch"
-                          style={{
-                            background: style.colorSet.t === 0 || style.colorSet.t === 3
-                              ? `linear-gradient(135deg, ${style.colorSet.p} 50%, ${style.colorSet.s} 50%)`
-                              : style.colorSet.p,
-                          }}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="aa-avatar-editor__style-name">{style.name}</span>
-                      <span className="aa-avatar-editor__style-meta">
-                        {style.linked ? label('avatarEditor.linked', '联动') : label('avatarEditor.single', '单件')}
-                        {!style.installed ? ` · ${label('avatarEditor.installRequired', '需要安装')}` : ''}
-                      </span>
-                    </button>
-                  ))}
-                  {slotStyles.length === 0 && <p className="aa-avatar-editor__empty">{label('avatarEditor.noStyles', '没有可用款式。')}</p>}
-                </div>
-
-                <div className="aa-avatar-editor__row">
-                  {selectedStyle && (
-                    <Button size="sm" disabled={!ready} onClick={() => commit(removeAvatarStyle(value, model, selectedStyle.groupId))}>
-                      {label('avatarEditor.removeStyle', '移除款式')}
-                    </Button>
-                  )}
-                  {installStyle && onInstall && (
-                    <Button size="sm" onClick={() => requestInstall(installStyle, undefined)}>
-                      {label('avatarEditor.install', '安装所需内容')}
-                    </Button>
-                  )}
-                </div>
-
-                {colorFields.length > 0 ? (
+                {colorFields.length > 0 && (
                   <div className="aa-avatar-editor__color-block">
-                    <h3 className="aa-avatar-editor__section-title">{label('avatarEditor.colors', '颜色')}</h3>
-                    {activeCategory?.id === 'skin' && (
-                      <p className="aa-avatar-editor__skin-note">
-                        {label('avatarEditor.skinCoverage', `肤色作用于：${AVATAR_EDITOR_SKIN_COVERAGE.join('、')}`)}
-                      </p>
-                    )}
                     <div className="aa-avatar-editor__colors">
                       {colorFields.map((field) => {
                         const id = `${field.key}\0${field.channel}`;
@@ -467,20 +706,103 @@ export function AvatarEditor({
                           <ColorField
                             key={id}
                             field={field}
+                            slotLabel={catalog.slots?.[field.key]?.label}
                             value={overrides?.[field.key]}
-                            defaultValue={colorDefaults.get(id)}
                             dualColor={dualColorKeys.has(field.key)}
                             palette={avatarEditorColorPalette(field.key, model.dyePalette)}
                             disabled={!ready}
-                            onSelect={(color) => commit(setAvatarColorChannel(value, model, field, color))}
-                            onReset={() => commit(resetAvatarColorChannel(value, model, field))}
+                            allowCustom
+                            onSelect={(color) => commit(setAvatarColorChannel(effectiveValue, model, field, color))}
+                            onReset={() => commit(resetAvatarColorChannel(effectiveValue, model, field))}
                           />
                         );
                       })}
                     </div>
                   </div>
-                ) : (
-                  <p className="aa-avatar-editor__empty">{label('avatarEditor.noColors', '选择款式后可编辑颜色。')}</p>
+                )}
+
+                {!activeIsSkin && (
+                  <>
+                    {/* Remount per part so a new grid never inherits the previous scroll. */}
+                    <div key={activeSlot?.id} className="aa-avatar-editor__styles" role="group" aria-label={label('avatarEditor.styles', '款式')}>
+                      {clearableSlot && (
+                        <button
+                          type="button"
+                          className="aa-avatar-editor__style-card"
+                          aria-pressed={slotCleared}
+                          disabled={!ready || slotCleared}
+                          title={restoresDefault
+                            ? label('avatarEditor.restoreDefault', '恢复默认')
+                            : label('avatarEditor.clearStyle', '清除')}
+                          onClick={() => {
+                            if (selectedStyle) commit(removeAvatarStyle(effectiveValue, model, selectedStyle.groupId));
+                          }}
+                        >
+                          <span className="aa-avatar-editor__style-thumb aa-avatar-editor__style-thumb--clear" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                              {restoresDefault ? (
+                                <>
+                                  <path d="M4.5 5.5v5h5" />
+                                  <path d="M5.2 14.5a7 7 0 1 0 1.1-6.6L4.5 10.5" />
+                                </>
+                              ) : (
+                                <>
+                                  <circle cx="12" cy="12" r="9" />
+                                  <path d="m5.6 5.6 12.8 12.8" />
+                                </>
+                              )}
+                            </svg>
+                          </span>
+                          <span className="aa-avatar-editor__style-name">
+                            {restoresDefault ? label('avatarEditor.restoreDefault', '恢复默认') : label('avatarEditor.none', '无')}
+                          </span>
+                        </button>
+                      )}
+                      {slotStyles.map((style) => (
+                        <button
+                          key={styleIdentity(style)}
+                          type="button"
+                          className="aa-avatar-editor__style-card"
+                          aria-pressed={style.id === selectedStyle?.id}
+                          disabled={!ready || !style.installed}
+                          title={style.installed ? style.name : `${style.name} · ${label('avatarEditor.installRequired', '需要安装')}`}
+                          onClick={() => commit(selectAvatarStyle(effectiveValue, model, style.id))}
+                        >
+                          {thumbnails?.[style.id] ? (
+                            <img
+                              className={`aa-avatar-editor__style-thumb${catalog.slots?.[style.slot]?.dye === 'skin' ? ' aa-avatar-editor__style-thumb--skin' : ''}`}
+                              src={thumbnails[style.id]}
+                              alt=""
+                              loading="lazy"
+                            />
+                          ) : style.colorSet ? (
+                            <span
+                              className="aa-avatar-editor__style-swatch"
+                              style={{
+                                background: style.colorSet.t === 0 || style.colorSet.t === 3
+                                  ? `linear-gradient(135deg, ${style.colorSet.p} 50%, ${style.colorSet.s} 50%)`
+                                  : style.colorSet.p,
+                              }}
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          <span className="aa-avatar-editor__style-name">{style.name}</span>
+                          {!style.installed && (
+                            <span className="aa-avatar-editor__style-meta">{label('avatarEditor.installRequired', '需要安装')}</span>
+                          )}
+                        </button>
+                      ))}
+                      {slotStyles.length === 0 && <p className="aa-avatar-editor__empty">{label('avatarEditor.noStyles', '没有可用款式。')}</p>}
+                    </div>
+
+                    {installStyle && onInstall && (
+                      <div className="aa-avatar-editor__row">
+                        <Button size="sm" onClick={() => requestInstall(installStyle, undefined)}>
+                          {label('avatarEditor.install', '安装所需内容')}
+                        </Button>
+                      </div>
+                    )}
+                  </>
                 )}
               </>
             )}

@@ -113,6 +113,23 @@ interface FetchResult<T> {
 }
 
 /** 实际执行 fetch + 解析响应 */
+/** The embedded HTTP service may still be starting; retry transient connection
+ * failures so the first frames of the app do not show a connection error. */
+async function fetchWhenReady(input: string, init: RequestInit): Promise<Response> {
+  const delays = [200, 400, 800, 1600, 3200];
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= delays.length; attempt += 1) {
+    try {
+      return await fetch(input, init);
+    } catch (error) {
+      lastError = error;
+      if (init.signal?.aborted || attempt === delays.length) break;
+      await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+    }
+  }
+  throw lastError;
+}
+
 async function doFetch<T>(url: string, init: RequestInit): Promise<FetchResult<T>> {
   const headers = init.headers as Record<string, string> | undefined;
   const bodyIsString = typeof init.body === 'string';
@@ -130,7 +147,7 @@ async function doFetch<T>(url: string, init: RequestInit): Promise<FetchResult<T
 
   const baseUrl = await tokenManager.getBaseUrl();
   const fullUrl = `${baseUrl}${url}`;
-  const resp = await fetch(fullUrl, init);
+  const resp = await fetchWhenReady(fullUrl, init);
   const text = await resp.text();
 
   let parsed: unknown;

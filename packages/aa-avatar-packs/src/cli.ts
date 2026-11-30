@@ -20,7 +20,7 @@ function usage(): string {
   return [
     'Ai00-X avatar pack CLI',
     '  build --source-root <dir> [--output <package-content-dir>] [--target all|bootstrap|registry] [--compare <dir>]',
-    '  bootstrap target also writes a deterministic dist/avatar-bootstrap.zip and enforces 8 MiB ZIP / 24 MiB decoded budgets.',
+    '  bootstrap target also writes a deterministic dist/avatar-bootstrap.zip and enforces 64 MiB ZIP / 256 MiB decoded budgets.',
     '  import --source-root <dir>',
     '  validate --all [--output <package-content-dir>]',
     'Source files are read only from the frozen whitelist; --source-root is never hardcoded.',

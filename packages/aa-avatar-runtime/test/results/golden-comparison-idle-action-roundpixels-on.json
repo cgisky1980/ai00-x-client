@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "direction": "F",
+      "name": "pixi8-idle-f-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 30029,
+        "visibleUnion": 88021,
+        "differentRatio": 0.34115722384430985,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 7.039794480862521
+      },
+      "alphaBounds": {
+        "minX": 222,
+        "minY": 272,
+        "maxX": 478,
+        "maxY": 781,
+        "count": 87054
+      }
+    },
+    {
+      "direction": "B",
+      "name": "pixi8-idle-b-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 25296,
+        "visibleUnion": 89324,
+        "differentRatio": 0.2831937665129193,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 6.641952330840535
+      },
+      "alphaBounds": {
+        "minX": 222,
+        "minY": 268,
+        "maxX": 478,
+        "maxY": 785,
+        "count": 88306
+      }
+    },
+    {
+      "direction": "L",
+      "name": "pixi8-idle-l-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 22626,
+        "visibleUnion": 71767,
+        "differentRatio": 0.3152702495575961,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 7.338365822731896
+      },
+      "alphaBounds": {
+        "minX": 240,
+        "minY": 275,
+        "maxX": 455,
+        "maxY": 780,
+        "count": 70425
+      }
+    },
+    {
+      "direction": "R",
+      "name": "pixi8-idle-r-t0.5.png",
+      "background": "transparent",
+      "comparison": {
+        "width": 700,
+        "height": 1000,
+        "differentPixels": 22584,
+        "visibleUnion": 71762,
+        "differentRatio": 0.3147069479668906,
+        "maxChannelDelta": 255,
+        "meanChannelDelta": 7.394554220896853
+      },
+      "alphaBounds": {
+        "minX": 244,
+        "minY": 275,
+        "maxX": 459,
+        "maxY": 780,
+        "count": 70438
+      }
+    }
+  ]
+}

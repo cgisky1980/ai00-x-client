@@ -195,26 +195,66 @@ async fn no_cache(res: &mut Response) {
     );
 }
 
+/// Must be called from inside the application's Tokio runtime; the server
+/// shares that runtime instead of creating a nested one (blocking on a nested
+/// runtime panics when constructed from async context).
 pub fn start_salvo_server() {
-    thread::spawn(|| match tokio::runtime::Runtime::new() {
-        Ok(rt) => {
-            rt.block_on(async move {
-                let addr: SocketAddr = format!("{}:{}", SERVER_HOST, SERVER_PORT).parse().unwrap();
-                let listener = TcpListener::new(addr);
-                match listener.try_bind().await {
-                    Ok(acceptor) => {
-                        let service = Service::new(router()).hoop(cors_allow_all);
-                        log::info!("[salvo] serving at http://{}", addr);
-                        Server::new(acceptor).serve(service).await;
-                    }
-                    Err(e) => {
-                        log::error!("[salvo] FAILED TO BIND port {}: {}", SERVER_PORT, e);
-                    }
-                }
-            });
+    let addr: SocketAddr = format!("{}:{}", SERVER_HOST, SERVER_PORT).parse().unwrap();
+    // Bind on the calling thread *before* Tauri creates the hidden loader
+    // window. The window starts loading immediately; if the listener were not
+    // bound yet, WebView2 would paint its connection-error page and the user
+    // would briefly see "address unreachable" before the app appears.
+    let listener = match std::net::TcpListener::bind(addr) {
+        Ok(listener) => listener,
+        Err(error) => {
+            log::error!("[salvo] FAILED TO BIND port {}: {}", SERVER_PORT, error);
+            return;
         }
-        Err(e) => {
-            log::error!("[salvo] FAILED TO CREATE TOKIO RUNTIME: {}", e);
-        }
+    };
+    if let Err(error) = listener.set_nonblocking(true) {
+        log::error!(
+            "[salvo] FAILED TO CONFIGURE port {}: {}",
+            SERVER_PORT,
+            error
+        );
+        return;
+    }
+    tokio::spawn(async move {
+        let listener = match tokio::net::TcpListener::from_std(listener) {
+            Ok(listener) => listener,
+            Err(error) => {
+                log::error!("[salvo] FAILED TO REGISTER listener: {}", error);
+                return;
+            }
+        };
+        let acceptor = match salvo::conn::tcp::TcpAcceptor::try_from(listener) {
+            Ok(acceptor) => acceptor,
+            Err(error) => {
+                log::error!("[salvo] FAILED TO CREATE acceptor: {}", error);
+                return;
+            }
+        };
+        let service = Service::new(router()).hoop(cors_allow_all);
+        log::info!("[salvo] serving at http://{}", addr);
+        Server::new(acceptor).serve(service).await;
     });
+}
+
+/// Waits until the embedded listener accepts connections. The loader window is
+/// revealed only after this succeeds, so a slow first start can never expose a
+/// WebView connection-error page.
+pub fn wait_until_ready(timeout: std::time::Duration) -> bool {
+    let addr: SocketAddr = format!("{}:{}", SERVER_HOST, SERVER_PORT).parse().unwrap();
+    let deadline = std::time::Instant::now() + timeout;
+    loop {
+        if std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(100))
+            .is_ok()
+        {
+            return true;
+        }
+        if std::time::Instant::now() >= deadline {
+            return false;
+        }
+        thread::sleep(std::time::Duration::from_millis(25));
+    }
 }

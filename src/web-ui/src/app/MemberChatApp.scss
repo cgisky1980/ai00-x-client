@@ -1510,6 +1510,24 @@
   gap: var(--size-gap-5);
 }
 
+/* 账号资料：形象编辑器需要双栏空间；正文表单仍保持阅读宽度 */
+.member-chat__settings-content--profile {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.member-chat__settings-content--profile .member-chat__settings-group {
+  max-width: 560px;
+}
+
+.member-chat__settings-content--profile .member-chat__settings-group--avatar {
+  max-width: none;
+}
+
+.member-chat__settings-content--profile .member-chat__settings-group--avatar .member-chat__settings-hint {
+  max-width: 560px;
+}
+
 /* 分组页标题：衬线 Display（门面时刻） */
 .member-chat__settings-title {
   margin: 0;

@@ -11,7 +11,7 @@ import type {
 export const AVATAR_DIRECTIONS: readonly ClipDirection[] = ['F', 'B', 'L', 'R'];
 export const CLIP_PHASES: readonly ClipPhase[] = ['Start', 'Loop', 'End'];
 export const MAX_GRAPH_DEPTH = 64;
-export const MAX_GRAPH_NODES = 256;
+export const MAX_GRAPH_NODES = 2048;
 
 /** A range is used only for discovery; an exact ref is never upgraded. */
 export type PackageSelector =

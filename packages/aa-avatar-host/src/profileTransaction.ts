@@ -31,7 +31,8 @@ export interface AvatarProfileRecord extends AvatarSelection {
 export interface AvatarProfilePatch {
   expectedAvatarRevision: number;
   avatarData: AvatarSelection;
-  avatarGraph: AvatarGraph;
+  /** Optional legacy field; new clients derive referenced packs server-side. */
+  avatarGraph?: AvatarGraph;
   avatarSnapshot: string;
   /** Optional text fields may share the same revision-guarded transaction. */
   nickname?: string | null;
@@ -135,6 +136,7 @@ async function renderProfileSnapshot(
       height: AVATAR_PROFILE_SNAPSHOT_SIZE,
       scale: 1,
       type: 'image/webp',
+      portrait: true,
     });
     signal?.throwIfAborted();
     return blob;
@@ -195,7 +197,6 @@ export async function saveInstalledAvatar(
   const patch: AvatarProfilePatch = {
     expectedAvatarRevision: options.expectedAvatarRevision,
     avatarData: selection,
-    avatarGraph: graph,
     avatarSnapshot: toWebpDataUrl(bytes),
   };
   options.signal?.throwIfAborted();

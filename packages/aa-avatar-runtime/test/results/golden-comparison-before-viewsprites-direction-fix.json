@@ -1,0 +1,565 @@
+{
+  "runtimeAssets": [
+    {
+      "node": "SleeveSprite_L",
+      "pixelDigest": "sha256:c813c7ac76c00cfb71d669ab914a87005817dd03f15c83eb9d62cf55c361aa7d",
+      "assetId": "mesh-assets-sprites-arm-limb-upper-c-l-9273-png-2fd989476004",
+      "variants": [
+        {
+          "bytes": 2989,
+          "digest": "sha256:f324a0bb680b4e029c6078b56f4ffc3c940343028c8e0f81e49d2977e528a59c",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1708,
+          "digest": "sha256:5a44521e399b89d29f40ebd8e364feb8c27a90fd7f8e5d6ef85accc5d43b9973",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 53,
+      "height": 114
+    },
+    {
+      "node": "HandSprite_L",
+      "pixelDigest": "sha256:90bb2df6cdd3e5b4216fb9a5abe3bfd355e679aee9ee1e769b98ab67355665bf",
+      "assetId": "mesh-assets-sprites-hands-atlas-hands-default-right-6963-png-0014f13302b2",
+      "variants": [
+        {
+          "bytes": 2462,
+          "digest": "sha256:b4b2dd233f874e1307ad28279ad222b82f7c55474c26264ff90bc6345120332e",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1260,
+          "digest": "sha256:c79c56b416d25f27351485f67f6c11e3ec363a3fb268fd5a5bf81687aef8fe1b",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 72,
+      "height": 87
+    },
+    {
+      "node": "ForeArmSprite_L",
+      "pixelDigest": "sha256:6273721d458bb121cf66d822866ef6121b3a0514191dda9ccaab8d03714bb532",
+      "assetId": "mesh-assets-sprites-leg-limb-lower-2-l-19448-png-22d2939bfaab",
+      "variants": [
+        {
+          "bytes": 3235,
+          "digest": "sha256:ce330247d6cb57cd8eba35d4dbeb1b99017709c5dfe6e3e0fa663239210ba1a9",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 80,
+      "height": 180
+    },
+    {
+      "node": "ShoeBackSprite_L",
+      "pixelDigest": "sha256:42ddeec21d5e0f3aebeaace714bb87e163607a8713e8040a2e56b0a243b0b75b",
+      "assetId": "mesh-assets-sprites-shoes-albedo-shoes-barefoot-l-8756-png-d13bbae35922",
+      "variants": [
+        {
+          "bytes": 2966,
+          "digest": "sha256:a6f9992942d63de85d7a19334872c04a23cd82b4c29fea3cf88fab22f5567d18",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1598,
+          "digest": "sha256:96b70f55a9ead4776b7a90be2db0177db9daa54a2d0327b13b756864aa1615b5",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 85,
+      "height": 76
+    },
+    {
+      "node": "BottomSprite_Back",
+      "pixelDigest": "sha256:091e9142115ee6921b00977adb329b8dad88cdfc636af59b00d7af72f618739b",
+      "assetId": "mesh-assets-sprites-bottomback-albedo-bottom-shorts-baggy-s-back-20252-png-46649c3982e3",
+      "variants": [
+        {
+          "bytes": 5192,
+          "digest": "sha256:8041a38ef67a1a727478667e89ed91bf2deea5f8c0c5bdf4c8d50682c1de34ff",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 99,
+      "height": 114
+    },
+    {
+      "node": "ShoeBackSprite_R",
+      "pixelDigest": "sha256:42ddeec21d5e0f3aebeaace714bb87e163607a8713e8040a2e56b0a243b0b75b",
+      "assetId": "mesh-assets-sprites-shoes-albedo-shoes-barefoot-l-8756-png-d13bbae35922",
+      "variants": [
+        {
+          "bytes": 2966,
+          "digest": "sha256:a6f9992942d63de85d7a19334872c04a23cd82b4c29fea3cf88fab22f5567d18",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1598,
+          "digest": "sha256:96b70f55a9ead4776b7a90be2db0177db9daa54a2d0327b13b756864aa1615b5",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 85,
+      "height": 76
+    },
+    {
+      "node": "BottomSprite",
+      "pixelDigest": "sha256:87beaa2a1de9ded22dc1be6a18ca8f2408901a6c79beda94dbf29e425a446072",
+      "assetId": "mesh-assets-sprites-bottom-albedo-bottom-shorts-baggy-s-7759-png-3a38e7cedbe0",
+      "variants": [
+        {
+          "bytes": 11471,
+          "digest": "sha256:9da2e89e01bc2cc414e192299edf06ae515300ef0e1b4c6a1d3a08db959a3456",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 142,
+      "height": 179
+    },
+    {
+      "node": "TopSprite",
+      "pixelDigest": "sha256:54b0dff2aa0004411b4bc7fcc51a535594a83ef388bb849bd9f30066447203d5",
+      "assetId": "mesh-assets-sprites-top-albedo-top-shirt-plain-s-20862-png-1296900e59f6",
+      "variants": [
+        {
+          "bytes": 14754,
+          "digest": "sha256:727c0a17d33e0689e2500d4103924b13cf78ee68e48a3531fe98ca4c78f831c6",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 150,
+      "height": 196
+    },
+    {
+      "node": "HeadSprite",
+      "pixelDigest": "sha256:a44f09f0921f7fa5bb23fb4ba6d0a80665beed851929529cdd8d123c5688a378",
+      "assetId": "mesh-assets-sprites-head-albedo-head-round1-s-22160-png-846ae8a368d8",
+      "variants": [
+        {
+          "bytes": 9292,
+          "digest": "sha256:0f1f66abb866f2a131576dbafd81fbc7adde5a938c05c09a98ce7bff304d4d4e",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 4840,
+          "digest": "sha256:6f0376329b79ea8e5f243b912d04a6deb9e2b79175616e0f79582b644b02bdbb",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 184,
+      "height": 196
+    },
+    {
+      "node": "MouthSprite",
+      "pixelDigest": "sha256:d647a1747a91ffedeeb3729e428b19669423faf6f643474cb6dced08b1e32908",
+      "assetId": "mesh-assets-sprites-mouth-albedo-mouth-small-smile-s-21807-png-c8968bc4174e",
+      "variants": [
+        {
+          "bytes": 209,
+          "digest": "sha256:66170e3a4d5f077804dc9774c02493f85f6f77659d2637e3d8c8349907a5ff26",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 122,
+          "digest": "sha256:3f2e58231709a5a05924caef1ca4a118a421888ed28f11b38099e58c14f578c5",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 14,
+      "height": 13
+    },
+    {
+      "node": "EyesSprite",
+      "pixelDigest": "sha256:efa6ecfbee97f06a55789e3f4b3f7d2f4c9a079b0d1fb4b4f50bacce2dc80582",
+      "assetId": "mesh-assets-sprites-eyes-albedo-eyes-round-almond-s-20716-png-ef9869acfaa4",
+      "variants": [
+        {
+          "bytes": 1448,
+          "digest": "sha256:d9153978275f8d8cd544f92b87c5393e9d23d06c757576edeff034fc0bedabc5",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 31,
+      "height": 33
+    },
+    {
+      "node": "SleeveSprite_R",
+      "pixelDigest": "sha256:c813c7ac76c00cfb71d669ab914a87005817dd03f15c83eb9d62cf55c361aa7d",
+      "assetId": "mesh-assets-sprites-arm-limb-upper-c-l-9273-png-2fd989476004",
+      "variants": [
+        {
+          "bytes": 2989,
+          "digest": "sha256:f324a0bb680b4e029c6078b56f4ffc3c940343028c8e0f81e49d2977e528a59c",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1708,
+          "digest": "sha256:5a44521e399b89d29f40ebd8e364feb8c27a90fd7f8e5d6ef85accc5d43b9973",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 53,
+      "height": 114
+    },
+    {
+      "node": "HairSprite",
+      "pixelDigest": "sha256:5b64b18f50b2aad1495c76cbc629658b290b716161446096ab6c02f61280a2ce",
+      "assetId": "mesh-assets-sprites-hair-albedo-hair-straight-long-s-9766-png-bf7929547c5f",
+      "variants": [
+        {
+          "bytes": 16429,
+          "digest": "sha256:e092b8586d7acc4f6eab7340f7039d08105a819c18a459aee334b54e9911ae26",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 8322,
+          "digest": "sha256:d5081ab74722001a288d4ff25ad1cf78677c78bced1431185c98c16893fd1a75",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 209,
+      "height": 256
+    },
+    {
+      "node": "HandSprite_R",
+      "pixelDigest": "sha256:90bb2df6cdd3e5b4216fb9a5abe3bfd355e679aee9ee1e769b98ab67355665bf",
+      "assetId": "mesh-assets-sprites-hands-atlas-hands-default-right-6963-png-0014f13302b2",
+      "variants": [
+        {
+          "bytes": 2462,
+          "digest": "sha256:b4b2dd233f874e1307ad28279ad222b82f7c55474c26264ff90bc6345120332e",
+          "mediaType": "image/png"
+        },
+        {
+          "bytes": 1260,
+          "digest": "sha256:c79c56b416d25f27351485f67f6c11e3ec363a3fb268fd5a5bf81687aef8fe1b",
+          "mediaType": "image/webp"
+        }
+      ],
+      "width": 72,
+      "height": 87
+    },
+    {
+      "node": "ForeArmSprite_R",
+      "pixelDigest": "sha256:6273721d458bb121cf66d822866ef6121b3a0514191dda9ccaab8d03714bb532",
+      "assetId": "mesh-assets-sprites-leg-limb-lower-2-l-19448-png-22d2939bfaab",
+      "variants": [
+        {
+          "bytes": 3235,
+          "digest": "sha256:ce330247d6cb57cd8eba35d4dbeb1b99017709c5dfe6e3e0fa663239210ba1a9",
+          "mediaType": "image/png"
+        }
+      ],
+      "width": 80,
+      "height": 180
+    }
+  ],
+  "compared": [
+    {
+      "node": "SleeveSprite_L",
+      "key": "Arm|C|R",
+      "alpha": 615,
+      "rgb": 1485,
+      "max": 40,
+      "samples": [
+        {
+          "i": 27,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 28,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 29,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "node": "HandSprite_L",
+      "key": "Hands|Default|R",
+      "alpha": 0,
+      "rgb": 1967,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ForeArmSprite_L",
+      "key": "Leg|2|L",
+      "alpha": 0,
+      "rgb": 416,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ShoeBackSprite_L",
+      "key": "Shoes|Barefoot|R",
+      "alpha": 745,
+      "rgb": 4202,
+      "max": 255,
+      "samples": [
+        {
+          "i": 201,
+          "source": [
+            231,
+            207,
+            191,
+            32
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            36
+          ]
+        },
+        {
+          "i": 202,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        },
+        {
+          "i": 203,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "node": "BottomSprite_Back",
+      "key": "BottomBack|Shorts_Baggy|S",
+      "alpha": 0,
+      "rgb": 7704,
+      "max": 201,
+      "samples": []
+    },
+    {
+      "node": "ShoeBackSprite_R",
+      "key": "Shoes|Barefoot|R",
+      "alpha": 745,
+      "rgb": 4202,
+      "max": 255,
+      "samples": [
+        {
+          "i": 201,
+          "source": [
+            231,
+            207,
+            191,
+            32
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            36
+          ]
+        },
+        {
+          "i": 202,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        },
+        {
+          "i": 203,
+          "source": [
+            234,
+            208,
+            187,
+            60
+          ],
+          "runtime": [
+            255,
+            255,
+            255,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "node": "BottomSprite",
+      "key": "Bottom|Shorts_Baggy|S",
+      "alpha": 0,
+      "rgb": 15432,
+      "max": 216,
+      "samples": []
+    },
+    {
+      "node": "TopSprite",
+      "key": "Top|Shirt_Plain|S",
+      "alpha": 0,
+      "rgb": 757,
+      "max": 65,
+      "samples": []
+    },
+    {
+      "node": "HeadSprite",
+      "key": "Head|Round1|S",
+      "alpha": 0,
+      "rgb": 25557,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "MouthSprite",
+      "key": "Mouth|Small_Smile|S",
+      "alpha": 0,
+      "rgb": 0,
+      "max": 0,
+      "samples": []
+    },
+    {
+      "node": "EyesSprite",
+      "key": "Eyes|Round_Almond|S",
+      "alpha": 0,
+      "rgb": 128,
+      "max": 65,
+      "samples": []
+    },
+    {
+      "node": "SleeveSprite_R",
+      "key": "Arm|C|R",
+      "alpha": 615,
+      "rgb": 1485,
+      "max": 40,
+      "samples": [
+        {
+          "i": 27,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 28,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "i": 29,
+          "source": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "runtime": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "node": "HairSprite",
+      "key": "Hair|Straight_Long|S",
+      "alpha": 0,
+      "rgb": 0,
+      "max": 0,
+      "samples": []
+    },
+    {
+      "node": "HandSprite_R",
+      "key": "Hands|Default|R",
+      "alpha": 0,
+      "rgb": 1967,
+      "max": 66,
+      "samples": []
+    },
+    {
+      "node": "ForeArmSprite_R",
+      "key": "Leg|2|L",
+      "alpha": 0,
+      "rgb": 416,
+      "max": 66,
+      "samples": []
+    }
+  ]
+}

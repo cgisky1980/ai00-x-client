@@ -276,6 +276,15 @@ export async function loadSource(sourceRoot: string, whitelist?: Whitelist): Pro
   }
   const source = parsed as unknown as SourceData;
   if (!Array.isArray(source.data.entries)) throw new Error('Invalid frozen PD_DATA.entries');
+  // The frozen paper-doll color-set export drops the alpha channel. Every
+  // `#000000` default there came from a serialized Color.clear (alpha 0, i.e.
+  // "no custom color"), and Unity's material default is white; the source
+  // contains no authored black (alpha 1) default. Rendering those as black
+  // turned e.g. Very_Short_Coily/Bald hair pure black instead of the default.
+  for (const colorSet of Object.values(source.library.colorSets)) {
+    if (colorSet.p === '#000000') colorSet.p = '#ffffff';
+    if (colorSet.s === '#000000') colorSet.s = '#ffffff';
+  }
   source.data.entries = source.data.entries.map((entry, index) => {
     if (!Array.isArray(entry) || entry.length !== 9 || typeof entry[0] !== 'string') throw new Error(`Invalid frozen sprite entry: ${index}`);
     const [file, width, height, frameWidth, frameHeight, pivotX, pivotY, scaleX, scaleY] = entry as unknown as [string, number, number, number, number, number, number, number, number];
