@@ -172,9 +172,13 @@ export const IslandEyes: React.FC<IslandEyesProps> = ({ expression, playing = fa
     let disposed = false
     listen<{ x: number; y: number }>('global_pointer', (e) => {
       if (disposed) return
+      // device_query reports physical pixels; screenX/screenY and
+      // getBoundingClientRect are CSS pixels. Normalise before mixing them,
+      // otherwise a 150%/200% display saturates the gaze at half the screen.
+      const scale = window.devicePixelRatio || 1
       pointer.current = {
-        x: e.payload.x - window.screenX,
-        y: e.payload.y - window.screenY,
+        x: e.payload.x / scale - window.screenX,
+        y: e.payload.y / scale - window.screenY,
         t: performance.now(),
         has: true,
       }
