@@ -3108,9 +3108,8 @@ fn build_model_info(model_path: &Path, vocab_path: &Path) -> Option<RwkvModelInf
 
 /// 远端 UnifiedManifest 未收录 RWKV 档位前的内置下载目录。
 ///
-/// 就绪判定基于实际扫描（list_rwkv_models）：3B 默认 int6，其余档位 int8，
-/// 按文件大小区间匹配档位（int6 ≈ 0.78–0.81 字节/参数，int8 ≈ 1 字节/参数；
-/// 兼容 bundled bf16 大文件）。
+/// 就绪判定基于实际扫描（list_rwkv_models）：先按精确文件名命中当前档位，
+/// 未命中才按文件大小区间回退（int8 ≈ 1 字节/参数，兼容 bundled bf16 大文件）。
 #[derive(Debug, Clone, Serialize)]
 pub struct BuiltinRwkvEntry {
     pub key: String,
@@ -3135,9 +3134,10 @@ pub struct BuiltinRwkvEntry {
 /// 3B 档位当前权重文件名（换版本或换量化位宽只改这一行；目录固定为 models/rwkv/）。
 ///
 /// 命名约定：`rwkv-3B-<generation>-<tag>-int<bits>.st`
-/// （当前默认 g1m 预览版 int8 = `rwkv-3B-g1m-pre-int8.st`；int6 小体积件 = `...-int6.st`，不默认）。
+/// （当前默认 g1m 2.9b 20261130 int8 = `rwkv-3B-g1m-1130-int8.st`；
+/// 旧 `...-g1m-pre-int8.st` / `rwkv7-3B-int8.st` 保留回滚，不默认）。
 /// 档位 key（`rwkv-3b`）保持不变，前端/路由/网关无需随版本或位宽改动。
-pub const RWKV_3B_MODEL_FILE: &str = "rwkv-3B-g1m-pre-int8.st";
+pub const RWKV_3B_MODEL_FILE: &str = "rwkv-3B-g1m-1130-int8.st";
 
 #[derive(Debug, Clone)]
 struct BuiltinRwkvModel {
@@ -3169,7 +3169,7 @@ const BUILTIN_RWKV: &[BuiltinRwkvModel] = &[
     BuiltinRwkvModel {
         key: "rwkv-3b",
         display: "RWKV 3B",
-        // g1m 3b（temp-6056，ctx65536）int8；版本名只由 RWKV_3B_MODEL_FILE 决定。
+        // g1m 2.9b（20261130，ctx65536）int8；版本名只由 RWKV_3B_MODEL_FILE 决定。
         file: RWKV_3B_MODEL_FILE,
         vocab_rel: "rwkv/vocab.json",
         size_bytes: 3_295_783_296,
