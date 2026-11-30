@@ -145,12 +145,14 @@ impl MCPContextProvider {
     ) -> Ai00XResult<Vec<(MCPResource, MCPResourceContent)>> {
         let mut all_resources = Vec::new();
 
-        let server_ids = server_ids.unwrap_or_else(|| {
-            tokio::task::block_in_place(|| {
-                tokio::runtime::Handle::current()
-                    .block_on(async { self.server_manager.get_all_server_ids().await })
-            })
-        });
+        // Never block the runtime thread here: `block_in_place` keeps the
+        // runtime context entered, so a nested `Handle::block_on` panics with
+        // "Cannot start a runtime from within a runtime". Staying async is also
+        // cheaper for startup MCP catalog warmups.
+        let server_ids = match server_ids {
+            Some(ids) => ids,
+            None => self.server_manager.get_all_server_ids().await,
+        };
 
         let mut tasks = Vec::new();
 
