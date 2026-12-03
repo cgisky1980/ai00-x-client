@@ -22,6 +22,23 @@
       width: 100%;
       border-right: none;
     }
+
+    /* 左栏空间有限：标题已含创作类型，隐藏类型徽标，样例数保持单行 */
+    .ai00-x-create-list__badge {
+      display: none;
+    }
+
+    .ai00-x-create-list__meta {
+      flex-wrap: nowrap;
+      gap: var(--spacing-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai00-x-create-list__meta > span {
+      white-space: nowrap;
+    }
   }
 
   &__main {
@@ -84,5 +101,67 @@
     display: flex;
     flex: 1;
     min-height: 0;
+    /* 创作台响应式锚点：主区（扣除右侧对话后）的可用宽度 */
+    container-type: inline-size;
+    container-name: mwx-body;
+  }
+}
+
+/* 右侧对话已承担 AI 指令：隐藏快捷创作内的指令输入框，保留「生成」按钮。 */
+.ai00x-mwx .ai00-x-quick__ai-field {
+  display: none;
+}
+
+/* 主区被右侧对话压窄时，快捷创作改为纵向滚动：
+   cards 与 samples 上下排列；更窄时两张卡也改单列。 */
+@container mwx-body (max-width: 1000px) {
+  /* 加 .ai00x-mwx 前缀提高优先级：编辑器基础双列规则可能在本文件之后加载 */
+  .ai00x-mwx .ai00-x-quick {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) auto minmax(0, auto);
+    grid-template-areas:
+      'cards'
+      'ai'
+      'samples';
+    align-content: start;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .ai00x-mwx .ai00-x-quick__samples {
+    min-height: 12rem;
+  }
+
+  .ai00x-mwx .ai00-x-quick__lyrics-body {
+    min-height: 16rem;
+  }
+
+  /* 输入框隐藏后不要让生成按钮下探压住样例区 */
+  .ai00x-mwx .ai00-x-quick__ai-gen-wrap {
+    bottom: 0;
+  }
+}
+
+@container mwx-body (max-width: 700px) {
+  .ai00x-mwx .ai00-x-quick__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 分轨编辑器同理：窄主区时成品样例移到时间轴下方。 */
+@container mwx-body (max-width: 1100px) {
+  .ai00x-mwx .ai00-x-track {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'transport'
+      'timeline'
+      'samples'
+      'footer';
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .ai00x-mwx .ai00-x-track__samples {
+    max-height: 14rem;
   }
 }

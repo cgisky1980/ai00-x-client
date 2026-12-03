@@ -667,6 +667,7 @@
     "tagDescTitle": "复合标记：选段型后可加修饰词，如 副歌-激昂 → [Chorus - anthemic]，最多 2 个",
     "styleEnTitle": "英文提示词（送模型推理）",
     "needOptimizeHint": "还没有英文提示词——在下方输入描述，点「AI」润色生成。",
+    "styleInputPlaceholder": "描述你想要的风格，例如：深夜 lo-fi，慵懒女声，低保真鼓组",
     "generateNeedOptimize": "先点「AI 优化风格」生成英文提示词",
     "styleAnyLangTitle": "风格描述（任何语言，送模型前由 AI 润色成英文标签）",
     "styleRunLabel": "AI",

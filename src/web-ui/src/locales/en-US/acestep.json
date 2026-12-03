@@ -667,6 +667,7 @@
     "tagDescTitle": "Composite tag: add descriptors after picking a section, e.g. Chorus-anthemic → [Chorus - anthemic], max 2",
     "styleEnTitle": "English caption (sent to the model)",
     "needOptimizeHint": "No English caption yet — type your brief below and hit \"AI\" to polish it.",
+    "styleInputPlaceholder": "Describe the style, e.g. late-night lo-fi, lazy female vocal, dusty drums",
     "generateNeedOptimize": "Run \"AI Optimize Style\" first to get the English caption",
     "styleAnyLangTitle": "Style brief (any language — AI polishes it into English tags before generation)",
     "styleRunLabel": "AI",

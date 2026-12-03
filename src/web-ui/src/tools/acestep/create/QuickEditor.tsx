@@ -311,7 +311,32 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
               </button>
             </div>
           ) : (
-            <p className="ai00-x-quick__need-optimize">{t('create.needOptimizeHint')}</p>
+            <div className="ai00-x-quick__style-field">
+              <span className="ai00-x-quick__field-label">{t('create.styleAnyLangTitle')}</span>
+              <div className="ai00-x-quick__style-input-row">
+                <Textarea
+                  className="ai00-x-quick__style-input"
+                  variant="default"
+                  autoResize
+                  rows={3}
+                  value={creation.styleInput}
+                  placeholder={t('create.styleInputPlaceholder')}
+                  onChange={(e) => patchCreation(creationId, { styleInput: e.target.value })}
+                />
+                <Button
+                  className="ai00-x-quick__style-run"
+                  disabled={styleOptimizing || !creation.styleInput.trim()}
+                  onClick={() => void handleOptimizeStyle(creation.styleInput)}
+                >
+                  {styleOptimizing ? (
+                    <Loader2 size={14} className="ai00-x-create__spin" />
+                  ) : (
+                    <Sparkles size={14} />
+                  )}
+                  {t('create.styleRunLabel')}
+                </Button>
+              </div>
+            </div>
           )}
 
 
@@ -576,8 +601,12 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
           </div>
           <Button
             className="ai00-x-quick__ai-gen"
-            disabled={creation.generating || !creation.optimizedCaption}
-            title={creation.optimizedCaption ? undefined : t('create.generateNeedOptimize')}
+            disabled={creation.generating || !(creation.optimizedCaption?.trim() || creation.styleInput?.trim())}
+            title={
+              creation.optimizedCaption?.trim() || creation.styleInput?.trim()
+                ? undefined
+                : t('create.generateNeedOptimize')
+            }
             onClick={() => void generateQuick(creationId)}
           >
             {creation.generating ? <Loader2 size={14} className="ai00-x-create__spin" /> : <Sparkles size={14} />}

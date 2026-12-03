@@ -641,8 +641,8 @@ export const useCreateStore = create<CreateStoreState>((set, get) => {
     generateQuick: async (id) => {
       const cr = get().creations.find((c) => c.id === id);
       if (!cr || cr.generating) return;
-      // 送模型的必须是英文标准 caption（AI 优化产物）；中文描述只是优化输入。
-      const caption = cr.optimizedCaption?.trim();
+      // 优先送 AI 润色后的英文 caption；未润色时回退用户直接输入的风格描述。
+      const caption = cr.optimizedCaption?.trim() || cr.styleInput?.trim();
       if (!caption) {
         set({ error: 'NEED_STYLE' });
         return;
@@ -652,7 +652,7 @@ export const useCreateStore = create<CreateStoreState>((set, get) => {
       set({ error: null });
       await runSampleSeries(id, total, (current) => {
         const req = createDefaultAceRequest();
-        req.caption = current.optimizedCaption?.trim() ?? '';
+        req.caption = current.optimizedCaption?.trim() || current.styleInput?.trim() || '';
         req.lyrics = current.params.instrumental
           ? '[Instrumental]'
           : serializeLyrics(current.lyricsSegments.filter((s) => s.lines.length > 0));
