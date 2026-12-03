@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Loader2, Library, RefreshCw, Trash2, Check, X, Mic } from 'lucide-react';
 import { useI18n } from '@/infrastructure/i18n/hooks/useI18n';
 import { toastError, toastSuccess } from '@/component-library';
-import { Button, Textarea, Select, Switch } from '@/component-library';
+import { Button, Input, Textarea, Select, Switch } from '@/component-library';
 import type { SelectOption } from '@/component-library';
 import { useCreateStore } from './createStore';
 import LyricsSegmentsEditor from './LyricsSegmentsEditor';
@@ -327,13 +327,9 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             </div>
           ) : (
             <div className="ai00-x-quick__style-field">
-              <span className="ai00-x-quick__field-label">{t('create.styleAnyLangTitle')}</span>
               <div className="ai00-x-quick__style-input-row">
-                <Textarea
+                <Input
                   className="ai00-x-quick__style-input"
-                  variant="default"
-                  autoResize
-                  rows={3}
                   value={creation.styleInput}
                   placeholder={t('create.styleInputPlaceholder')}
                   onChange={(e) => patchCreation(creationId, { styleInput: e.target.value })}

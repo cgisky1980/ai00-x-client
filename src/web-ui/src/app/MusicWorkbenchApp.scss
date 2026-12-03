@@ -130,14 +130,28 @@
   /* 加 .ai00x-mwx 前缀提高优先级：编辑器基础双列规则可能在本文件之后加载 */
   .ai00x-mwx .ai00-x-quick {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, auto) auto minmax(0, auto);
+    /* 卡片区吃掉剩余高度（随窗口自适应，不写死）；样例区/生成行按内容 */
+    grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas:
       'cards'
       'ai'
       'samples';
-    align-content: start;
-    overflow-x: hidden;
+    overflow: hidden;
+  }
+
+  .ai00x-mwx .ai00-x-quick__cards {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* 卡片随可用高度伸缩；内容超出时卡片内部滚动，不撑破主区 */
+  .ai00x-mwx .ai00-x-quick__card {
+    min-height: 0;
     overflow-y: auto;
+  }
+
+  .ai00x-mwx .ai00-x-quick__lyrics-body {
+    min-height: 0;
   }
 
   /* 样例区高度由分页卡片内容决定：空态不再留一大片空白 */
@@ -145,8 +159,13 @@
     min-height: 0;
   }
 
-  .ai00x-mwx .ai00-x-quick__lyrics-body {
-    min-height: 16rem;
+  /* 输入框已隐藏：去掉它的固定占位，生成行由按钮自然撑高 */
+  .ai00x-mwx .ai00-x-quick__ai-field-space {
+    display: none;
+  }
+
+  .ai00x-mwx .ai00-x-quick__ai-bar {
+    min-height: var(--size-gap-8);
   }
 
   /* 输入框隐藏后不要让生成按钮下探压住样例区 */
