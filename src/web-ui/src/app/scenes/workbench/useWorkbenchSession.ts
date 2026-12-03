@@ -661,6 +661,10 @@ export function useWorkbenchSession({
   // 实时流
   useEffect(() => {
     if (!sessionId) return undefined;
+    // 会话切换（如新建创作 → 新 project/session）：旧连接的断线回调可能迟到，
+    // 用 disposed 忽略它，避免把刚绑定的新会话误标成「连接中断，正在重连」。
+    let disposed = false;
+    setLinkDown(false);
     const conn = connectMux((frame: DshMuxFrame, frameRpcId: string) => {
       // 会话流打不开（引擎重启后会话丢失）：立刻收敛运行态，不假装还在跑。
       // 只认本会话（或无 sessionId 的全局流）的错误——子代理等其它会话的
@@ -842,6 +846,7 @@ export function useWorkbenchSession({
       eventsRef.current = [...eventsRef.current, event];
       setMessages(foldEvents(eventsRef.current));
     }, (connected: boolean) => {
+      if (disposed) return;
       setLinkDown(!connected);
       if (!connected) {
         // 断线时回合仍在跑 → 记下来，重连后判定这次回合是否被带走
@@ -868,7 +873,8 @@ export function useWorkbenchSession({
     });
     muxRef.current = conn;
     return () => {
-      muxRef.current = null;
+      disposed = true;
+      if (muxRef.current === conn) muxRef.current = null;
       conn.close();
     };
   }, [sessionId, reloadBaseline, refreshRunning, refreshQueueSnapshot, retireSubmissions, clearStopping, t]);
