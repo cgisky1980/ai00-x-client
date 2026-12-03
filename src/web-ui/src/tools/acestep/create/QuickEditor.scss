@@ -557,6 +557,13 @@
     flex-shrink: 0;
   }
 
+  /* 生成前置条件提示（按钮左侧常显，缺风格/歌词时出现） */
+  &__gen-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
   /* 样例标签页内容：撑满卡片内部（卡片自身已有边框/背景/内边距） */
   &__samples {
     flex: 1;

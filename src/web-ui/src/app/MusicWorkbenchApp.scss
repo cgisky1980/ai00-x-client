@@ -140,7 +140,8 @@
   display: none;
 }
 
-.ai00x-mwx .ai00-x-quick__ai-gen-wrap {
+.ai00x-mwx .ai00-x-quick__ai-gen-wrap,
+.ai00x-mwx .ai00-x-quick__ai-bar .ai00-x-quick__ai-gen-wrap.is-open {
   position: static;
   width: 100%;
   flex-direction: row;

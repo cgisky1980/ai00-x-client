@@ -647,6 +647,14 @@ export const useCreateStore = create<CreateStoreState>((set, get) => {
         set({ error: 'NEED_STYLE' });
         return;
       }
+      // 歌词也是生成必需项（纯音作品豁免）。
+      const hasLyrics =
+        cr.params.instrumental ||
+        cr.lyricsSegments.some((seg) => seg.lines.some((line) => line.trim()));
+      if (!hasLyrics) {
+        set({ error: 'NEED_LYRICS' });
+        return;
+      }
       // 生成数量：引擎是单管线（不支持并发）→ 串发逐首产出，数量 clamp 1-4。
       const total = Math.min(Math.max(cr.params.generateCount ?? 1, 1), 4);
       set({ error: null });

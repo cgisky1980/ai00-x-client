@@ -150,6 +150,19 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   if (!creation) return null;
 
   const lyricsDisabled = creation.params.instrumental;
+  /** 生成前置条件：风格描述（或已优化英文提示词）+ 歌词（纯音豁免）。 */
+  const hasStyle = Boolean(creation.optimizedCaption?.trim() || creation.styleInput?.trim());
+  const hasLyrics =
+    creation.params.instrumental ||
+    creation.lyricsSegments.some((seg) => seg.lines.some((line) => line.trim()));
+  const genHint =
+    !hasStyle && !hasLyrics
+      ? t('create.genNeedStyleAndLyrics')
+      : !hasStyle
+        ? t('create.genNeedStyle')
+        : !hasLyrics
+          ? t('create.genNeedLyrics')
+          : null;
   /** 删除样例：二次确认，避免误删。 */
   const handleDeleteSample = async (sampleId: string) => {
     const confirmed = await confirmDanger(
@@ -747,14 +760,13 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
               </div>
             </div>
           </div>
+          {genHint && !creation.generating && (
+            <span className="ai00-x-quick__gen-hint">{genHint}</span>
+          )}
           <Button
             className="ai00-x-quick__ai-gen"
-            disabled={creation.generating || !(creation.optimizedCaption?.trim() || creation.styleInput?.trim())}
-            title={
-              creation.optimizedCaption?.trim() || creation.styleInput?.trim()
-                ? undefined
-                : t('create.generateNeedOptimize')
-            }
+            disabled={creation.generating || !hasStyle || !hasLyrics}
+            title={genHint ?? undefined}
             onClick={() => void generateQuick(creationId)}
           >
             {creation.generating ? <Loader2 size={14} className="ai00-x-create__spin" /> : <Sparkles size={14} />}

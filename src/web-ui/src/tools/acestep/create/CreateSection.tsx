@@ -84,7 +84,9 @@ const CreateSection: React.FC<CreateSectionProps> = ({ hideList = false }) => {
             ? t('create.modelDownloading')
             : error === 'NEED_STYLE'
               ? t('create.needStyle')
-              : error === 'NEED_BASE_TRACK'
+              : error === 'NEED_LYRICS'
+                ? t('create.genNeedLyrics')
+                : error === 'NEED_BASE_TRACK'
                 ? t('create.needBase')
                 : error === 'NOTHING_TO_EXPORT'
                   ? t('create.nothingToExport')
