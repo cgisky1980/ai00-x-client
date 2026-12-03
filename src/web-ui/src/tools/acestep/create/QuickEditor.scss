@@ -15,13 +15,43 @@
   padding: var(--spacing-3);
   overflow: hidden;
 
+  /* 单卡双标签：标签栏一行 + 内容卡片占满剩余高度 */
   &__cards {
     grid-area: cards;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(14rem, 2fr) minmax(16rem, 3fr);
-    gap: var(--spacing-3);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--spacing-2);
     align-items: stretch;
+  }
+
+  &__card-tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    min-height: var(--size-gap-8);
+  }
+
+  &__card-tab {
+    border: none;
+    background: none;
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text-primary);
+      background: var(--element-bg-subtle);
+    }
+
+    &.is-active {
+      color: var(--color-accent-500);
+      background: var(--element-bg-base);
+    }
   }
 
   &__card {

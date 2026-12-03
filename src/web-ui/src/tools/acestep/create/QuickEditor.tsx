@@ -64,6 +64,8 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   /** 样例分页（每页 SAMPLES_PAGE_SIZE 张卡片）。 */
   const [samplesPage, setSamplesPage] = useState(0);
+  /** 创作卡标签：风格描述 / 歌词（合并到同一张卡片）。 */
+  const [activeCard, setActiveCard] = useState<'style' | 'lyrics'>('style');
   // AI 指令栏（卡片区下方整行）：指令输入；目标（风格/歌词/both）恒由路由模型自动判断
   const [aiInput, setAiInput] = useState('');
   /** 正在执行的 AI 指令（显示在两张卡的加载遮罩气泡里）。 */
@@ -293,11 +295,30 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   return (
     <div className="ai00-x-quick">
       <div className="ai00-x-quick__cards">
-        {/* ---- 风格卡 ---- */}
+        {/* ---- 标签栏：风格描述 / 歌词（同一张卡片内切换） ---- */}
+        <div className="ai00-x-quick__card-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCard === 'style'}
+            className={`ai00-x-quick__card-tab${activeCard === 'style' ? ' is-active' : ''}`}
+            onClick={() => setActiveCard('style')}
+          >
+            {t('create.styleTitle')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCard === 'lyrics'}
+            className={`ai00-x-quick__card-tab${activeCard === 'lyrics' ? ' is-active' : ''}`}
+            onClick={() => setActiveCard('lyrics')}
+          >
+            {t('create.lyricsTitle')}
+          </button>
+        </div>
+
+        {activeCard === 'style' ? (
         <section className="ai00-x-quick__card">
-          <header className="ai00-x-quick__card-head">
-            <h3>{t('create.styleTitle')}</h3>
-          </header>
           {styleOptimizing && (
             <div className="ai00-x-quick__card-loading">
               <BrandMark variant="seal" size={40} animated />
@@ -451,11 +472,10 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             </div>
           )}
         </section>
-
-        {/* ---- 歌词卡：头一行 = 标题 + 纯音开关 + 模板下拉 ---- */}
+        ) : (
+        /* ---- 歌词卡：标题由上方标签栏承担，头部保留纯音/模板控件 ---- */
         <section className={`ai00-x-quick__card${lyricsDisabled ? ' is-disabled' : ''}`}>
           <header className="ai00-x-quick__card-head ai00-x-quick__card-head--lyrics">
-            <h3>{t('create.lyricsTitle')}</h3>
             {/* AI 写词遮罩：首 token 到达前的加载反馈（到达后让位给编辑器流式预览） */}
             {lyricsWriting && !lyricsStream && (
               <div className="ai00-x-quick__card-loading">
@@ -531,6 +551,7 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             <LyricsSegmentsEditor creationId={creationId} streamingText={lyricsStream} />
           </div>
         </section>
+        )}
       </div>
 
       {/* ---- AI 指令栏（整行）：输入框（吃满剩余，初始 2 行扩到 3 行向上浮层化）+ 生成按钮（悬停外框） ---- */}
