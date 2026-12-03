@@ -125,8 +125,9 @@
   }
 }
 
-/* 右侧对话已承担 AI 指令：隐藏快捷创作内的指令输入框，保留「生成」按钮。 */
-.ai00x-mwx .ai00-x-quick__ai-field {
+/* 右侧对话已承担 AI 指令：隐藏快捷创作内的指令输入框与风格 AI 按钮。 */
+.ai00x-mwx .ai00-x-quick__ai-field,
+.ai00x-mwx .ai00-x-quick__style-run {
   display: none;
 }
 
