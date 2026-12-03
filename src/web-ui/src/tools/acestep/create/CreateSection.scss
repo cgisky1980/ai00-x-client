@@ -458,6 +458,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-2);
+  /* 窄卡片（分页网格）下操作多：允许换行，避免删除按钮被卡片裁掉 */
+  flex-wrap: wrap;
 }
 
 .ai00-x-quick__sample-label {
@@ -481,4 +483,7 @@
   display: flex;
   gap: var(--spacing-1);
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
 }

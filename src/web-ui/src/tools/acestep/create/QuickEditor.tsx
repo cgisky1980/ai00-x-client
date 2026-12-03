@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Loader2, Library, RefreshCw, Trash2, Check, X, Mic } from 'lucide-react';
 import { useI18n } from '@/infrastructure/i18n/hooks/useI18n';
 import { toastError, toastSuccess } from '@/component-library';
-import { Button, Input, Textarea, Select, Switch } from '@/component-library';
+import { Button, Input, Textarea, Select, Switch, confirmDanger } from '@/component-library';
 import type { SelectOption } from '@/component-library';
 import { useCreateStore } from './createStore';
 import LyricsSegmentsEditor from './LyricsSegmentsEditor';
@@ -150,6 +150,15 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   if (!creation) return null;
 
   const lyricsDisabled = creation.params.instrumental;
+  /** 删除样例：二次确认，避免误删。 */
+  const handleDeleteSample = async (sampleId: string) => {
+    const confirmed = await confirmDanger(
+      t('create.deleteSampleTitle'),
+      t('create.deleteSampleConfirm'),
+    );
+    if (confirmed) deleteSample(creationId, sampleId);
+  };
+
   /** 样例分页：每页固定张数，页码越界时收敛到最后一页。 */
   const samplePages = Math.max(1, Math.ceil(creation.samples.length / SAMPLES_PAGE_SIZE));
   const safeSamplesPage = Math.min(samplesPage, samplePages - 1);
@@ -214,7 +223,7 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
                     <Library size={12} />
                     {sample.inLibrary ? t('create.inLibrary') : t('create.saveToLibrary')}
                   </Button>
-                  <Button size="small" variant="ghost" onClick={() => deleteSample(creationId, sample.id)}>
+                  <Button size="small" variant="ghost" onClick={() => void handleDeleteSample(sample.id)}>
                     <Trash2 size={12} />
                   </Button>
                 </div>

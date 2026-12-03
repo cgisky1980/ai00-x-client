@@ -670,6 +670,8 @@
     "styleInputPlaceholder": "描述你想要的风格，例如：深夜 lo-fi，慵懒女声，低保真鼓组",
     "samplesPrev": "上一页",
     "samplesNext": "下一页",
+    "deleteSampleTitle": "删除样例",
+    "deleteSampleConfirm": "确定删除这个样例吗？删除后不可恢复。",
     "generateNeedOptimize": "先点「AI 优化风格」生成英文提示词",
     "styleAnyLangTitle": "风格描述（任何语言，送模型前由 AI 润色成英文标签）",
     "styleRunLabel": "AI",
