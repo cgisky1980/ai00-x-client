@@ -1,6 +1,12 @@
 // MusicWorkbenchApp — 音乐创作工作台布局（左栏作品列表 + 主区创作台）。
 // 全部走 design tokens：随皮肤换色，禁止硬编码色值/px/z-index。
 
+/* 插件壳：必须是宿主容器的确定高度，否则内部 height:100% 失效、内容把整页撑高。 */
+.ai00x-mwx-host {
+  height: 100%;
+  min-height: 0;
+}
+
 .ai00x-mwx {
   height: 100%;
   min-height: 0;
@@ -97,6 +103,12 @@
     color: var(--color-text-muted);
   }
 
+  /* 编辑器作为 flex 子项必须可收缩：否则单列内容会把主区撑出可视区，
+     滚动落到宿主页而不是创作台内部。 */
+  .ai00-x-create__editor {
+    min-height: 0;
+  }
+
   &__body {
     display: flex;
     flex: 1;
@@ -128,8 +140,9 @@
     overflow-y: auto;
   }
 
+  /* 样例区高度由分页卡片内容决定：空态不再留一大片空白 */
   .ai00x-mwx .ai00-x-quick__samples {
-    min-height: 12rem;
+    min-height: 0;
   }
 
   .ai00x-mwx .ai00-x-quick__lyrics-body {

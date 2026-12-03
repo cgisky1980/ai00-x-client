@@ -36,6 +36,9 @@ interface Props {
 
 
 
+/** 样例分页：每页卡片数。 */
+const SAMPLES_PAGE_SIZE = 4;
+
 const QuickEditor: React.FC<Props> = ({ creationId }) => {
   const { t } = useI18n('acestep');
   const creation = useCreateStore((s) => s.creations.find((c) => c.id === creationId));
@@ -59,6 +62,8 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   const [refPickerOpen, setRefPickerOpen] = useState(false);
   /** 正在播放的样例（卡拉OK播放器互斥：新播放自动暂停旧实例）。 */
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+  /** 样例分页（每页 SAMPLES_PAGE_SIZE 张卡片）。 */
+  const [samplesPage, setSamplesPage] = useState(0);
   // AI 指令栏（卡片区下方整行）：指令输入；目标（风格/歌词/both）恒由路由模型自动判断
   const [aiInput, setAiInput] = useState('');
   /** 正在执行的 AI 指令（显示在两张卡的加载遮罩气泡里）。 */
@@ -135,9 +140,19 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
     if (genPopCloseTimer.current !== null) window.clearTimeout(genPopCloseTimer.current);
   }, []);
 
+  // 切换创作时回到第一页
+  useEffect(() => {
+    setSamplesPage(0);
+  }, [creationId]);
+
   if (!creation) return null;
 
   const lyricsDisabled = creation.params.instrumental;
+  /** 样例分页：每页固定张数，页码越界时收敛到最后一页。 */
+  const samplePages = Math.max(1, Math.ceil(creation.samples.length / SAMPLES_PAGE_SIZE));
+  const safeSamplesPage = Math.min(samplesPage, samplePages - 1);
+  const pageStart = safeSamplesPage * SAMPLES_PAGE_SIZE;
+  const pageSamples = creation.samples.slice(pageStart, pageStart + SAMPLES_PAGE_SIZE);
   const aiRunning = styleOptimizing || lyricsWriting;
 
   const aiPlaceholder = t('create.aiPlaceholderAuto');
@@ -620,71 +635,99 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
       </section>
       )}
 
-      {/* ---- 样例组：右侧整列，样例卡片竖排 ---- */}
+      {/* ---- 样例组：分页卡片（每页 4 张；右列与窄主区自适应网格） ---- */}
       <div className="ai00-x-quick__samples">
         <header className="ai00-x-quick__samples-head">
           {t('create.samplesTitle')}
           <span className="ai00-x-quick__samples-count">{creation.samples.length}</span>
-        </header>
-        <div className="ai00-x-quick__samples-list">
-        {creation.samples.map((sample, i) => (
-          <div key={sample.id} className="ai00-x-quick__sample">
-            <div className="ai00-x-quick__sample-head">
-              <span className="ai00-x-quick__sample-label">
-                {t('create.sampleN', { index: i + 1 })} · {formatDuration(sample.durationSeconds)}
+          <span className="ai00-x-quick__samples-spacer" />
+          {samplePages > 1 && (
+            <div className="ai00-x-quick__samples-pager">
+              <button
+                type="button"
+                className="ai00-x-quick__samples-page"
+                disabled={safeSamplesPage === 0}
+                title={t('create.samplesPrev')}
+                onClick={() => setSamplesPage(safeSamplesPage - 1)}
+              >
+                ‹
+              </button>
+              <span className="ai00-x-quick__samples-page-info">
+                {safeSamplesPage + 1}/{samplePages}
               </span>
-              <div className="ai00-x-quick__sample-actions">
-                <ScoreBadge score={sample.score} />
-                <SendToRemixButton
-                  audioPath={sample.audioPath}
-                  name={creation.title}
-                  durationSeconds={sample.durationSeconds}
-                />
-                <Button
-                  size="small"
-                  variant="ghost"
-                  disabled={sample.inLibrary}
-                  onClick={() => setPackagingSampleId(sample.id)}
-                >
-                  <Library size={12} />
-                  {sample.inLibrary ? t('create.inLibrary') : t('create.saveToLibrary')}
-                </Button>
-                <Button size="small" variant="ghost" onClick={() => deleteSample(creationId, sample.id)}>
-                  <Trash2 size={12} />
-                </Button>
-              </div>
+              <button
+                type="button"
+                className="ai00-x-quick__samples-page"
+                disabled={safeSamplesPage >= samplePages - 1}
+                title={t('create.samplesNext')}
+                onClick={() => setSamplesPage(safeSamplesPage + 1)}
+              >
+                ›
+              </button>
             </div>
-            <div className="ai00-x-quick__sample-player">
-              <SamplePlayer
-                filePath={sample.audioPath}
-                durationSeconds={sample.durationSeconds}
-                lrc={sample.lrc}
-                fallbackLyrics={
-                  creation.params.instrumental
-                    ? undefined
-                    : creation.lyricsSegments.flatMap((s) => s.lines).filter((l) => l.trim()).join('\n') ||
-                      undefined
-                }
-                active={activeSampleId === null || activeSampleId === sample.id}
-                onActivate={() => setActiveSampleId(sample.id)}
-              />
-            </div>
-          </div>
-        ))}
-        {creation.generating && (
-          <div className="ai00-x-quick__sample ai00-x-quick__sample--pending">
-            <Loader2 size={16} className="ai00-x-create__spin" />
-            <span>
-              {generateProgress && generateProgress.total > 1
-                ? t('create.generatingN', { done: generateProgress.done, total: generateProgress.total })
-                : t('create.generating')}
-            </span>
-          </div>
-        )}
-        {!creation.generating && creation.samples.length === 0 && (
+          )}
+        </header>
+        {!creation.generating && creation.samples.length === 0 ? (
           <p className="ai00-x-quick__samples-empty">{t('create.samplesEmpty')}</p>
+        ) : (
+          <div className="ai00-x-quick__samples-list">
+            {pageSamples.map((sample, i) => (
+              <div key={sample.id} className="ai00-x-quick__sample">
+                <div className="ai00-x-quick__sample-head">
+                  <span className="ai00-x-quick__sample-label">
+                    {t('create.sampleN', { index: pageStart + i + 1 })} ·{' '}
+                    {formatDuration(sample.durationSeconds)}
+                  </span>
+                  <div className="ai00-x-quick__sample-actions">
+                    <ScoreBadge score={sample.score} />
+                    <SendToRemixButton
+                      audioPath={sample.audioPath}
+                      name={creation.title}
+                      durationSeconds={sample.durationSeconds}
+                    />
+                    <Button
+                      size="small"
+                      variant="ghost"
+                      disabled={sample.inLibrary}
+                      onClick={() => setPackagingSampleId(sample.id)}
+                    >
+                      <Library size={12} />
+                      {sample.inLibrary ? t('create.inLibrary') : t('create.saveToLibrary')}
+                    </Button>
+                    <Button size="small" variant="ghost" onClick={() => deleteSample(creationId, sample.id)}>
+                      <Trash2 size={12} />
+                    </Button>
+                  </div>
+                </div>
+                <div className="ai00-x-quick__sample-player">
+                  <SamplePlayer
+                    filePath={sample.audioPath}
+                    durationSeconds={sample.durationSeconds}
+                    lrc={sample.lrc}
+                    fallbackLyrics={
+                      creation.params.instrumental
+                        ? undefined
+                        : creation.lyricsSegments.flatMap((s) => s.lines).filter((l) => l.trim()).join('\n') ||
+                          undefined
+                    }
+                    active={activeSampleId === null || activeSampleId === sample.id}
+                    onActivate={() => setActiveSampleId(sample.id)}
+                  />
+                </div>
+              </div>
+            ))}
+            {creation.generating && (
+              <div className="ai00-x-quick__sample ai00-x-quick__sample--pending">
+                <Loader2 size={16} className="ai00-x-create__spin" />
+                <span>
+                  {generateProgress && generateProgress.total > 1
+                    ? t('create.generatingN', { done: generateProgress.done, total: generateProgress.total })
+                    : t('create.generating')}
+                </span>
+              </div>
+            )}
+          </div>
         )}
-        </div>
       </div>
 
       {/* ---- 打包发行弹窗 ---- */}

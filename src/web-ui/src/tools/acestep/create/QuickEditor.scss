@@ -533,12 +533,14 @@
     overflow: hidden;
   }
 
+  /* 分页卡片网格：右列自动单列，工作台单列布局时多列铺开 */
   &__samples-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    align-content: start;
     gap: var(--spacing-2);
   }
 
@@ -549,6 +551,51 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     letter-spacing: 0.08em;
+  }
+
+  &__samples-spacer {
+    flex: 1;
+  }
+
+  &__samples-pager {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+
+  &__samples-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-gap-6);
+    height: var(--size-gap-6);
+    padding: 0;
+    border: var(--style-stroke-width, 1px) solid var(--border-base);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-primary);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      color: var(--color-text-primary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__samples-page-info {
+    min-width: 2.5rem;
+    text-align: center;
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    letter-spacing: normal;
   }
 
   &__samples-count {
