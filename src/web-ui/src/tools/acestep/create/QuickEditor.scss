@@ -6,11 +6,12 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 23rem;
+  /* 样例已并入卡片标签页：编辑卡 + 生成行两行 */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
-    'cards samples'
-    'ai samples';
+    'cards'
+    'ai';
   gap: var(--spacing-3);
   padding: var(--spacing-3);
   overflow: hidden;
@@ -24,6 +25,12 @@
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--spacing-2);
     align-items: stretch;
+  }
+
+  /* 样例标签页：卡片按内容高度贴顶，不拉伸出大片空框 */
+  &__cards.is-samples {
+    grid-template-rows: auto auto;
+    align-content: start;
   }
 
   &__card-tabs {
@@ -550,13 +557,10 @@
     flex-shrink: 0;
   }
 
+  /* 样例标签页内容：撑满卡片内部（卡片自身已有边框/背景/内边距） */
   &__samples {
-    grid-area: samples;
+    flex: 1;
     min-height: 0;
-    border: var(--style-stroke-width, 1px) solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-secondary);
-    padding: var(--spacing-3);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
@@ -754,33 +758,6 @@
 }
 
 // ---- 响应式：宽=三区并排；中=样例移到下方；窄=全部单列上下堆叠 ----
-@media (max-width: 1200px) {
-  .ai00-x-quick {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'cards'
-      'ai'
-      'samples';
-    grid-template-rows: minmax(0, auto) auto minmax(0, auto);
-    overflow-y: auto;
-  }
-
-  .ai00-x-quick__samples {
-    min-height: 0;
-    max-height: 16rem;
-  }
-
-  .ai00-x-quick__samples-list {
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 900px) {
-  .ai00-x-quick__cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 // ---- 参考音色槽（可选增强） ----
 
 .ai00-x-quick__ref-audio {

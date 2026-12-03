@@ -64,8 +64,8 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   /** 样例分页（每页 SAMPLES_PAGE_SIZE 张卡片）。 */
   const [samplesPage, setSamplesPage] = useState(0);
-  /** 创作卡标签：风格描述 / 歌词（合并到同一张卡片）。 */
-  const [activeCard, setActiveCard] = useState<'style' | 'lyrics'>('style');
+  /** 创作卡标签：风格描述 / 歌词 / 本创作样例（合并到同一张卡片）。 */
+  const [activeCard, setActiveCard] = useState<'style' | 'lyrics' | 'samples'>('style');
   // AI 指令栏（卡片区下方整行）：指令输入；目标（风格/歌词/both）恒由路由模型自动判断
   const [aiInput, setAiInput] = useState('');
   /** 正在执行的 AI 指令（显示在两张卡的加载遮罩气泡里）。 */
@@ -155,6 +155,101 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
   const safeSamplesPage = Math.min(samplesPage, samplePages - 1);
   const pageStart = safeSamplesPage * SAMPLES_PAGE_SIZE;
   const pageSamples = creation.samples.slice(pageStart, pageStart + SAMPLES_PAGE_SIZE);
+  /** 样例标签页：分页卡片（原独立样例区并入标签页）。 */
+  const samplesPane = (
+    <div className="ai00-x-quick__samples">
+      <header className="ai00-x-quick__samples-head">
+        <span className="ai00-x-quick__samples-count">{creation.samples.length}</span>
+        <span className="ai00-x-quick__samples-spacer" />
+        {samplePages > 1 && (
+          <div className="ai00-x-quick__samples-pager">
+            <button
+              type="button"
+              className="ai00-x-quick__samples-page"
+              disabled={safeSamplesPage === 0}
+              title={t('create.samplesPrev')}
+              onClick={() => setSamplesPage(safeSamplesPage - 1)}
+            >
+              ‹
+            </button>
+            <span className="ai00-x-quick__samples-page-info">
+              {safeSamplesPage + 1}/{samplePages}
+            </span>
+            <button
+              type="button"
+              className="ai00-x-quick__samples-page"
+              disabled={safeSamplesPage >= samplePages - 1}
+              title={t('create.samplesNext')}
+              onClick={() => setSamplesPage(safeSamplesPage + 1)}
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </header>
+      {!creation.generating && creation.samples.length === 0 ? (
+        <p className="ai00-x-quick__samples-empty">{t('create.samplesEmpty')}</p>
+      ) : (
+        <div className="ai00-x-quick__samples-list">
+          {pageSamples.map((sample, i) => (
+            <div key={sample.id} className="ai00-x-quick__sample">
+              <div className="ai00-x-quick__sample-head">
+                <span className="ai00-x-quick__sample-label">
+                  {t('create.sampleN', { index: pageStart + i + 1 })} ·{' '}
+                  {formatDuration(sample.durationSeconds)}
+                </span>
+                <div className="ai00-x-quick__sample-actions">
+                  <ScoreBadge score={sample.score} />
+                  <SendToRemixButton
+                    audioPath={sample.audioPath}
+                    name={creation.title}
+                    durationSeconds={sample.durationSeconds}
+                  />
+                  <Button
+                    size="small"
+                    variant="ghost"
+                    disabled={sample.inLibrary}
+                    onClick={() => setPackagingSampleId(sample.id)}
+                  >
+                    <Library size={12} />
+                    {sample.inLibrary ? t('create.inLibrary') : t('create.saveToLibrary')}
+                  </Button>
+                  <Button size="small" variant="ghost" onClick={() => deleteSample(creationId, sample.id)}>
+                    <Trash2 size={12} />
+                  </Button>
+                </div>
+              </div>
+              <div className="ai00-x-quick__sample-player">
+                <SamplePlayer
+                  filePath={sample.audioPath}
+                  durationSeconds={sample.durationSeconds}
+                  lrc={sample.lrc}
+                  fallbackLyrics={
+                    creation.params.instrumental
+                      ? undefined
+                      : creation.lyricsSegments.flatMap((s) => s.lines).filter((l) => l.trim()).join('\n') ||
+                        undefined
+                  }
+                  active={activeSampleId === null || activeSampleId === sample.id}
+                  onActivate={() => setActiveSampleId(sample.id)}
+                />
+              </div>
+            </div>
+          ))}
+          {creation.generating && (
+            <div className="ai00-x-quick__sample ai00-x-quick__sample--pending">
+              <Loader2 size={16} className="ai00-x-create__spin" />
+              <span>
+                {generateProgress && generateProgress.total > 1
+                  ? t('create.generatingN', { done: generateProgress.done, total: generateProgress.total })
+                  : t('create.generating')}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
   const aiRunning = styleOptimizing || lyricsWriting;
 
   const aiPlaceholder = t('create.aiPlaceholderAuto');
@@ -294,7 +389,7 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
 
   return (
     <div className="ai00-x-quick">
-      <div className="ai00-x-quick__cards">
+      <div className={`ai00-x-quick__cards is-${activeCard}`}>
         {/* ---- 标签栏：风格描述 / 歌词（同一张卡片内切换） ---- */}
         <div className="ai00-x-quick__card-tabs" role="tablist">
           <button
@@ -314,6 +409,15 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             onClick={() => setActiveCard('lyrics')}
           >
             {t('create.lyricsTitle')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCard === 'samples'}
+            className={`ai00-x-quick__card-tab${activeCard === 'samples' ? ' is-active' : ''}`}
+            onClick={() => setActiveCard('samples')}
+          >
+            {t('create.samplesTitle')}
           </button>
         </div>
 
@@ -472,7 +576,7 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             </div>
           )}
         </section>
-        ) : (
+        ) : activeCard === 'lyrics' ? (
         /* ---- 歌词卡：标题由上方标签栏承担，头部保留纯音/模板控件 ---- */
         <section className={`ai00-x-quick__card${lyricsDisabled ? ' is-disabled' : ''}`}>
           <header className="ai00-x-quick__card-head ai00-x-quick__card-head--lyrics">
@@ -551,6 +655,9 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
             <LyricsSegmentsEditor creationId={creationId} streamingText={lyricsStream} />
           </div>
         </section>
+        ) : (
+        /* ---- 样例卡：本创作样例（分页卡片） ---- */
+        <section className="ai00-x-quick__card">{samplesPane}</section>
         )}
       </div>
 
@@ -651,101 +758,6 @@ const QuickEditor: React.FC<Props> = ({ creationId }) => {
         </div>
       </section>
       )}
-
-      {/* ---- 样例组：分页卡片（每页 4 张；右列与窄主区自适应网格） ---- */}
-      <div className="ai00-x-quick__samples">
-        <header className="ai00-x-quick__samples-head">
-          {t('create.samplesTitle')}
-          <span className="ai00-x-quick__samples-count">{creation.samples.length}</span>
-          <span className="ai00-x-quick__samples-spacer" />
-          {samplePages > 1 && (
-            <div className="ai00-x-quick__samples-pager">
-              <button
-                type="button"
-                className="ai00-x-quick__samples-page"
-                disabled={safeSamplesPage === 0}
-                title={t('create.samplesPrev')}
-                onClick={() => setSamplesPage(safeSamplesPage - 1)}
-              >
-                ‹
-              </button>
-              <span className="ai00-x-quick__samples-page-info">
-                {safeSamplesPage + 1}/{samplePages}
-              </span>
-              <button
-                type="button"
-                className="ai00-x-quick__samples-page"
-                disabled={safeSamplesPage >= samplePages - 1}
-                title={t('create.samplesNext')}
-                onClick={() => setSamplesPage(safeSamplesPage + 1)}
-              >
-                ›
-              </button>
-            </div>
-          )}
-        </header>
-        {!creation.generating && creation.samples.length === 0 ? (
-          <p className="ai00-x-quick__samples-empty">{t('create.samplesEmpty')}</p>
-        ) : (
-          <div className="ai00-x-quick__samples-list">
-            {pageSamples.map((sample, i) => (
-              <div key={sample.id} className="ai00-x-quick__sample">
-                <div className="ai00-x-quick__sample-head">
-                  <span className="ai00-x-quick__sample-label">
-                    {t('create.sampleN', { index: pageStart + i + 1 })} ·{' '}
-                    {formatDuration(sample.durationSeconds)}
-                  </span>
-                  <div className="ai00-x-quick__sample-actions">
-                    <ScoreBadge score={sample.score} />
-                    <SendToRemixButton
-                      audioPath={sample.audioPath}
-                      name={creation.title}
-                      durationSeconds={sample.durationSeconds}
-                    />
-                    <Button
-                      size="small"
-                      variant="ghost"
-                      disabled={sample.inLibrary}
-                      onClick={() => setPackagingSampleId(sample.id)}
-                    >
-                      <Library size={12} />
-                      {sample.inLibrary ? t('create.inLibrary') : t('create.saveToLibrary')}
-                    </Button>
-                    <Button size="small" variant="ghost" onClick={() => deleteSample(creationId, sample.id)}>
-                      <Trash2 size={12} />
-                    </Button>
-                  </div>
-                </div>
-                <div className="ai00-x-quick__sample-player">
-                  <SamplePlayer
-                    filePath={sample.audioPath}
-                    durationSeconds={sample.durationSeconds}
-                    lrc={sample.lrc}
-                    fallbackLyrics={
-                      creation.params.instrumental
-                        ? undefined
-                        : creation.lyricsSegments.flatMap((s) => s.lines).filter((l) => l.trim()).join('\n') ||
-                          undefined
-                    }
-                    active={activeSampleId === null || activeSampleId === sample.id}
-                    onActivate={() => setActiveSampleId(sample.id)}
-                  />
-                </div>
-              </div>
-            ))}
-            {creation.generating && (
-              <div className="ai00-x-quick__sample ai00-x-quick__sample--pending">
-                <Loader2 size={16} className="ai00-x-create__spin" />
-                <span>
-                  {generateProgress && generateProgress.total > 1
-                    ? t('create.generatingN', { done: generateProgress.done, total: generateProgress.total })
-                    : t('create.generating')}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
 
       {/* ---- 打包发行弹窗 ---- */}
       <PackageDialog

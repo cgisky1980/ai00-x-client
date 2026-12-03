@@ -103,6 +103,12 @@
     color: var(--color-text-muted);
   }
 
+  /* 创作分区占满主区宽度：否则宽度随标签页内容收缩，各标签页宽窄不一。 */
+  .ai00-x-create {
+    flex: 1;
+    min-width: 0;
+  }
+
   /* 编辑器作为 flex 子项必须可收缩：否则单列内容会把主区撑出可视区，
      滚动落到宿主页而不是创作台内部。 */
   .ai00-x-create__editor {
@@ -124,18 +130,52 @@
   display: none;
 }
 
+/* 生成区常显一行：音乐模型 / 生成数量 / 生成（不再悬停浮层、不只挤在右下角）。 */
+.ai00x-mwx .ai00-x-quick__ai-bar {
+  display: flex;
+  align-items: center;
+}
+
+.ai00x-mwx .ai00-x-quick__ai-field-space {
+  display: none;
+}
+
+.ai00x-mwx .ai00-x-quick__ai-gen-wrap {
+  position: static;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.ai00x-mwx .ai00-x-quick__ai-gen-options {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.ai00x-mwx .ai00-x-quick__ai-gen-row {
+  justify-content: flex-start;
+}
+
 /* 主区被右侧对话压窄时，快捷创作改为纵向滚动：
    cards 与 samples 上下排列；更窄时两张卡也改单列。 */
 @container mwx-body (max-width: 1000px) {
   /* 加 .ai00x-mwx 前缀提高优先级：编辑器基础双列规则可能在本文件之后加载 */
   .ai00x-mwx .ai00-x-quick {
     grid-template-columns: minmax(0, 1fr);
-    /* 卡片区吃掉剩余高度（随窗口自适应，不写死）；样例区/生成行按内容 */
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    /* 卡片区吃掉剩余高度（随窗口自适应，不写死）；生成行按内容 */
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
       'cards'
-      'ai'
-      'samples';
+      'ai';
     overflow: hidden;
   }
 
