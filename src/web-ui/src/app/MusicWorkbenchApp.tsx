@@ -11,14 +11,20 @@ import { useI18n } from '@/infrastructure/i18n/hooks/useI18n';
 import CreateSection from '@/tools/acestep/create/CreateSection';
 import CreationList from '@/tools/acestep/create/CreationList';
 import { useCreateStore } from '@/tools/acestep/create/createStore';
+import { creationFilePayload, type CreationFilePayload } from './musicCreationFile';
 import './MusicWorkbenchApp.scss';
 
 interface MusicWorkbenchAppProps {
   /** 当前创作变化时上报宿主：右侧对话按创作绑定会话。 */
   onActiveCreation?: (creation: { id: string; title: string } | null) => void;
+  /** 创作 JSON 快照交给插件壳落盘（ctx.invoke），bundle 不直接写文件。 */
+  onCreationFiles?: (files: CreationFilePayload) => void;
 }
 
-const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({ onActiveCreation }) => {
+const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({
+  onActiveCreation,
+  onCreationFiles,
+}) => {
   const { t } = useI18n('acestep');
   const initialize = useCreateStore((s) => s.initialize);
   const activeCreation = useCreateStore((s) => s.creations.find((c) => c.id === s.activeId));
@@ -37,6 +43,13 @@ const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({ onActiveCreation 
     if (activeId) onActiveCreation?.({ id: activeId, title: activeTitle ?? '' });
     else onActiveCreation?.(null);
   }, [loaded, activeId, activeTitle, onActiveCreation]);
+
+  // 创作 JSON 快照交给插件壳落盘（ctx.invoke → write_file_content），
+  // 由壳层做防抖与重试；bundle 不直接调用宿主文件 API。
+  useEffect(() => {
+    if (!loaded || !activeCreation) return;
+    onCreationFiles?.(creationFilePayload(activeCreation));
+  }, [loaded, activeCreation, onCreationFiles]);
 
   return (
     <div className="ai00-x-wb-layout ai00x-mwx">

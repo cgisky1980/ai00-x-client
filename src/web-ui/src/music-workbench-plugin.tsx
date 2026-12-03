@@ -10,12 +10,15 @@ import { createRoot, type Root } from 'react-dom/client';
 import { ToastProvider, ConfirmDialogRenderer } from '@/component-library';
 import { I18nProvider, i18nService, isLocaleSupported } from '@/infrastructure/i18n';
 import MusicWorkbenchApp from './app/MusicWorkbenchApp';
+import type { CreationFilePayload } from './app/musicCreationFile';
 
 let root: Root | null = null;
 
 export interface MusicWorkbenchPluginApi {
   /** 当前创作变化（null = 无选中创作）。 */
   onActiveCreation?: (creation: { id: string; title: string } | null) => void;
+  /** 创作 JSON 快照（壳层负责落盘）。 */
+  onCreationFiles?: (files: CreationFilePayload) => void;
 }
 
 let pluginApi: MusicWorkbenchPluginApi = {};
@@ -28,7 +31,10 @@ export function mount(host: HTMLElement, api?: MusicWorkbenchPluginApi): () => v
   root.render(
     <I18nProvider>
       <ToastProvider />
-      <MusicWorkbenchApp onActiveCreation={pluginApi.onActiveCreation} />
+      <MusicWorkbenchApp
+        onActiveCreation={pluginApi.onActiveCreation}
+        onCreationFiles={pluginApi.onCreationFiles}
+      />
       <ConfirmDialogRenderer />
     </I18nProvider>,
   );
