@@ -63,6 +63,13 @@ const GGUF_CATALOG_KEY_BY_SLOT: Record<string, string> = Object.fromEntries(
   Object.entries(GGUF_SLOT_KEY_BY_CATALOG).map(([catalogKey, slotKey]) => [slotKey, catalogKey]),
 );
 
+/// 本地 RWKV 档位显示名（切换提示用）。
+const LOCAL_SLOT_LABEL: Record<string, string> = {
+  'rwkv-3b': 'RWKV 3B',
+  'rwkv-7b': 'RWKV 7B',
+  'rwkv-13b': 'RWKV 13B',
+};
+
 /// RWKV 3B 首次初始化自动下载已拉起标记（模块级——多实例共享，全应用一次）。
 let rwkv3bAutoDownloadStarted = false;
 
@@ -277,6 +284,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     ready: boolean; progress: number | null; required?: boolean; available?: boolean;
     resolvedModelPath?: string; resolvedVocabPath?: string; resolvedGgufPath?: string;
   }>>({});
+  // 当前会话选中的本地 RWKV 档位（3B/7B）；启动时引擎默认加载 3B。
+  const [activeLocalSlotKey, setActiveLocalSlotKey] = useState<string | null>(null);
   const localDownloadPollRef = useRef<number | null>(null);
 
   const autoSelectedRef = useRef(false);
@@ -696,14 +705,49 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   }, [loading, isControlled, onControlledSelect]);
 
   /**
-   * 选本地常驻模型（RWKV 3B）作为单一模型。
-   * 7B/13B 只是可选下载档位，引擎不加载，不能当对话模型。
+   * 选本地 RWKV 档位（3B / 7B）作为单一模型。
+   * 就绪档位均可选：切换档位时先把本地引擎热切换到该权重，
+   * 之后再把对话模型指向 rwkv-local（网关逻辑 id 不变）。
    */
-  const handleSelectLocalModel = useCallback(async () => {
+  const handleSelectLocalModel = useCallback(async (slotKey: string = 'rwkv-3b') => {
     if (loading) return;
+    const entry = localCatalog[slotKey];
+    if (!entry?.ready) {
+      notificationService.warning('本地模型尚未下载完成，请先下载');
+      return;
+    }
+    if (slotKey !== 'rwkv-3b' && !entry.resolvedModelPath) {
+      notificationService.error('未找到该本地模型文件，请重新下载');
+      return;
+    }
 
     persistActiveProfileId(null);
     setActiveProfileId(null);
+
+    // 档位切换：热切换本地引擎权重（3B 已加载时 Rust 路径 gate 直接返回）
+    if (entry.resolvedModelPath && activeLocalSlotKey !== slotKey) {
+      setLoading(true);
+      try {
+        await invoke('init_llm_engine', {
+          modelPath: entry.resolvedModelPath,
+          vocabPath: entry.resolvedVocabPath ?? null,
+        });
+        setActiveLocalSlotKey(slotKey);
+        notificationService.success(
+          `已切换本地模型：${LOCAL_SLOT_LABEL[slotKey] ?? slotKey}`,
+        );
+      } catch (error) {
+        log.error('Failed to switch local RWKV model', { slotKey, error });
+        notificationService.error(
+          `本地模型切换失败：${error instanceof Error ? error.message : String(error)}`,
+        );
+        return;
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      setActiveLocalSlotKey(slotKey);
+    }
 
     if (isControlled) {
       onControlledSelect?.('rwkv-local');
@@ -719,7 +763,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
         primary: 'rwkv-local',
       });
       setDefaultModels(prev => ({ ...prev, primary: 'rwkv-local' }));
-      log.info('Primary model switched to local RWKV');
+      log.info('Primary model switched to local RWKV', { slotKey });
       globalEventBus.emit('mode:config:updated');
       setDropdownOpen(false);
     } catch (error) {
@@ -727,7 +771,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [loading, isControlled, onControlledSelect]);
+  }, [loading, isControlled, onControlledSelect, localCatalog, activeLocalSlotKey]);
 
   /// 当前选中的 Ai00-API 子模型 id（primary 为 'ai00s:<sub>' 复合引用时取 sub；旧 'ai00s' 引用取 ai00s.model_name）
   const currentAi00ApiModelId = useMemo(() => {
@@ -743,7 +787,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   }, [primaryModelId, allModels]);
 
   /// 本地模型槽位：RWKV 3B 为必需档位（本地协同默认模型，首次初始化自动下载）；
-  /// 7B/13B 为可选档位，只在这里按需下载，不影响引擎默认加载的 3B。
+  /// 7B/13B 为可选档位，按需下载；就绪后可选为对话模型（选中时热切换引擎权重）。
   const localSlots = useMemo(() => {
     const cat = (key: string) =>
       localCatalog[key] ?? { ready: false, progress: null as number | null, required: false, available: true };
@@ -849,8 +893,9 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     }
   }, [loading, userTier, isControlled, onControlledSelect]);
 
-  /// 远程模型必须选一个：未选过 / 遗留本地 primary / ai00s 占位或子模型无效时，
+  /// 远程模型必须选一个：未选过 / ai00s 占位或子模型无效时，
   /// 自动选中服务器标注的默认模型（isDefault），无默认则选第一个可访问模型。
+  /// 本地 RWKV 是显式可选档位：用户主动选中后不再被自动迁移覆盖。
   /// 仅执行一次，避免覆盖用户手动选择。
   useEffect(() => {
     if (autoSelectedRef.current) return;
@@ -863,11 +908,9 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     const ai00sInvalid = !!primaryModelId && isAi00sModel(primaryModelId)
       && (currentSubModelId === '' || currentSubModelId === 'ai00s'
         || !ai00ApiModels.some(m => m.id === currentSubModelId));
-    // 「自动」不再是可选项：遗留本地 primary（rwkv-local / gguf-local）或未选过
-    // 一律自动选一个远程默认——本地 RWKV 是常驻引擎，不再作为对话模型候选
-    const legacyLocalPrimary = primaryModelId === 'rwkv-local'
-      || !!primaryModelId?.startsWith('gguf-local:');
-    const needsPick = !primaryModelId || legacyLocalPrimary || ai00sInvalid;
+    // 「自动」不再是可选项：未选过 / ai00s 占位或子模型无效时自动选远程默认。
+    // 本地 RWKV 是显式可选档位，选中后保持，不再被自动迁移改回远端。
+    const needsPick = !primaryModelId || ai00sInvalid;
     if (!needsPick) return;
 
     autoSelectedRef.current = true;
@@ -1268,10 +1311,12 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     : t('modelSelector.localModels.downloadNow'));
 
               const actionable = slot.available && !slot.ready && !downloading;
-              // 常驻档（3B）就绪后可作为「单一模型」被选中；7B/13B 只是下载档位
-              const selectable = slot.required && slot.ready && slot.available;
+              // 就绪档位（3B/7B）都可选为「单一模型」；选中时热切换本地引擎权重
+              const selectable = slot.ready && slot.available;
               const interactive = actionable || selectable;
-              const isSelectedLocal = selectable && !activeProfile && primaryModelId === 'rwkv-local';
+              const isSelectedLocal = selectable && !activeProfile
+                && primaryModelId === 'rwkv-local'
+                && (activeLocalSlotKey ?? 'rwkv-3b') === slot.key;
               const detailKey = `local:${slot.key}`;
               const detailItems: ModelDetailItem[] = [
                 {
@@ -1288,7 +1333,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   label: '定位',
                   value: slot.required
                     ? '常驻引擎默认档（智能路由 / 本地工具轮），也可选为对话模型'
-                    : '可选档位，按需下载，不参与常驻',
+                    : '可选档位，下载后可切换本地引擎加载',
                 },
               ];
               return (
@@ -1309,16 +1354,16 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                       onMouseEnter={() => openDetail(detailKey)}
                       onMouseLeave={scheduleCloseDetail}
                       onClick={() => {
-                        // 未就绪的可选档位：点行拉起下载；就绪的常驻档：选为单一模型
+                        // 未就绪的可选档位：点行拉起下载；就绪档位：选为单一模型
                         if (actionable) void startLocalDownload(slot.key);
-                        else if (selectable) void handleSelectLocalModel();
+                        else if (selectable) void handleSelectLocalModel(slot.key);
                       }}
                       onKeyDown={(e) => {
                         if (!interactive) return;
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         e.preventDefault();
                         if (actionable) void startLocalDownload(slot.key);
-                        else if (selectable) void handleSelectLocalModel();
+                        else if (selectable) void handleSelectLocalModel(slot.key);
                       }}
                     >
                       <span className="ai00-x-model-selector__option-avatar" aria-hidden="true">
