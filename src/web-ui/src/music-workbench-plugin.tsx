@@ -13,14 +13,22 @@ import MusicWorkbenchApp from './app/MusicWorkbenchApp';
 
 let root: Root | null = null;
 
+export interface MusicWorkbenchPluginApi {
+  /** 当前创作变化（null = 无选中创作）。 */
+  onActiveCreation?: (creation: { id: string; title: string } | null) => void;
+}
+
+let pluginApi: MusicWorkbenchPluginApi = {};
+
 /** 挂载工作台；重复调用会先卸载旧实例。返回卸载函数。 */
-export function mount(host: HTMLElement): () => void {
+export function mount(host: HTMLElement, api?: MusicWorkbenchPluginApi): () => void {
   unmount();
+  pluginApi = api ?? {};
   root = createRoot(host);
   root.render(
     <I18nProvider>
       <ToastProvider />
-      <MusicWorkbenchApp />
+      <MusicWorkbenchApp onActiveCreation={pluginApi.onActiveCreation} />
       <ConfirmDialogRenderer />
     </I18nProvider>,
   );
@@ -35,6 +43,7 @@ export function unmount(): void {
   if (!root) return;
   const current = root;
   root = null;
+  pluginApi = {};
   current.unmount();
 }
 

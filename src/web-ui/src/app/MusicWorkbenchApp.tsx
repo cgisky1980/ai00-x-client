@@ -13,14 +13,30 @@ import CreationList from '@/tools/acestep/create/CreationList';
 import { useCreateStore } from '@/tools/acestep/create/createStore';
 import './MusicWorkbenchApp.scss';
 
-const MusicWorkbenchApp: React.FC = () => {
+interface MusicWorkbenchAppProps {
+  /** 当前创作变化时上报宿主：右侧对话按创作绑定会话。 */
+  onActiveCreation?: (creation: { id: string; title: string } | null) => void;
+}
+
+const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({ onActiveCreation }) => {
   const { t } = useI18n('acestep');
   const initialize = useCreateStore((s) => s.initialize);
   const activeCreation = useCreateStore((s) => s.creations.find((c) => c.id === s.activeId));
+  const loaded = useCreateStore((s) => s.loaded);
+  const activeId = activeCreation?.id;
+  const activeTitle = activeCreation?.title;
 
   useEffect(() => {
     void initialize();
   }, [initialize]);
+
+  // 创作切换 → 上报宿主，右侧对话切到该创作自己的会话。
+  // store 加载完成后再报，避免先用空状态建一个多余的 studio 会话。
+  useEffect(() => {
+    if (!loaded) return;
+    if (activeId) onActiveCreation?.({ id: activeId, title: activeTitle ?? '' });
+    else onActiveCreation?.(null);
+  }, [loaded, activeId, activeTitle, onActiveCreation]);
 
   return (
     <div className="ai00-x-wb-layout ai00x-mwx">
