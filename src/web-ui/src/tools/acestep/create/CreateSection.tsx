@@ -21,7 +21,12 @@ const TrackEditor = lazy(() => import('./TrackEditor'));
 const RemixEditor = lazy(() => import('./RemixEditor'));
 const CreationList = lazy(() => import('./CreationList'));
 
-const CreateSection: React.FC = () => {
+interface CreateSectionProps {
+  /** 工作台布局：隐藏内部创作列表（列表由工作台左栏承担）。 */
+  hideList?: boolean;
+}
+
+const CreateSection: React.FC<CreateSectionProps> = ({ hideList = false }) => {
   const { t } = useI18n('acestep');
   useCreateEvents();
   useVramContext('music');
@@ -36,7 +41,7 @@ const CreateSection: React.FC = () => {
   const progress = useCreateStore((s) => s.progress);
 
   const [listCollapsed, setListCollapsed] = useState(
-    () => localStorage.getItem('ai00-x-create:listCollapsed') === '1',
+    () => !hideList && localStorage.getItem('ai00-x-create:listCollapsed') === '1',
   );
 
   useEffect(() => {
@@ -93,21 +98,22 @@ const CreateSection: React.FC = () => {
         </div>
       )}
 
-      <div className={`ai00-x-create__body${listCollapsed ? ' is-list-collapsed' : ''}`}>
-        {listCollapsed ? (
-          <button
-            type="button"
-            className="ai00-x-create__list-expand"
-            title={t('create.listExpand')}
-            onClick={() => toggleListCollapsed(false)}
-          >
-            »
-          </button>
-        ) : (
-          <Suspense fallback={null}>
-            <CreationList onCollapse={() => setListCollapsed(true)} />
-          </Suspense>
-        )}
+      <div className={`ai00-x-create__body${!hideList && listCollapsed ? ' is-list-collapsed' : ''}`}>
+        {!hideList &&
+          (listCollapsed ? (
+            <button
+              type="button"
+              className="ai00-x-create__list-expand"
+              title={t('create.listExpand')}
+              onClick={() => toggleListCollapsed(false)}
+            >
+              »
+            </button>
+          ) : (
+            <Suspense fallback={null}>
+              <CreationList onCollapse={() => setListCollapsed(true)} />
+            </Suspense>
+          ))}
         <div className="ai00-x-create__editor">
           {!loaded ? (
             <div className="ai00-x-create__loading">

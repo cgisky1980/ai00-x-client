@@ -1,0 +1,88 @@
+// MusicWorkbenchApp — 音乐创作工作台布局（左栏作品列表 + 主区创作台）。
+// 全部走 design tokens：随皮肤换色，禁止硬编码色值/px/z-index。
+
+.ai00x-mwx {
+  height: 100%;
+  min-height: 0;
+
+  /* 宿主 pageRailResizer 会写 flex-basis；这里只给默认宽度 */
+  .ai00-x-wb-layout__rail {
+    flex: 0 0 clamp(13rem, 20vw, 17rem);
+  }
+
+  &__rail {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: var(--spacing-2) 0;
+    background-color: var(--color-bg-secondary);
+
+    .ai00-x-create-list {
+      width: 100%;
+      border-right: none;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--color-bg-base);
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    flex-shrink: 0;
+    min-height: calc(var(--spacing-5) + var(--spacing-4));
+    padding: var(--spacing-2) var(--spacing-3);
+    border-bottom: var(--style-stroke-width, 1px) solid var(--border-subtle);
+    background-color: var(--color-bg-secondary);
+  }
+
+  &__bar-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    padding: 0 var(--spacing-1);
+    border-radius: var(--radius-sm);
+    background: var(--element-bg-medium);
+    color: var(--color-accent-500);
+    font-size: var(--font-size-2xs);
+    line-height: 1.6;
+
+    &--track,
+    &--remix {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__bar-meta {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-family: var(--font-family-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+}

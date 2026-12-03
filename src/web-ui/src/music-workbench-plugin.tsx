@@ -1,0 +1,55 @@
+/**
+ * 音乐创作工作台插件 bundle 入口。
+ *
+ * 由 `vite.music-workbench.config.ts` 构建为单个 ESM 文件；插件
+ * `ui/index.js` 动态 import 后调用 `mount(host)`。自带 i18n / Toast /
+ * ConfirmDialog 上下文，不依赖主应用运行时 chunk。
+ */
+
+import { createRoot, type Root } from 'react-dom/client';
+import { ToastProvider, ConfirmDialogRenderer } from '@/component-library';
+import { I18nProvider, i18nService, isLocaleSupported } from '@/infrastructure/i18n';
+import MusicWorkbenchApp from './app/MusicWorkbenchApp';
+
+let root: Root | null = null;
+
+/** 挂载工作台；重复调用会先卸载旧实例。返回卸载函数。 */
+export function mount(host: HTMLElement): () => void {
+  unmount();
+  root = createRoot(host);
+  root.render(
+    <I18nProvider>
+      <ToastProvider />
+      <MusicWorkbenchApp />
+      <ConfirmDialogRenderer />
+    </I18nProvider>,
+  );
+  // 场景会反复卸载/挂载：挂载时主动对齐宿主语言。
+  // （MutationObserver 只捕获挂载后的变化，切走期间的语言切换没有历史事件。）
+  setTimeout(() => setLanguage(document.documentElement.lang), 0);
+  return unmount;
+}
+
+/** 卸载工作台（幂等）。 */
+export function unmount(): void {
+  if (!root) return;
+  const current = root;
+  root = null;
+  current.unmount();
+}
+
+/**
+ * 跟随宿主语言切换：挂载时与 `<html lang>` 变化时由插件 index.js 调用。
+ * i18n 尚未初始化时先初始化，再切换语言。
+ */
+export function setLanguage(locale: string): void {
+  if (!isLocaleSupported(locale)) return;
+  void (async () => {
+    if (!i18nService.isInitialized()) {
+      await i18nService.initialize();
+    }
+    if (i18nService.getI18nInstance().language !== locale) {
+      await i18nService.changeLanguage(locale);
+    }
+  })();
+}

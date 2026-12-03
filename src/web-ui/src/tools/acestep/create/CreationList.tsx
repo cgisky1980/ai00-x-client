@@ -11,7 +11,10 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/component-library';
 import { useCreateStore } from './createStore';
 import { isRemixUiEnabled } from './featureFlags';
 
-const CreationList: React.FC<{ onCollapse?: () => void }> = ({ onCollapse }) => {
+const CreationList: React.FC<{ onCollapse?: () => void; hideCollapse?: boolean }> = ({
+  onCollapse,
+  hideCollapse = false,
+}) => {
   const { t } = useI18n('acestep');
   const creations = useCreateStore((s) => s.creations);
   const activeId = useCreateStore((s) => s.activeId);
@@ -30,14 +33,16 @@ const CreationList: React.FC<{ onCollapse?: () => void }> = ({ onCollapse }) => 
     <div className="ai00-x-create-list">
       <div className="ai00-x-create-list__header">
         <span>{t('create.listTitle')}</span>
-        <button
-          type="button"
-          className="ai00-x-create-list__collapse"
-          title={t('create.listCollapse')}
-          onClick={() => onCollapse?.()}
-        >
-          <ChevronsLeft size={13} />
-        </button>
+        {!hideCollapse && (
+          <button
+            type="button"
+            className="ai00-x-create-list__collapse"
+            title={t('create.listCollapse')}
+            onClick={() => onCollapse?.()}
+          >
+            <ChevronsLeft size={13} />
+          </button>
+        )}
         <Popover open={newMenuOpen} onOpenChange={setNewMenuOpen}>
           <PopoverTrigger asChild>
             <button
