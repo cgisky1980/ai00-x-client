@@ -6,13 +6,28 @@
  * 不重复实现生成逻辑。
  */
 
-import React, { useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { useI18n } from '@/infrastructure/i18n/hooks/useI18n';
 import CreateSection from '@/tools/acestep/create/CreateSection';
 import CreationList from '@/tools/acestep/create/CreationList';
 import { useCreateStore } from '@/tools/acestep/create/createStore';
+import { newId, type Creation } from '@/tools/acestep/create/types';
 import { creationFilePayload, type CreationFilePayload } from './musicCreationFile';
 import './MusicWorkbenchApp.scss';
+
+/** 对话产物（assistant.json）→ 创作界面的增量补丁。 */
+export interface AssistantPatch {
+  styleInput?: string;
+  styleCaption?: string;
+  styleCaptionZh?: string;
+  lyrics?: Array<{ kind?: string; lines?: string[] }>;
+  instrumental?: boolean;
+}
+
+/** 插件壳调用：把对话生成的内容应用到当前创作。 */
+export interface MusicWorkbenchAppHandle {
+  applyAssistantPatch: (patch: AssistantPatch) => void;
+}
 
 interface MusicWorkbenchAppProps {
   /** 当前创作变化时上报宿主：右侧对话按创作绑定会话。 */
@@ -21,10 +36,8 @@ interface MusicWorkbenchAppProps {
   onCreationFiles?: (files: CreationFilePayload) => void;
 }
 
-const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({
-  onActiveCreation,
-  onCreationFiles,
-}) => {
+const MusicWorkbenchApp = forwardRef<MusicWorkbenchAppHandle, MusicWorkbenchAppProps>(
+  ({ onActiveCreation, onCreationFiles }, ref) => {
   const { t } = useI18n('acestep');
   const initialize = useCreateStore((s) => s.initialize);
   const activeCreation = useCreateStore((s) => s.creations.find((c) => c.id === s.activeId));
@@ -50,6 +63,43 @@ const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({
     if (!loaded || !activeCreation) return;
     onCreationFiles?.(creationFilePayload(activeCreation));
   }, [loaded, activeCreation, onCreationFiles]);
+
+  // 对话产物（assistant.json）应用：只动用户要求改的字段，其余保持 UI 现值。
+  useImperativeHandle(
+    ref,
+    () => ({
+      applyAssistantPatch: (patch) => {
+        const state = useCreateStore.getState();
+        const id = state.activeId;
+        if (!id) return;
+        const creation = state.creations.find((c) => c.id === id);
+        if (!creation) return;
+        const next: Partial<Creation> = {};
+        if (typeof patch.styleInput === 'string') next.styleInput = patch.styleInput;
+        if (typeof patch.styleCaption === 'string') next.optimizedCaption = patch.styleCaption;
+        if (typeof patch.styleCaptionZh === 'string') {
+          next.optimizedCaptionZh = patch.styleCaptionZh;
+        }
+        if (Array.isArray(patch.lyrics)) {
+          next.lyricsSegments = patch.lyrics
+            .filter((segment) => segment && Array.isArray(segment.lines))
+            .map((segment) => ({
+              id: newId('seg'),
+              kind:
+                typeof segment.kind === 'string' && segment.kind.trim()
+                  ? segment.kind.trim()
+                  : 'verse-1',
+              lines: (segment.lines ?? []).filter((line) => typeof line === 'string'),
+            }));
+        }
+        if (Object.keys(next).length > 0) state.patchCreation(id, next);
+        if (typeof patch.instrumental === 'boolean') {
+          state.patchParams(id, { instrumental: patch.instrumental });
+        }
+      },
+    }),
+    [],
+  );
 
   return (
     <div className="ai00-x-wb-layout ai00x-mwx">
@@ -87,6 +137,9 @@ const MusicWorkbenchApp: React.FC<MusicWorkbenchAppProps> = ({
       </section>
     </div>
   );
-};
+  },
+);
+
+MusicWorkbenchApp.displayName = 'MusicWorkbenchApp';
 
 export default MusicWorkbenchApp;

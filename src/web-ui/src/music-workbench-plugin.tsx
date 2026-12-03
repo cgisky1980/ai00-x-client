@@ -9,7 +9,10 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { ToastProvider, ConfirmDialogRenderer } from '@/component-library';
 import { I18nProvider, i18nService, isLocaleSupported } from '@/infrastructure/i18n';
-import MusicWorkbenchApp from './app/MusicWorkbenchApp';
+import MusicWorkbenchApp, {
+  type AssistantPatch,
+  type MusicWorkbenchAppHandle,
+} from './app/MusicWorkbenchApp';
 import type { CreationFilePayload } from './app/musicCreationFile';
 
 let root: Root | null = null;
@@ -23,15 +26,26 @@ export interface MusicWorkbenchPluginApi {
 
 let pluginApi: MusicWorkbenchPluginApi = {};
 
-/** 挂载工作台；重复调用会先卸载旧实例。返回卸载函数。 */
-export function mount(host: HTMLElement, api?: MusicWorkbenchPluginApi): () => void {
+/** 插件壳可调用的句柄：卸载 + 应用对话产物（assistant.json）。 */
+export interface MusicWorkbenchPluginHandle {
+  dispose: () => void;
+  applyAssistantPatch: (patch: AssistantPatch) => void;
+}
+
+/** 挂载工作台；重复调用会先卸载旧实例。 */
+export function mount(
+  host: HTMLElement,
+  api?: MusicWorkbenchPluginApi,
+): MusicWorkbenchPluginHandle {
   unmount();
   pluginApi = api ?? {};
+  const appRef: { current: MusicWorkbenchAppHandle | null } = { current: null };
   root = createRoot(host);
   root.render(
     <I18nProvider>
       <ToastProvider />
       <MusicWorkbenchApp
+        ref={appRef}
         onActiveCreation={pluginApi.onActiveCreation}
         onCreationFiles={pluginApi.onCreationFiles}
       />
@@ -41,7 +55,10 @@ export function mount(host: HTMLElement, api?: MusicWorkbenchPluginApi): () => v
   // 场景会反复卸载/挂载：挂载时主动对齐宿主语言。
   // （MutationObserver 只捕获挂载后的变化，切走期间的语言切换没有历史事件。）
   setTimeout(() => setLanguage(document.documentElement.lang), 0);
-  return unmount;
+  return {
+    dispose: unmount,
+    applyAssistantPatch: (patch) => appRef.current?.applyAssistantPatch(patch),
+  };
 }
 
 /** 卸载工作台（幂等）。 */
