@@ -63,9 +63,11 @@ src-tauri/gen/
 # TypeScript incremental build cache
 *.tsbuildinfo
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+# Hidden directories are local, except the repository's GitHub Actions configuration.
+.*/
+!/.github/
+
+# Editor files
 .idea
 .claude
 .DS_Store
@@ -128,7 +130,16 @@ scripts/tmp_*.py
 test/tmp-*.py
 src/web-ui/src/app/member-chat/community/__*.cjs
 
-# Local AI agent working dirs (plans / memory — machine-local, never push)
-.workbuddy/
-.zcode/
-.trae/
+# Internal design, implementation and migration notes
+/src/apps/desktop/reference/windows-0.62-migration.md
+/src/crates/core/src/service/terminal/docs/STREAMING_OUTPUT_COLLECTION.md
+/src/underlay-ui/AI_MUSIC_INTEGRATION_COMPLETE.md
+/src/underlay-ui/AMBIENT_INTEGRATION_PLAN.md
+/src/underlay-ui/AUDIO_BUFFER_FIX_SUMMARY.md
+/src/underlay-ui/BASS_INSTRUMENT_SUMMARY.md
+/src/underlay-ui/LOFI_LIBRARY_COMPLETION_REPORT.md
+/src/underlay-ui/NOISE_CONTROLS_REFACTOR_REPORT.md
+/src/underlay-ui/PERCUSSION_OPTIMIZATION_SUMMARY.md
+/src/underlay-ui/SMART_CONTROL_BAR_IMPLEMENTATION.md
+/src/underlay-ui/UNIFIED_AUDIO_CONTROL_IMPLEMENTATION.md
+/src/underlay-ui/plan.md
