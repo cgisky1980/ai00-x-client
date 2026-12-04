@@ -3,14 +3,14 @@
     left: 0;
     width: 100%;
     --garden-pearl: var(--skin-ink);
-    --garden-sky-light: color-mix(in oklab, var(--garden-pearl) 84%, var(--skin-warning));
-    --garden-sun-edge: color-mix(in oklab, var(--skin-warning) 76%, var(--skin-ink));
-    --garden-moon-edge: color-mix(in oklab, var(--skin-info) 55%, var(--skin-ink));
+    --garden-character-ink: color-mix(in oklab, var(--garden-dark) 86%, var(--skin-warning));
+    --garden-dark: var(--skin-bg);
     pointer-events: none;
 }
 
 [data-theme-type='light'] .garden-celestial-layer {
     --garden-pearl: var(--skin-bg);
+    --garden-dark: var(--skin-ink);
 }
 
 .garden-celestial-body {
@@ -38,13 +38,48 @@
 }
 
 .garden-sun {
-    width: calc(var(--spacing-16) + var(--spacing-6));
-    color: var(--color-feedback-star);
+    width: calc(var(--spacing-16) + var(--spacing-8) + var(--spacing-4));
+    --garden-character-color: var(--skin-warning);
 }
 
 .garden-moon {
-    width: calc(var(--spacing-16) + var(--spacing-4));
-    color: color-mix(in oklab, var(--garden-pearl) 75%, var(--skin-info));
+    width: calc(var(--spacing-16) + var(--spacing-8) + var(--spacing-1));
+    --garden-character-color: var(--skin-info);
+}
+
+.garden-character-outline {
+    stroke: var(--garden-character-ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.garden-character-face {
+    fill: color-mix(in oklab, var(--garden-pearl) 70%, var(--garden-character-color));
+}
+
+.garden-character-shadow {
+    fill: color-mix(in oklab, var(--garden-pearl) 37%, var(--garden-character-color));
+}
+
+.garden-character-ink {
+    fill: var(--garden-character-ink);
+}
+
+.garden-character-glint,
+.garden-character-blush {
+    fill: none;
+    stroke-linecap: round;
+}
+
+.garden-character-glint {
+    stroke: var(--garden-pearl);
+    stroke-width: 2.8;
+}
+
+.garden-character-blush {
+    stroke: color-mix(in oklab, var(--skin-error) 42%, var(--garden-pearl));
+    stroke-width: 4;
 }
 
 .garden-weather {
