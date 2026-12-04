@@ -56,7 +56,8 @@
     translate: -50% 0;
     display: grid;
     gap: var(--spacing-3);
-    min-width: calc(3 * var(--spacing-16));
+    width: min(calc(4 * var(--spacing-16) + var(--spacing-8)), calc(100vw - var(--spacing-8)));
+    box-sizing: border-box;
     padding: var(--spacing-4);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
@@ -166,8 +167,23 @@
     animation: garden-weather-glimmer 3.6s ease-in-out infinite alternate;
 }
 
+.garden-weather-rays {
+    transform-origin: 48px 43px;
+    animation: garden-weather-spin 14s linear infinite;
+}
+
+@keyframes garden-weather-spin {
+    to { transform: rotate(360deg); }
+}
+
 .garden-weather-cloud {
     fill: color-mix(in oklab, var(--garden-pearl) 76%, var(--skin-info));
+    animation: garden-weather-drift 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes garden-weather-drift {
+    from { transform: translateX(-6px); }
+    to { transform: translateX(6px); }
 }
 
 .garden-weather-cloud path + path {
@@ -181,12 +197,19 @@
 }
 
 .garden-weather-fall > * {
-    animation: garden-weather-glimmer 1.2s ease-in-out infinite alternate;
+    animation: garden-weather-drop 1s linear infinite;
 }
 
 .garden-weather-fall > :nth-child(2) { animation-delay: -.4s; }
 .garden-weather-fall > :nth-child(3) { animation-delay: -.8s; }
 .garden-weather-flakes > * { animation-duration: 2.8s; }
+
+@keyframes garden-weather-drop {
+    from { transform: translate(3px, -3px); opacity: 0; }
+    25% { opacity: 1; }
+    75% { opacity: 1; }
+    to { transform: translate(-4px, 15px); opacity: 0; }
+}
 
 .garden-weather-bolt {
     fill: var(--color-feedback-star);
