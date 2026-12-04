@@ -3476,56 +3476,6 @@ pub async fn init_engine_internal(
     }
 }
 
-/// 启动序列智能路由预加载：router.enabled 时仅加载常驻路由小模型（0.1B，
-/// ~0.2GB 显存），使首个 auto 模式请求即可完成本地分类——不再为路由加载
-/// 整个主本地模型。路由模型未下载（manifest 首启拉取）时跳过，首次分类
-/// 请求会懒加载兜底。
-pub async fn preload_engine_for_router() {
-    // 等待配置服务就绪（启动初期可能尚未初始化，最多等 30s）。
-    for _ in 0..300 {
-        if ai00_x_core::service::config::get_global_config_service().is_ok() {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-    }
-    let Ok(config_service) = ai00_x_core::service::config::get_global_config_service() else {
-        log::warn!("[rwkv] config service unavailable, skip router preload");
-        return;
-    };
-    let ai_config: ai00_x_core::service::config::types::AIConfig = config_service
-        .get_config(Some("ai"))
-        .await
-        .unwrap_or_default();
-    if !ai_config.router.enabled {
-        return;
-    }
-    // 显存预算保护：路由小模型常驻预算 ~0.5GB（0.1B int8 ~0.2GB + 状态/缓冲）。
-    // 预算不足时跳过（预加载不驱逐其它引擎；首次分类请求会懒加载兜底）。
-    if let Some(mem) = crate::vram_monitor::query_vram(None) {
-        let reserve = 1024u64 * 1024 * 1024;
-        let min_need = 512u64 * 1024 * 1024;
-        if mem.free_bytes.saturating_sub(reserve) < min_need {
-            log::info!(
-                "[rwkv] insufficient VRAM headroom (free {} MB), skip router preload",
-                mem.free_bytes / (1024 * 1024)
-            );
-            return;
-        }
-    }
-    if !router_model_path().exists() {
-        log::info!(
-            "[rwkv] router mini model not downloaded yet ({}), classify lazy-inits after download",
-            router_model_path().display()
-        );
-        return;
-    }
-    log::info!("[rwkv] smart router enabled, preloading router mini model");
-    match init_router_internal().await {
-        Ok(_) => log::info!("[rwkv] router preload complete"),
-        Err(e) => log::warn!("[rwkv] router preload failed: {}", e),
-    }
-}
-
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn rwkv_chat(

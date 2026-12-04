@@ -355,12 +355,6 @@ pub async fn run() {
 
             init_services(app_handle.clone(), startup_log_level);
 
-            // Smart router: preload the RWKV engine at startup when routing
-            // is enabled, so the first auto-mode request can classify locally.
-            tokio::spawn(async move {
-                rwkv_llm::preload_engine_for_router().await;
-            });
-
             // Initialize usage statistics collector (Phase 1: foreground
             // tracking + SQLite storage only). Failure is non-fatal — the
             // application continues to run without usage stats.
