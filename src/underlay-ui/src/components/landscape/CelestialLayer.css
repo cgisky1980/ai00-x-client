@@ -18,10 +18,6 @@
     transform: translateX(-50%);
 }
 
-.garden-celestial-body[data-parked='true'] {
-    margin-left: calc(0px - var(--spacing-16) - var(--spacing-8));
-}
-
 .garden-celestial-body > svg {
     display: block;
     width: 100%;

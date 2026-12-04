@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow, primaryMonitor } from '@tauri-apps/api/window';
-import { celestialPositions, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
+import { celestialPosition, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
 import { GroundSystem } from './GroundSystem';
 import './CelestialLayer.css';
 
@@ -15,7 +15,7 @@ const clockFormat = new Intl.DateTimeFormat('en-US', {
 export function CelestialLayer() {
     const [now, setNow] = useState(() => new Date());
     const [primaryBounds, setPrimaryBounds] = useState<{ left: number; width: number }>();
-    const positions = celestialPositions(now);
+    const { isDay, x, elevation } = celestialPosition(now);
     const localTime = clockFormat.format(now);
 
     useEffect(() => {
@@ -69,52 +69,49 @@ export function CelestialLayer() {
             bottom: `min(${GroundSystem.SURFACE_OFFSET_FROM_BOTTOM}px, 50%)`,
             top: `max(19%, calc(100% - ${CLOUD_BAND_TOP_FROM_BOTTOM}px - var(--spacing-8)))`,
         }}>
-            <div className="garden-celestial-body garden-sun" data-parked={positions.sun.parked} style={{
-                left: `${positions.sun.x}%`,
-                bottom: `${positions.sun.elevation * 100}%`,
+            <div className={`garden-celestial-body ${isDay ? 'garden-sun' : 'garden-moon'}`} style={{
+                left: `${x}%`,
+                bottom: `${elevation * 100}%`,
             }}>
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <defs>
-                        <radialGradient id="garden-sun-disc" cx="35%" cy="30%" r="74%">
-                            <stop stopColor="var(--garden-sky-light)" />
-                            <stop offset=".58" stopColor="var(--color-feedback-star)" />
-                            <stop offset="1" stopColor="var(--garden-sun-edge)" />
-                        </radialGradient>
-                    </defs>
-                    <circle cx="50" cy="50" r="46" fill="currentColor" opacity=".09" />
-                    {Array.from({ length: 12 }, (_, i) => (
-                        <path key={i} d="M48 16 Q50 1 52 16 Q50 22 48 16Z"
-                            transform={`rotate(${i * 30} 50 50)`} fill="currentColor" />
-                    ))}
-                    <circle cx="50" cy="50" r="28" fill="url(#garden-sun-disc)" />
-                    <path d="M30 46 Q32 34 43 30" fill="none" stroke="var(--garden-sky-light)"
-                        strokeWidth="2" strokeLinecap="round" opacity=".8" />
-                </svg>
-                <time>{localTime}</time>
-            </div>
-            <div className="garden-celestial-body garden-moon" data-parked={positions.moon.parked} style={{
-                left: `${positions.moon.x}%`,
-                bottom: `${positions.moon.elevation * 100}%`,
-            }}>
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="garden-moon-silver" x2=".75" y2="1">
-                            <stop stopColor="var(--garden-sky-light)" />
-                            <stop offset=".68" stopColor="currentColor" />
-                            <stop offset="1" stopColor="var(--garden-moon-edge)" />
-                        </linearGradient>
-                    </defs>
-                    <path d="M56 10 C30 12 13 32 15 55 C17 81 43 94 66 84
-                        Q80 78 87 63 C69 73 49 66 41 51 C33 35 39 19 56 10Z"
-                        fill="url(#garden-moon-silver)" />
-                    <g fill="var(--garden-moon-edge)" opacity=".45">
-                        <ellipse cx="27" cy="53" rx="3" ry="4" />
-                        <circle cx="37" cy="67" r="4" />
-                        <circle cx="47" cy="74" r="2" />
-                    </g>
-                    <path d="M71 20 Q72 28 79 29 Q72 30 71 38 Q70 30 63 29 Q70 28 71 20Z"
-                        fill="var(--garden-sky-light)" />
-                </svg>
+                {isDay ? (
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="garden-sun-disc" cx="35%" cy="30%" r="74%">
+                                <stop stopColor="var(--garden-sky-light)" />
+                                <stop offset=".58" stopColor="var(--color-feedback-star)" />
+                                <stop offset="1" stopColor="var(--garden-sun-edge)" />
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="46" fill="currentColor" opacity=".09" />
+                        {Array.from({ length: 12 }, (_, i) => (
+                            <path key={i} d="M48 16 Q50 1 52 16 Q50 22 48 16Z"
+                                transform={`rotate(${i * 30} 50 50)`} fill="currentColor" />
+                        ))}
+                        <circle cx="50" cy="50" r="28" fill="url(#garden-sun-disc)" />
+                        <path d="M30 46 Q32 34 43 30" fill="none" stroke="var(--garden-sky-light)"
+                            strokeWidth="2" strokeLinecap="round" opacity=".8" />
+                    </svg>
+                ) : (
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="garden-moon-silver" x2=".75" y2="1">
+                                <stop stopColor="var(--garden-sky-light)" />
+                                <stop offset=".68" stopColor="currentColor" />
+                                <stop offset="1" stopColor="var(--garden-moon-edge)" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M56 10 C30 12 13 32 15 55 C17 81 43 94 66 84
+                            Q80 78 87 63 C69 73 49 66 41 51 C33 35 39 19 56 10Z"
+                            fill="url(#garden-moon-silver)" />
+                        <g fill="var(--garden-moon-edge)" opacity=".45">
+                            <ellipse cx="27" cy="53" rx="3" ry="4" />
+                            <circle cx="37" cy="67" r="4" />
+                            <circle cx="47" cy="74" r="2" />
+                        </g>
+                        <path d="M71 20 Q72 28 79 29 Q72 30 71 38 Q70 30 63 29 Q70 28 71 20Z"
+                            fill="var(--garden-sky-light)" />
+                    </svg>
+                )}
                 <time>{localTime}</time>
             </div>
         </div>

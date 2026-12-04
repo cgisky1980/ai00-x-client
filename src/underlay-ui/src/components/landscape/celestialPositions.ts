@@ -1,25 +1,17 @@
-const MINUTES_PER_DAY = 24 * 60;
+const SECONDS_PER_ARC = 12 * 60 * 60;
 
 // Cloud sprites include transparent padding above their visible crowns.
 export const CLOUD_BAND_TOP_FROM_BOTTOM = 470;
 
-function positionOnArc(minutesSinceRise: number) {
-    const progress = ((minutesSinceRise % MINUTES_PER_DAY + MINUTES_PER_DAY) % MINUTES_PER_DAY)
-        / (MINUTES_PER_DAY / 2);
-    const arcProgress = Math.min(progress, 1);
+export function celestialPosition(now: Date) {
+    const localSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const isDay = now.getHours() >= 6 && now.getHours() < 18;
+    const secondsSinceRise = (localSeconds + 6 * 3600) % SECONDS_PER_ARC;
+    const progress = secondsSinceRise / (SECONDS_PER_ARC - 1);
 
     return {
-        x: 8 + 84 * arcProgress,
-        elevation: arcProgress === 1 ? 0 : Math.sin(Math.PI * arcProgress),
-        parked: progress >= 1,
-    };
-}
-
-export function celestialPositions(now: Date) {
-    const localMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-
-    return {
-        sun: positionOnArc(localMinutes - 6 * 60),
-        moon: positionOnArc(localMinutes - 18 * 60),
+        isDay,
+        x: 8 + 84 * progress,
+        elevation: progress === 1 ? 0 : Math.sin(Math.PI * progress),
     };
 }
