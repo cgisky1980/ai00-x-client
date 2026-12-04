@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Droplets, MapPin, Settings, Thermometer, Wind, X } from 'lucide-react';
 import { Button, Input } from '@ai00-x/design-system/react';
 import { storage } from '../../lib/storage';
+import type { SkyWeather } from './SkySystem';
 
 interface WeatherReading {
     current_condition?: {
@@ -32,16 +33,18 @@ function weatherKind(code: string | undefined) {
 }
 
 const cityKey = 'ai00.underlay.weather-city';
+const syncKey = 'ai00.underlay.weather-sync';
+const refreshMs = 30 * 60_000;
 const localeKey = 'ai00-x-locale';
 const labels = {
     en: { title: 'Local weather', feels: 'Feels like', humidity: 'Humidity', wind: 'Wind',
         unavailable: 'Weather unavailable', loading: 'Loading local weather…', city: 'Weather city',
         placeholder: 'City name (blank for IP lookup)', cancel: 'Cancel', save: 'Save',
-        saveFailed: 'Could not save. Try again.', settings: 'Set city' },
+        saveFailed: 'Could not save. Try again.', settings: 'Set city', sync: 'Sync to desktop' },
     zh: { title: '当地天气', feels: '体感', humidity: '湿度', wind: '风速',
         unavailable: '暂时无法获取天气', loading: '正在获取当地天气…', city: '天气城市',
         placeholder: '城市名称，留空按 IP 定位', cancel: '取消', save: '保存',
-        saveFailed: '保存失败，请重试', settings: '设置城市' },
+        saveFailed: '保存失败，请重试', settings: '设置城市', sync: '同步到桌面' },
 };
 let cachedWeather: { key: string; reading: WeatherReading; expires: number } | undefined;
 const pendingWeather = new Map<string, Promise<WeatherReading>>();
@@ -61,17 +64,19 @@ function getWeather(city: string, lang: string) {
         if (!Number.isFinite(Number(reading.current_condition?.[0]?.temp_C))) {
             throw new Error('Weather reading missing');
         }
-        cachedWeather = { key, reading, expires: Date.now() + 30 * 60_000 };
+        cachedWeather = { key, reading, expires: Date.now() + refreshMs };
         return reading;
     }).finally(() => { pendingWeather.delete(key); });
     pendingWeather.set(key, request);
     return request;
 }
 
-export function CelestialWeather({ editing, onEditingChange, isDay }: {
+export function CelestialWeather({ visible, editing, onEditingChange, isDay, onWeatherChange }: {
+    visible: boolean;
     editing: boolean;
     onEditingChange: (editing: boolean) => void;
     isDay: boolean;
+    onWeatherChange: (weather?: SkyWeather) => void;
 }) {
     const [selectedCity, setSelectedCity] = useState<string>();
     const [draft, setDraft] = useState('');
@@ -80,6 +85,10 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
     const [reading, setReading] = useState<WeatherReading>();
     const [failed, setFailed] = useState(false);
     const [locale, setLocale] = useState<string>();
+    const [sync, setSync] = useState<boolean>();
+    const [savingSync, setSavingSync] = useState(false);
+    const [syncFailed, setSyncFailed] = useState(false);
+    const shouldFetch = visible || sync === true;
     const english = (locale ?? document.documentElement.lang).startsWith('en');
     const lang = english ? 'en' : 'zh-cn';
     const t = labels[english ? 'en' : 'zh'];
@@ -108,20 +117,36 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
         storage.get(cityKey).then(value => {
             if (active) setSelectedCity(value ?? '');
         }).catch(() => { if (active) setSelectedCity(''); });
+        const applySync = (value: string | null) => {
+            if (active) setSync(value === 'true');
+        };
+        void storage.get(syncKey).then(applySync, () => applySync(null));
         return () => { active = false; };
     }, []);
 
     useEffect(() => {
-        if (selectedCity === undefined || locale === undefined) return;
+        if (!shouldFetch || selectedCity === undefined || locale === undefined) return;
         let active = true;
-        setReading(undefined);
-        setFailed(false);
-        getWeather(selectedCity, lang).then(
-            result => { if (active) setReading(result); },
-            () => { if (active) setFailed(true); },
-        );
-        return () => { active = false; };
-    }, [selectedCity, locale, lang]);
+        let timer: number | undefined;
+        const refresh = async () => {
+            try {
+                const result = await getWeather(selectedCity, lang);
+                if (active) {
+                    setReading(result);
+                    setFailed(false);
+                }
+            } catch {
+                if (active) setFailed(true);
+            } finally {
+                if (active && sync) timer = window.setTimeout(refresh, refreshMs);
+            }
+        };
+        void refresh();
+        return () => {
+            active = false;
+            window.clearTimeout(timer);
+        };
+    }, [selectedCity, locale, lang, shouldFetch, sync]);
 
     const save = async () => {
         const city = draft.trim();
@@ -129,7 +154,11 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
         setSaveFailed(false);
         try {
             await storage.set(cityKey, city);
-            setSelectedCity(city);
+            if (city !== selectedCity) {
+                setReading(undefined);
+                setFailed(false);
+                setSelectedCity(city);
+            }
             onEditingChange(false);
         } catch {
             setSaveFailed(true);
@@ -141,6 +170,29 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
     const current = reading?.current_condition?.[0];
     const city = reading?.nearest_area?.[0]?.areaName?.[0]?.value;
     const kind = weatherKind(current?.weatherCode);
+    const skyWeather: SkyWeather | undefined = sync && current
+        ? ({ clear: 'sunny', partly: 'sunny', cloud: 'cloudy', fog: 'cloudy',
+            storm: 'rainy', rain: 'rainy', snow: 'snowy' } as const)[kind]
+        : undefined;
+
+    useEffect(() => {
+        onWeatherChange(skyWeather);
+    }, [onWeatherChange, skyWeather]);
+
+    const changeSync = async (checked: boolean) => {
+        setSavingSync(true);
+        setSyncFailed(false);
+        try {
+            await storage.set(syncKey, String(checked));
+            setSync(checked);
+        } catch {
+            setSyncFailed(true);
+        } finally {
+            setSavingSync(false);
+        }
+    };
+
+    if (!visible) return null;
 
     return (
         <div className="garden-weather" role="region" aria-label={t.title}>
@@ -209,14 +261,21 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
                     </div>
                     {saveFailed && <span role="alert">{t.saveFailed}</span>}
                 </form>
-            ) : (
-                <Button type="button" size="icon" variant="ghost" className="garden-weather-settings"
+            ) : null}
+            <div className="garden-weather-footer">
+                <label className="garden-weather-sync">
+                    <input type="checkbox" checked={sync === true} disabled={sync === undefined || savingSync}
+                        onChange={event => void changeSync(event.target.checked)} />
+                    {t.sync}
+                </label>
+                {!editing && <Button type="button" size="icon" variant="ghost"
                     aria-label={t.settings} title={t.settings} disabled={selectedCity === undefined} onClick={() => {
                     setDraft(selectedCity ?? '');
                     setSaveFailed(false);
                     onEditingChange(true);
-                }}><Settings /></Button>
-            )}
+                }}><Settings /></Button>}
+            </div>
+            {syncFailed && <span role="alert">{t.saveFailed}</span>}
         </div>
     );
 }

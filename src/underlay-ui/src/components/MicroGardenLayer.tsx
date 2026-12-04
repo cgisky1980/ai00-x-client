@@ -8,7 +8,7 @@ import { BenchGrip } from './landscape/BenchGrip';
 import { GrassSystem } from './landscape/GrassSystem';
 import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
-import { SkySystem } from './landscape/SkySystem';
+import { SkySystem, type SkyWeather } from './landscape/SkySystem';
 import { CelestialLayer } from './landscape/CelestialLayer';
 import { VineSystem } from './landscape/VineSystem';
 import { PhysicsSystem } from '../lib/physics/PhysicsSystem';
@@ -85,6 +85,8 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     const seasonUpdates = useRef(Promise.resolve());
     const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('summer');
     const [weather, setWeather] = useState<'sunny' | 'rainy' | 'snowy'>('sunny');
+    const [localWeather, setLocalWeather] = useState<SkyWeather>();
+    const desktopWeather = localWeather ?? weather;
 
     // 初始化：从 storage 异步加载环境配置（替代 localStorage 同步读取）
     useEffect(() => {
@@ -155,9 +157,9 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     // React to weather changes
     useEffect(() => {
         if (skySystemRef.current) {
-            skySystemRef.current.setWeather(weather);
+            skySystemRef.current.setWeather(desktopWeather);
         }
-    }, [weather]);
+    }, [desktopWeather, physicsReady]);
 
     // Main PIXI initialization
     useEffect(() => {
@@ -212,9 +214,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             const vineSystem = new VineSystem();
             await vineSystem.setup(app);
             vineSystemRef.current = vineSystem;
-
-            // Initial season and weather
-            skySystem.setWeather(weather);
 
             app.stage.sortableChildren = true;
 
@@ -421,7 +420,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     pointerEvents: 'none',
                 }}
             >
-                <CelestialLayer />
+                <CelestialLayer onWeatherChange={setLocalWeather} />
             </div>
         </GardenContext.Provider>
     );

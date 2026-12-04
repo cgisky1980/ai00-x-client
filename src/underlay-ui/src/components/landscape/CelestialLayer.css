@@ -172,8 +172,19 @@
     gap: var(--spacing-2);
 }
 
-.garden-weather-settings {
-    justify-self: end;
+.garden-weather-footer,
+.garden-weather-sync {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.garden-weather-footer {
+    justify-content: space-between;
+}
+
+.garden-weather-sync input {
+    accent-color: var(--color-accent-500);
 }
 
 [data-weather-align='left'] > .garden-weather {

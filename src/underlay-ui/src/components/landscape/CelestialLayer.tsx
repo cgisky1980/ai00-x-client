@@ -4,6 +4,7 @@ import { getCurrentWindow, primaryMonitor } from '@tauri-apps/api/window';
 import { celestialPosition, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
 import { GroundSystem } from './GroundSystem';
 import { CelestialWeather } from './CelestialWeather';
+import type { SkyWeather } from './SkySystem';
 import './CelestialLayer.css';
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
@@ -13,7 +14,7 @@ const clockFormat = new Intl.DateTimeFormat('en-US', {
     hour12: true,
 });
 
-export function CelestialLayer() {
+export function CelestialLayer({ onWeatherChange }: { onWeatherChange: (weather?: SkyWeather) => void }) {
     const [now, setNow] = useState(() => new Date());
     const bodyRef = useRef<HTMLDivElement>(null);
     const [showWeather, setShowWeather] = useState(false);
@@ -152,7 +153,8 @@ export function CelestialLayer() {
                     )}
                 </svg>
                 <time>{localTime}</time>
-                {showWeather && <CelestialWeather editing={editingWeather} onEditingChange={setEditingWeather} isDay={isDay} />}
+                <CelestialWeather visible={showWeather} editing={editingWeather} onEditingChange={setEditingWeather}
+                    isDay={isDay} onWeatherChange={onWeatherChange} />
             </div>
         </div>
     );

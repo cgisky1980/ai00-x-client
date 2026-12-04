@@ -84,6 +84,12 @@ interface BirdInstance {
     bobAmount: number;
 }
 
+export type SkyWeather = 'sunny' | 'cloudy' | 'rainy' | 'snowy';
+
+function cloudTint(weather: SkyWeather) {
+    return weather === 'rainy' ? 0x888888 : weather === 'cloudy' ? 0xb0bac4 : 0xffffff;
+}
+
 export class SkySystem {
     public cloudContainer: PIXI.Container;
     public birdContainer: PIXI.Container;
@@ -97,7 +103,7 @@ export class SkySystem {
     
     private cloudDirection: number = 1;
     
-    private weather: 'sunny' | 'rainy' | 'snowy' = 'sunny';
+    private weather: SkyWeather = 'sunny';
     private weatherContainer: PIXI.Container;
     private rainDrops: PIXI.Graphics[] = [];
     private snowFlakes: PIXI.Graphics[] = [];
@@ -144,7 +150,7 @@ export class SkySystem {
         this.groundSystem = groundSystem;
     }
 
-    public setWeather(weather: 'sunny' | 'rainy' | 'snowy') {
+    public setWeather(weather: SkyWeather) {
         if (this.weather === weather) return;
         this.weather = weather;
         
@@ -154,7 +160,7 @@ export class SkySystem {
         this.snowFlakes = [];
 
         // Update clouds tint
-        const cloudColor = weather === 'rainy' ? 0x888888 : 0xffffff;
+        const cloudColor = cloudTint(weather);
         for (const cloud of this.clouds) {
             cloud.sprite.tint = cloudColor;
         }
@@ -209,11 +215,7 @@ export class SkySystem {
         sprite.alpha = 0.6 + Math.random() * 0.4;
         
         // Apply tint if rainy
-        if (this.weather === 'rainy') {
-            sprite.tint = 0x888888;
-        } else {
-            sprite.tint = 0xffffff;
-        }
+        sprite.tint = cloudTint(this.weather);
 
         this.cloudContainer.addChild(sprite);
         
