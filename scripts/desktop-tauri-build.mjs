@@ -198,11 +198,9 @@ async function buildResourceArtifacts() {
       console.log('[resources] packed sounds.zip');
     }
 
-    // 2. locate the runtime zip produced by pack-runtime --pack-zip
-    const runtimeZip = readdirSync(dist).find((f) => /^runtime-.*\.zip$/.test(f));
-    if (!runtimeZip) {
-      console.warn('[resources] runtime-*.zip not found — manifest will omit the runtime entry');
-    }
+    const llamaVersion = readFileSync(join(ROOT, 'llama-version.txt'), 'utf8').trim();
+    const prefix = `runtime-${platformId()}-${llamaVersion}`;
+    const runtimeZips = readdirSync(dist).filter(file => file === `${prefix}.zip` || (file.startsWith(`${prefix}-`) && file.endsWith('.zip')));
 
     // 3. build the content-addressed manifest (per-platform filename)
     const entries = [
@@ -212,13 +210,9 @@ async function buildResourceArtifacts() {
     if (existsSync(join(dist, 'sounds.zip'))) {
       entries.push({ key: 'sounds', file: 'sounds.zip', kind: 'extract:sounds', version: pkg.version });
     }
-    if (runtimeZip) {
-      entries.push({
-        key: 'runtime',
-        file: runtimeZip,
-        kind: 'extract:runtime',
-        version: runtimeZip.replace(/^runtime-/, '').replace(/\.zip$/, ''),
-      });
+    for (const file of runtimeZips) {
+      const backend = file === `${prefix}.zip` ? 'metal' : file.slice(prefix.length + 1, -4);
+      entries.push({ key: `runtime:${llamaVersion}:${backend}`, file, kind: 'extract:runtime', version: llamaVersion });
     }
 
     // P2P: with AI00_X_TRACKER_URL set, build a .torrent + magnet per zip so
@@ -249,13 +243,16 @@ async function buildResourceArtifacts() {
     }
 
     const resources = {};
+    const runtimeVariants = {};
     for (const e of entries) {
       const p = join(dist, e.file);
       if (!existsSync(p)) {
         console.warn(`[resources] ${e.file} missing — skipping manifest entry`);
         continue;
       }
-      resources[e.key] = {
+      const variant = e.key.startsWith('runtime:');
+      const destination = variant ? runtimeVariants : resources;
+      destination[variant ? e.key.slice(8) : e.key] = {
         file: e.file,
         version: e.version,
         kind: e.kind,
@@ -268,8 +265,13 @@ async function buildResourceArtifacts() {
     const manifest = {
       manifestVersion: new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12),
       resources,
+      runtimeVariants,
     };
     const manifestPath = join(dist, `resources-manifest-${platformId()}.json`);
+    const versionedManifestPath = join(dist, `resources-manifest-${platformId()}-${llamaVersion}.json`);
+    writeFileSync(versionedManifestPath, JSON.stringify(manifest, null, 2));
+    const legacyRuntime = runtimeVariants[`${llamaVersion}:cpu`] ?? runtimeVariants[`${llamaVersion}:metal`] ?? Object.values(runtimeVariants)[0];
+    if (legacyRuntime) resources.runtime = legacyRuntime;
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
     console.log(`[resources] wrote ${manifestPath} (${Object.keys(resources).length} entries)`);
 

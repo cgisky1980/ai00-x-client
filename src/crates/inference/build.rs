@@ -1,4 +1,7 @@
 fn main() {
+    let pin = include_str!("../../../llama-version.txt").trim();
+    println!("cargo:rerun-if-changed=../../../llama-version.txt");
+    println!("cargo:rustc-env=AI00_LLAMA_VERSION={pin}");
     println!("cargo:rerun-if-env-changed=LLAMA_PREBUILT_DIR");
     if let Some(dir) = std::env::var_os("LLAMA_PREBUILT_DIR") {
         let dir = std::path::PathBuf::from(dir)

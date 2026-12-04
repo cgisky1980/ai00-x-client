@@ -26,8 +26,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const LLAMA_REPO = 'ggml-org/llama.cpp';
-const DOWNLOADER = join(ROOT, 'src', 'crates', 'inference', 'src', 'runtime', 'downloader.rs');
-const PACK_RUNTIME = join(ROOT, 'scripts', 'pack-runtime.mjs');
+const PIN = join(ROOT, 'llama-version.txt');
 
 function log(msg) {
   console.log(`[update-llama-cpp] ${msg}`);
@@ -36,12 +35,7 @@ function log(msg) {
 // Read the pinned version from downloader.rs (single source of truth for the
 // version constant; pack-runtime.mjs mirrors it).
 function getPinnedVersion() {
-  const src = readFileSync(DOWNLOADER, 'utf8');
-  const m = src.match(/pub const LLAMA_CPP_VERSION: &str = "([bB][0-9]+)"/);
-  if (!m) {
-    throw new Error(`LLAMA_CPP_VERSION constant not found in ${DOWNLOADER}`);
-  }
-  return m[1];
+  return readFileSync(PIN, 'utf8').trim();
 }
 
 // Query the GitHub API for the latest stable release tag (e.g. "b10369").
@@ -73,22 +67,7 @@ function compareTags(a, b) {
 }
 
 function bumpConstants(version) {
-  // downloader.rs
-  let src = readFileSync(DOWNLOADER, 'utf8');
-  src = src.replace(
-    /pub const LLAMA_CPP_VERSION: &str = "[^"]*"/,
-    `pub const LLAMA_CPP_VERSION: &str = "${version}"`
-  );
-  writeFileSync(DOWNLOADER, src);
-
-  // pack-runtime.mjs
-  let pack = readFileSync(PACK_RUNTIME, 'utf8');
-  pack = pack.replace(/llama: '[^']*'/, `llama: '${version}'`);
-  writeFileSync(PACK_RUNTIME, pack);
-
-  log(`Updated LLAMA_CPP_VERSION to ${version} in:`);
-  log(`  - ${DOWNLOADER.replace(ROOT, 'scripts/..').replace(/\\/g, '/')}`);
-  log(`  - ${PACK_RUNTIME.replace(ROOT, 'scripts/..').replace(/\\/g, '/')}`);
+  writeFileSync(PIN, `${version}\n`);
 }
 
 

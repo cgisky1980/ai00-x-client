@@ -122,6 +122,8 @@ pub struct ResourcesManifest {
     #[serde(rename = "manifestVersion")]
     pub manifest_version: String,
     pub resources: HashMap<String, ResourceEntry>,
+    #[serde(default, rename = "runtimeVariants")]
+    runtime_variants: HashMap<String, ResourceEntry>,
 }
 
 /// Local record of installed resources (next to the exe), same shape as the
@@ -211,6 +213,49 @@ async fn sha256_file(path: &Path) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+fn select_runtime(manifest: &mut ResourcesManifest) -> Result<(), String> {
+    if manifest.runtime_variants.is_empty() {
+        use ai00_x_inference::runtime::LLAMA_CPP_VERSION;
+        return match manifest.resources.get("runtime") {
+            Some(entry)
+                if entry
+                    .version
+                    .split('-')
+                    .any(|part| part == LLAMA_CPP_VERSION) =>
+            {
+                Ok(())
+            }
+            _ => Err(format!(
+                "Runtime {LLAMA_CPP_VERSION} missing from release manifest"
+            )),
+        };
+    }
+    use ai00_x_inference::runtime::{cuda_detect, LLAMA_CPP_VERSION};
+    let mut candidates = Vec::new();
+    if cfg!(target_os = "macos") {
+        candidates.push("metal");
+    } else {
+        if cuda_detect::supports_cuda_12_4() {
+            candidates.push("cuda-12.4");
+        }
+        if cuda_detect::supports_vulkan() {
+            candidates.push("vulkan");
+        }
+    }
+    candidates.push("cpu");
+    let entry = candidates
+        .into_iter()
+        .find_map(|backend| {
+            manifest
+                .runtime_variants
+                .get(&format!("{LLAMA_CPP_VERSION}:{backend}"))
+                .cloned()
+        })
+        .ok_or_else(|| format!("Runtime {LLAMA_CPP_VERSION} unavailable for this device"))?;
+    manifest.resources.insert("runtime".into(), entry);
+    Ok(())
+}
+
 async fn fetch_remote_manifest() -> Result<ResourcesManifest, String> {
     let client = reqwest::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(5))
@@ -226,15 +271,20 @@ async fn fetch_remote_manifest() -> Result<ResourcesManifest, String> {
     // 顺序按「国内可达性」排：GitHub 直连在国内普遍超时，放在国内镜像之后，
     // 避免每次启动先白等一个连接超时（2026-11-26 实测：HF 该文件 404、GitHub
     // 超时，加载页停在「检查资源组件...」）。
-    let github = format!("{RELEASE_BASE}/{manifest_file}");
-    let mut urls = vec![
-        format!("{MS_RESOURCE_BASE}/{manifest_file}"),
-        format!("{HF_MIRROR_RESOURCE_BASE}/{manifest_file}"),
-        format!("{HF_RESOURCE_BASE}/{manifest_file}"),
-        github.clone(),
-    ];
-    for m in MIRRORS {
-        urls.push(format!("{m}/{github}"));
+    let versioned = manifest_file.replace(
+        ".json",
+        &format!("-{}.json", ai00_x_inference::runtime::LLAMA_CPP_VERSION),
+    );
+    let mut urls = Vec::new();
+    for file in [versioned, manifest_file] {
+        let github = format!("{RELEASE_BASE}/{file}");
+        urls.extend([
+            format!("{MS_RESOURCE_BASE}/{file}"),
+            format!("{HF_MIRROR_RESOURCE_BASE}/{file}"),
+            format!("{HF_RESOURCE_BASE}/{file}"),
+            github.clone(),
+        ]);
+        urls.extend(MIRRORS.iter().map(|mirror| format!("{mirror}/{github}")));
     }
 
     let mut last_err = String::from("no manifest urls");
@@ -247,8 +297,13 @@ async fn fetch_remote_manifest() -> Result<ResourcesManifest, String> {
         {
             Ok(resp) if resp.status().is_success() => {
                 let text = resp.text().await.map_err(|e| e.to_string())?;
-                return serde_json::from_str(&text)
-                    .map_err(|e| format!("invalid resources-manifest.json: {e}"));
+                match serde_json::from_str::<ResourcesManifest>(&text) {
+                    Ok(mut manifest) => match select_runtime(&mut manifest) {
+                        Ok(()) => return Ok(manifest),
+                        Err(error) => last_err = error,
+                    },
+                    Err(error) => last_err = format!("invalid resources-manifest.json: {error}"),
+                }
             }
             Ok(resp) => last_err = format!("{url}: HTTP {}", resp.status()),
             Err(e) => last_err = format!("{url}: {e}"),
@@ -281,6 +336,12 @@ fn extract_zip(zip_path: &Path, dest_dir: &Path) -> Result<(), String> {
             let mut out = std::fs::File::create(&out_path)
                 .map_err(|e| format!("create {}: {e}", out_path.display()))?;
             std::io::copy(&mut entry, &mut out).map_err(|e| e.to_string())?;
+            #[cfg(unix)]
+            if out_path.file_name().is_some_and(|name| name == "llama-server") {
+                use std::os::unix::fs::PermissionsExt;
+                out.set_permissions(std::fs::Permissions::from_mode(0o755))
+                    .map_err(|e| format!("chmod {}: {e}", out_path.display()))?;
+            }
         }
     }
     Ok(())
@@ -402,7 +463,10 @@ pub async fn resources_check() -> Result<ResourcesCheckResult, String> {
 /// 有记录 → 视为已装齐（离线启动不阻塞；真缺文件会在使用处报错）；
 /// 没有任何记录（首装）→ 仍然返回错误——没有清单就不知道要下载什么。
 fn local_check(local: &LocalState) -> Result<ResourcesCheckResult, String> {
-    if local.installed.is_empty() {
+    if local.installed.is_empty()
+        || (local.installed.contains_key("runtime")
+            && ai00_x_inference::runtime::find_llama_lib_dir().is_none())
+    {
         return Err("resources manifest unreachable and nothing installed locally".into());
     }
     let mut statuses: Vec<ResourceStatus> = local

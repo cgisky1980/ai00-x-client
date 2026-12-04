@@ -23,7 +23,7 @@
  * llama.cpp release asset `cudart-llama-bin-win-cuda-<ver>-x64.zip` (built
  * with the same CUDA toolchain) into runtime/llama/<ver>-cuda-<x.y>/.
  */
-import { existsSync, readdirSync, mkdirSync, copyFileSync, rmSync, statSync, readFileSync, createWriteStream, realpathSync, writeFileSync } from 'fs';
+import { existsSync, readdirSync, mkdirSync, copyFileSync, rmSync, statSync, readFileSync, createWriteStream, cpSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, basename, resolve } from 'path';
 import { spawnSync } from 'child_process';
@@ -36,7 +36,7 @@ const RELEASE = join(TARGET, 'release');
 const RUNTIME = join(RELEASE, 'runtime');
 
 const VERSIONS = {
-  llama: 'b10837',
+  llama: readFileSync(join(ROOT, 'llama-version.txt'), 'utf8').trim(),
   onnx: '1.23.2',
 };
 
@@ -78,6 +78,10 @@ function log(msg) {
   console.log(`[pack-runtime] ${msg}`);
 }
 
+function isLlamaFile(name) {
+  return isLibFile(name) || name === 'llama-server' || name === 'llama-server.exe';
+}
+
 function isLibFile(name) {
   return DLL_EXTS.some((ext) => name.endsWith(ext)) || /\.so(?:\.\d+)+$/.test(name);
 }
@@ -98,7 +102,7 @@ function pruneNonLibs(dir) {
     } else if (['.active_backend', '.prebuilt-release'].includes(entry.name)) {
       // preserve runtime state marker
       continue;
-    } else if (!isLibFile(entry.name)) {
+    } else if (!isLlamaFile(entry.name)) {
       rmSync(full, { force: true });
       log(`pruned ${full.replace(ROOT + '\\', '')}`);
     }
@@ -129,7 +133,7 @@ async function stageLlama(backend, target) {
   const filename = `llama-${VERSIONS.llama}-bin-${platform}${variant}-${arch}.${ext}`;
   const supplied = process.env.LLAMA_PREBUILT_DIR;
   const stamp = join(target, '.prebuilt-release');
-  if (!supplied && existsSync(stamp) && readFileSync(stamp, 'utf8') === filename && existsSync(join(target, library))) return;
+  if (!supplied && existsSync(stamp) && readFileSync(stamp, 'utf8') === filename && existsSync(join(target, library)) && existsSync(join(target, platform === 'win' ? 'llama-server.exe' : 'llama-server'))) return;
 
   const tmp = join(RUNTIME, 'llama', '.llama-download');
   mkdirSync(tmp, { recursive: true });
@@ -146,7 +150,7 @@ async function stageLlama(backend, target) {
       source = dirname(mainLibrary);
     }
     if (!existsSync(join(source, library))) throw new Error(`Missing ${library} in ${source}`);
-    for (const file of readdirSync(source).filter(isLibFile)) {
+    for (const file of readdirSync(source).filter(isLlamaFile)) {
       if (resolve(source) !== resolve(target)) copyLib(join(source, file), join(target, file));
     }
     if (!supplied) writeFileSync(stamp, filename);
@@ -159,19 +163,11 @@ async function stageLlama(backend, target) {
 async function main() {
   mkdirSync(RUNTIME, { recursive: true });
 
-  const backend = resolveLlamaBackend();
-  const segment = backend === 'metal' || backend === '' ? VERSIONS.llama : `${VERSIONS.llama}-${backend}`;
-  const llamaTarget = join(RUNTIME, 'llama', segment);
-
-  await stageLlama(backend, llamaTarget);
-
-  // ── 1b. CUDA runtime (cudart/cublas) from official llama.cpp release ──
-  // ggml-cuda.dll depends on cudart64_*.dll + cublas64_*.dll which are CUDA
-  // Toolkit dependencies and never appear in the local build output. The
-  // official `cudart-llama-bin-win-cuda-<x.y>-x64.zip` release asset ships
-  // the exact runtime set for the same CUDA toolchain.
-  await downloadCudaRuntime(backend, llamaTarget);
-
+  const pack = process.argv.includes('--pack-zip');
+  const backends = !pack || process.env.LLAMA_PREBUILT_DIR ? [resolveLlamaBackend()]
+    : process.platform === 'darwin' ? ['metal']
+    : process.platform === 'win32' && process.arch === 'x64' ? ['cuda-12.4', 'vulkan', 'cpu']
+    : process.platform === 'linux' ? ['vulkan', 'cpu'] : ['cpu'];
   // ── 3. onnxruntime: pre-download official release (not compiled) ──
   // ONNX Runtime is too large / slow to compile from source; download the
   // official prebuilt release and extract only the shared library into
@@ -192,8 +188,12 @@ async function main() {
   // zip root) for the split-installer first-run download channel. The
   // platform tag keeps windows/linux/macos runtimes distinct — the manifest
   // (resources-manifest-<os>-<arch>.json) points each platform at its zip.
-  if (process.argv.includes('--pack-zip')) {
-    packRuntimeZip(segment);
+  for (const backend of backends) {
+    const segment = backend === 'metal' ? VERSIONS.llama : `${VERSIONS.llama}-${backend}`;
+    const target = join(RUNTIME, 'llama', segment);
+    await stageLlama(backend, target);
+    await downloadCudaRuntime(backend, target);
+    if (pack) packRuntimeZip(segment, target);
   }
 }
 
@@ -207,27 +207,22 @@ function platformId() {
 
 // Zip the assembled runtime dir (resolving a possible junction) into
 // dist/runtime-<platform>-<segment>.zip via scripts/zip-dir.mjs.
-function packRuntimeZip(segment) {
+function packRuntimeZip(segment, target) {
   const dist = join(ROOT, 'dist');
   mkdirSync(dist, { recursive: true });
-  const zipName = `runtime-${platformId()}-${segment}.zip`;
-  const dest = join(dist, zipName);
-  // Drop stale runtime zips (old no-platform name or other platforms) so
-  // desktop-tauri-build.mjs's `find(/^runtime-.*\.zip$/)` can't pick wrong.
-  for (const f of readdirSync(dist)) {
-    if (/^runtime-.*\.zip$/.test(f) && f !== zipName) {
-      log(`removing stale runtime zip: ${f}`);
-      rmSync(join(dist, f), { force: true });
-    }
-  }
-  // RUNTIME may be a junction (→ .ai00-x-dev/runtime); zip the real dir.
-  const realRuntime = realpathSync(RUNTIME);
-  log(`packing runtime zip: ${realRuntime} -> ${dest}`);
+  const dest = join(dist, `runtime-${platformId()}-${segment}.zip`);
+  const staging = join(dist, '.runtime-package');
+  rmSync(staging, { recursive: true, force: true });
+  cpSync(target, join(staging, 'llama', segment), { recursive: true, dereference: true });
+  const onnx = join(RUNTIME, 'onnx', VERSIONS.onnx);
+  if (existsSync(onnx)) cpSync(onnx, join(staging, 'onnx', VERSIONS.onnx), { recursive: true, dereference: true });
+  const realRuntime = staging;
   const r = spawnSync(
     process.execPath,
     [join(__dirname, 'zip-dir.mjs'), realRuntime, dest],
     { stdio: 'inherit' }
   );
+  rmSync(staging, { recursive: true, force: true });
   if (r.error || r.status !== 0) {
     log(`WARN: runtime zip packing failed (${r.error ? r.error.message : `exit ${r.status}`})`);
     process.exit(1);

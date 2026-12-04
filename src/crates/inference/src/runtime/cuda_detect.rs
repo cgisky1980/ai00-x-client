@@ -1,5 +1,46 @@
 use std::path::PathBuf;
 
+pub fn supports_cuda_12_4() -> bool {
+    let name = if cfg!(windows) {
+        "nvcuda.dll"
+    } else {
+        "libcuda.so.1"
+    };
+    unsafe {
+        let Ok(library) = libloading::Library::new(name) else {
+            return false;
+        };
+        let Ok(init) = library.get::<unsafe extern "system" fn(u32) -> i32>(b"cuInit\0") else {
+            return false;
+        };
+        let Ok(version) =
+            library.get::<unsafe extern "system" fn(*mut i32) -> i32>(b"cuDriverGetVersion\0")
+        else {
+            return false;
+        };
+        let Ok(count) =
+            library.get::<unsafe extern "system" fn(*mut i32) -> i32>(b"cuDeviceGetCount\0")
+        else {
+            return false;
+        };
+        let (mut driver, mut devices) = (0, 0);
+        init(0) == 0
+            && version(&mut driver) == 0
+            && driver >= 12040
+            && count(&mut devices) == 0
+            && devices > 0
+    }
+}
+
+pub fn supports_vulkan() -> bool {
+    let name = if cfg!(windows) {
+        "vulkan-1.dll"
+    } else {
+        "libvulkan.so.1"
+    };
+    unsafe { libloading::Library::new(name).is_ok() }
+}
+
 static DETECTED_BACKEND: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 pub fn detect_cuda_available() -> Option<String> {
