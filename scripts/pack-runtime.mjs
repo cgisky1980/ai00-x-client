@@ -10,12 +10,10 @@
  *   .llama-build/bin/Release/llama.dll            → runtime/llama/<ver>-<backend>/llama.dll
  *   .llama-build/bin/Release/ggml-*.dll           → runtime/gguf/ggml-*.dll        (shared)
  *   .llama-build/bin/Release/qwen3_fa.dll         → runtime/gguf/qwen3_fa.dll
- *   acestep OUT_DIR/.../acestep-build/Release/acestep_c.dll → runtime/acestep/<ver>/acestep_c.dll
- *   acestep OUT_DIR/.../acestep-build/Release/ggml-*.dll   → runtime/gguf/ggml-*.dll (shared)
  *
  * onnxruntime is NOT compiled from source (compiling ONNX Runtime takes 1-2h
  * and is impractical). It is pre-downloaded from the official GitHub release
- * and bundled with the app. Acestep + llama + ggml + qwen3_fa are compiled
+ * and bundled with the app. llama + ggml + qwen3_fa are compiled
  * from source and collected below.
  *
  * onnxruntime-<os>-<arch>-<ver>.zip/tgz (downloaded)     → runtime/onnx/<ver>/onnxruntime.*
@@ -27,7 +25,7 @@
  */
 import { existsSync, readdirSync, mkdirSync, copyFileSync, rmSync, statSync, readFileSync, createWriteStream, realpathSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { dirname, join, basename } from 'path';
+import { dirname, join, basename, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import { pipeline } from 'stream/promises';
 
@@ -38,8 +36,7 @@ const RELEASE = join(TARGET, 'release');
 const RUNTIME = join(RELEASE, 'runtime');
 
 const VERSIONS = {
-  llama: 'b10369',
-  acestep: '0.0.1',
+  llama: 'b10837',
   onnx: '1.23.2',
 };
 
@@ -121,32 +118,14 @@ function copyLib(src, dst) {
 
 // Find the actual build output dir for llama (Visual Studio → bin/Release, Ninja → bin).
 function findLlamaLibDir() {
+  const prebuilt = process.env.LLAMA_PREBUILT_DIR;
+  if (prebuilt) return resolve(prebuilt);
   const candidates = [
     join(ROOT, '.llama-build', 'bin', 'Release'),
     join(ROOT, '.llama-build', 'bin'),
     join(ROOT, '.llama-build'),
   ];
   return candidates.find((d) => existsSync(join(d, 'llama.dll')));
-}
-
-// Find the acestep build output dir across all OUT_DIR candidates.
-function findAcestepLibDir() {
-  const buildRoot = join(TARGET, 'release', 'build');
-  if (!existsSync(buildRoot)) return null;
-  for (const crateDir of readdirSync(buildRoot)) {
-    if (!crateDir.startsWith('ai00-x-acestep-')) continue;
-    const out = join(buildRoot, crateDir, 'out', 'acestep-build');
-    const candidates = [
-      join(out, 'Release'),
-      join(out, 'bin', 'Release'),
-      join(out, 'bin'),
-      out,
-    ];
-    for (const c of candidates) {
-      if (existsSync(join(c, 'acestep_c.dll'))) return c;
-    }
-  }
-  return null;
 }
 
 // Resolve the llama backend from the runtime's own marker (`.active_backend`),
@@ -180,7 +159,7 @@ async function main() {
         copyLib(join(llamaDir, f), join(llamaTarget, f));
       }
     }
-    // Shared GGML DLLs → runtime/gguf (used by acestep/qwen3_fa).
+    // Shared GGML DLLs → runtime/gguf (used by qwen3_fa).
     const gguf = join(RUNTIME, 'gguf');
     for (const f of readdirSync(llamaDir)) {
       if ((f.startsWith('ggml') || f.startsWith('qwen3_fa')) && isLibFile(f)) {
@@ -198,26 +177,11 @@ async function main() {
   // the exact runtime set for the same CUDA toolchain.
   await downloadCudaRuntime(backend, llamaTarget);
 
-  // ── 2. acestep (acestep_c.dll + its ggml) ─────────────────────────
-  const acestepDir = findAcestepLibDir();
-  if (acestepDir) {
-    const acestepTarget = join(RUNTIME, 'acestep', VERSIONS.acestep);
-    copyLib(join(acestepDir, 'acestep_c.dll'), join(acestepTarget, 'acestep_c.dll'));
-    const gguf = join(RUNTIME, 'gguf');
-    for (const f of readdirSync(acestepDir)) {
-      if (f.startsWith('ggml') && isLibFile(f)) {
-        copyLib(join(acestepDir, f), join(gguf, f));
-      }
-    }
-  } else {
-    log('WARN: acestep build output not found — run cargo build first');
-  }
-
   // ── 3. onnxruntime: pre-download official release (not compiled) ──
   // ONNX Runtime is too large / slow to compile from source; download the
   // official prebuilt release and extract only the shared library into
   // runtime/onnx/<ver>/. Skip if already present.
-  downloadOnnxRuntime();
+  await downloadOnnxRuntime();
 
 
   // ── 4. onnxruntime / llama / gguf: prune non-libs ───────────

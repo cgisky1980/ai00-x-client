@@ -8,7 +8,6 @@ use std::path::Path;
 pub const ORT_VERSION: &str = "1.23.2";
 pub const LLAMA_CPP_VERSION: &str = "b10837";
 pub const MNN_VERSION: &str = "1.0.0";
-pub const ACESTEP_VERSION: &str = "0.0.1";
 
 const GITHUB_MIRRORS: &[&str] = &[
     "",
@@ -93,7 +92,6 @@ impl RuntimeDownloader {
         self.download_onnx_runtime(runtime_dir).await?;
         // llama.cpp is compiled from source via build.rs (LLAMA_LIB_DIR).
         // No runtime download needed.
-        self.download_acestep(runtime_dir).await?;
         Ok(())
     }
 
@@ -108,10 +106,6 @@ impl RuntimeDownloader {
             format!("{}-{}", LLAMA_CPP_VERSION, backend)
         };
         runtime_dir.join("llama").join(segment)
-    }
-
-    pub fn get_acestep_dir(runtime_dir: &Path) -> std::path::PathBuf {
-        runtime_dir.join("acestep").join(ACESTEP_VERSION)
     }
 
     pub async fn download_onnx_runtime(
@@ -190,88 +184,6 @@ impl RuntimeDownloader {
     ///
     /// Asset naming follows `.github/workflows/release.yml`:
     ///   Windows: `acestep-windows-x64.zip`
-    ///   Linux:   `acestep-linux-x64.tar.gz`
-    ///   macOS:   `acestep-macos-arm64-metal.tar.gz`
-    ///
-    /// Uses `releases/latest/download/` so the URL stays stable across
-    /// upstream releases. If the DLL already exists, the download is skipped.
-    pub async fn download_acestep(
-        &self,
-        runtime_dir: &Path,
-    ) -> Result<(), Box<dyn std::error::Error>> {
-        let acestep_dir = Self::get_acestep_dir(runtime_dir);
-
-        let acestep_dll = if cfg!(target_os = "windows") {
-            "acestep_c.dll"
-        } else if cfg!(target_os = "macos") {
-            "libacestep_c.dylib"
-        } else {
-            "libacestep_c.so"
-        };
-
-        if acestep_dir.join(acestep_dll).exists() {
-            log::info!(
-                "[Runtime] AceStep {} already exists, skipping download.",
-                ACESTEP_VERSION
-            );
-            return Ok(());
-        }
-
-        // Upstream release asset naming (from .github/workflows/release.yml):
-        //   Windows: acestep-windows-x64.zip
-        //   Linux:   acestep-linux-x64.tar.gz
-        //   macOS:   acestep-macos-arm64-metal.tar.gz
-        let (asset_name, is_zip) = if cfg!(target_os = "windows") {
-            ("acestep-windows-x64.zip", true)
-        } else if cfg!(target_os = "macos") {
-            ("acestep-macos-arm64-metal.tar.gz", false)
-        } else {
-            ("acestep-linux-x64.tar.gz", false)
-        };
-
-        // Use latest release — ACESTEP_VERSION is internal and doesn't map
-        // to an upstream tag. The asset names are stable across releases.
-        let base_url = "https://github.com/ServeurpersoCom/acestep.cpp/releases/latest/download";
-        let acestep_url = format!("{}/{}", base_url, asset_name);
-
-        log::info!(
-            "[Runtime] Downloading AceStep {} from {}...",
-            ACESTEP_VERSION,
-            acestep_url
-        );
-
-        std::fs::create_dir_all(&acestep_dir)?;
-        let tmp_file = acestep_dir.join("acestep_runtime.tmp");
-
-        self.download_with_fallback(&acestep_url, &tmp_file).await?;
-
-        if is_zip {
-            // lib_subdir="acestep_c" keeps the C ABI DLL + all .dll backends,
-            // skipping CLI executables (.exe) and static libs (.lib).
-            self.extract_zip(&tmp_file, &acestep_dir, "", "acestep_c")?;
-        } else {
-            self.extract_targz(&tmp_file, &acestep_dir, "")?;
-        }
-
-        let _ = std::fs::remove_file(&tmp_file);
-
-        // Verify the DLL actually landed where we expect.
-        if !acestep_dir.join(acestep_dll).exists() {
-            return Err(format!(
-                "Download succeeded but {} not found in archive. \
-                 Archive contents may have changed.",
-                acestep_dll
-            )
-            .into());
-        }
-
-        log::info!(
-            "[Runtime] AceStep {} installed successfully.",
-            ACESTEP_VERSION
-        );
-        Ok(())
-    }
-
     fn migrate_legacy_files(
         runtime_dir: &Path,
         versioned_dir: &Path,

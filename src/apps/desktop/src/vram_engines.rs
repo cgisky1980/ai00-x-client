@@ -189,7 +189,6 @@ pub fn register_worker_engines() {
         crate::vram_manager::register_engine(Arc::new(AsrEngine));
         crate::vram_manager::register_engine(Arc::new(TtsEngine));
         crate::vram_manager::register_engine(Arc::new(Qwen3FaEngine));
-        crate::api::acestep_api::register_with_vram_manager();
     });
 }
 

@@ -1,11 +1,10 @@
 use once_cell::sync::OnceCell;
 use std::path::{Path, PathBuf};
 
-use super::downloader::{ACESTEP_VERSION, LLAMA_CPP_VERSION, MNN_VERSION, ORT_VERSION};
+use super::downloader::{LLAMA_CPP_VERSION, MNN_VERSION, ORT_VERSION};
 
 static ONNX_INITIALIZED: OnceCell<bool> = OnceCell::new();
 static LLAMA_INITIALIZED: OnceCell<bool> = OnceCell::new();
-static ACESTEP_INITIALIZED: OnceCell<bool> = OnceCell::new();
 static RUNTIME_DIR: OnceCell<PathBuf> = OnceCell::new();
 static MODELS_DIR: OnceCell<PathBuf> = OnceCell::new();
 static ACTIVE_BACKEND: OnceCell<String> = OnceCell::new();
@@ -111,10 +110,6 @@ pub fn get_mnn_dir() -> PathBuf {
     get_runtime_dir().join("mnn").join(MNN_VERSION)
 }
 
-pub fn get_acestep_dir() -> PathBuf {
-    get_runtime_dir().join("acestep").join(ACESTEP_VERSION)
-}
-
 /// Directory containing the shared GGML DLLs (`ggml-base.dll`, `ggml.dll`,
 /// `ggml-cuda.dll`, etc.).
 ///
@@ -149,55 +144,12 @@ pub fn find_gguf_lib_dir() -> Option<PathBuf> {
     if let Some(build_dir) = llama_build_lib_dir() {
         candidates.push(PathBuf::from(build_dir));
     }
-    if let Some(build_dir) = acestep::build_lib_dir() {
-        candidates.push(PathBuf::from(build_dir));
-    }
     // Runtime directories.
     candidates.push(get_gguf_dir());
     candidates.push(get_app_root_dir().join("runtime").join("gguf"));
 
     for dir in &candidates {
         if dir.join(ggml_filename).exists() {
-            return Some(dir.clone());
-        }
-    }
-    None
-}
-
-/// Find the directory that actually contains the acestep DLL.
-///
-/// `get_acestep_dir()` always returns `AI00X_RUNTIME_DIR/acestep/<ver>/`, but
-/// in dev mode `AI00X_RUNTIME_DIR` is overridden by `dev.cjs` to
-/// `.ai00-x-dev/runtime/` — where no acestep directory exists. The actual
-/// acestep_c.dll lives in the exe-relative fallback
-/// (`<exe_dir>/runtime/acestep/<ver>/`, i.e. `target/release/runtime/acestep/`).
-///
-/// This function mirrors the search logic in
-/// `acestep_api.rs::resolve_lib_dir()` so that `sync_ggml_dlls()` and
-/// `collect_versioned_search_paths()` can find the real directory regardless
-/// of which `AI00X_RUNTIME_DIR` points to.
-pub fn find_acestep_lib_dir() -> Option<PathBuf> {
-    let lib_filename = if cfg!(target_os = "windows") {
-        "acestep_c.dll"
-    } else if cfg!(target_os = "macos") {
-        "libacestep_c.dylib"
-    } else {
-        "libacestep_c.so"
-    };
-
-    let candidates: [PathBuf; 3] = [
-        get_acestep_dir(),
-        acestep::build_lib_dir()
-            .map(PathBuf::from)
-            .unwrap_or_default(),
-        get_app_root_dir()
-            .join("runtime")
-            .join("acestep")
-            .join(ACESTEP_VERSION),
-    ];
-
-    for dir in &candidates {
-        if dir.join(lib_filename).exists() {
             return Some(dir.clone());
         }
     }
@@ -239,11 +191,6 @@ fn collect_versioned_search_paths() -> Vec<PathBuf> {
     // AI00X_RUNTIME_DIR is overridden and the actual DLLs live elsewhere.
     if let Some(gguf_dir) = find_gguf_lib_dir() {
         paths.push(gguf_dir);
-    }
-
-    // Acestep dir for acestep_c.dll (GGML DLLs no longer live here).
-    if let Some(acestep_dir) = find_acestep_lib_dir() {
-        paths.push(acestep_dir);
     }
 
     // Llama dir: check build-time path first (from build.rs), then runtime.
@@ -447,58 +394,6 @@ pub fn init_llama_ffi() -> Result<(), String> {
     Ok(())
 }
 
-/// Initialize the AceStep runtime (FFI dynamic library).
-///
-/// Unlike ONNX/Llama which are required for the core inference stack, AceStep
-/// is an optional music-generation feature. If the `acestep_c` library is not
-/// present, this function logs a warning and returns `Ok(())` so that the rest
-/// of the runtime stack can initialize normally.
-pub fn init_acestep_ffi() -> Result<(), String> {
-    ACESTEP_INITIALIZED.get_or_try_init(|| -> Result<bool, String> {
-        log::info!("[Runtime] Initializing AceStep Ffi...");
-        set_library_search_path()?;
-
-        let acestep_dll = if cfg!(target_os = "windows") {
-            "acestep_c.dll"
-        } else if cfg!(target_os = "macos") {
-            "libacestep_c.dylib"
-        } else {
-            "libacestep_c.so"
-        };
-
-        // 1. Check runtime download directory first.
-        let dll_path = resolve_dll_path(&get_acestep_dir(), acestep_dll, &get_runtime_dir());
-        if dll_path.exists() {
-            log::info!(
-                "[Runtime] AceStep Ffi initialized (runtime): {}",
-                dll_path.display()
-            );
-            return Ok(true);
-        }
-
-        // 2. Fall back to the build-time directory (when built with
-        //    ACESTEP_BUILD_FROM_SOURCE=1, build.rs sets ACESTEP_LIB_DIR).
-        if let Some(build_dir) = acestep::build_lib_dir() {
-            let build_path = Path::new(build_dir).join(acestep_dll);
-            if build_path.exists() {
-                log::info!(
-                    "[Runtime] AceStep Ffi initialized (build dir): {}",
-                    build_path.display()
-                );
-                return Ok(true);
-            }
-        }
-
-        // 3. Neither location has the DLL — non-fatal, music generation disabled.
-        log::warn!(
-            "[Runtime] AceStep library not found at: {} or build dir (optional, music generation disabled)",
-            dll_path.display()
-        );
-        Ok(false)
-    })?;
-    Ok(())
-}
-
 /// Verify that GGML DLLs exist in the gguf directory (the single shared
 /// location after merging). Previously this function synchronized GGML DLLs
 /// between acestep and llama directories; now it only logs a warning if the
@@ -534,10 +429,6 @@ pub fn init_all_runtimes() -> Result<(), String> {
 
     init_onnx_runtime()?;
     init_llama_ffi()?;
-    // AceStep is optional — its failure must not break the core stack.
-    if let Err(e) = init_acestep_ffi() {
-        log::warn!("[Runtime] AceStep init failed (non-fatal): {e}");
-    }
     log::info!("[Runtime] All runtimes initialized successfully.");
     Ok(())
 }

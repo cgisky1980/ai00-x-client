@@ -29,6 +29,24 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn main() {
+    println!("cargo:rerun-if-env-changed=LLAMA_PREBUILT_DIR");
+    if let Some(dir) = env::var_os("LLAMA_PREBUILT_DIR") {
+        let dir = PathBuf::from(dir)
+            .canonicalize()
+            .expect("Invalid LLAMA_PREBUILT_DIR");
+        let library = format!(
+            "{}llama{}",
+            env::consts::DLL_PREFIX,
+            env::consts::DLL_SUFFIX
+        );
+        assert!(
+            dir.join(&library).is_file(),
+            "Missing {library} in {}",
+            dir.display()
+        );
+        println!("cargo:rustc-env=LLAMA_LIB_DIR={}", dir.display());
+        return;
+    }
     println!("cargo:rerun-if-env-changed=LLAMA_SKIP_BUILD");
     println!("cargo:rerun-if-env-changed=LLAMA_BACKEND");
     println!("cargo:rerun-if-env-changed=LLAMA_BUILD_DIR");
@@ -52,13 +70,6 @@ fn main() {
     }
 
     println!("cargo:rerun-if-changed=../../../llama.cpp/CMakeLists.txt");
-
-    // GGML_MAX_NAME guard: llama.cpp submodule updates reset the shared
-    // ggml.h default to 64, but ACE-Step GGUFs carry tensor names up to 67
-    // chars. `char name[GGML_MAX_NAME]` also lives inside ggml_tensor, so
-    // every DLL compiled against ggml.h must agree — check BEFORE building
-    // so the whole llama+ggml set is (re)built with the widened value.
-    assert_ggml_max_name(&llama_cpp_dir.join("ggml").join("include").join("ggml.h"));
 
     // On Windows, ensure MSVC environment (cl.exe, INCLUDE, LIB) is set up
     // so that CMake and nvcc can find the compiler. When cargo invokes
@@ -612,57 +623,4 @@ fn which(cmd: &str) -> Option<PathBuf> {
             }
         })
     })
-}
-
-/// Fail the build if the shared ggml.h has GGML_MAX_NAME < 128.
-///
-/// llama.cpp submodule updates reset this to the upstream default of 64, but
-/// ACE-Step GGUFs carry tensor names up to 67 chars, and the value also sizes
-/// `char name[GGML_MAX_NAME]` inside ggml_tensor — so every DLL compiled
-/// against ggml.h (llama.dll, qwen3_fa.dll, acestep_c.dll, ...) must agree.
-/// Turn the silent runtime failure ("ace_synth_load failed") into an explicit
-/// build error pointing at the exact fix. Same guard as acestep/build.rs.
-fn assert_ggml_max_name(ggml_h: &std::path::Path) {
-    const MIN_NAME: usize = 128;
-    let content = match std::fs::read_to_string(ggml_h) {
-        Ok(c) => c,
-        Err(e) => panic!(
-            "cannot read {}: {e}. The shared ggml source is incomplete; \
-             run `git submodule update --init --recursive`.",
-            ggml_h.display()
-        ),
-    };
-    let mut current = None;
-    let mut in_ifndef_block = false;
-    for line in content.lines() {
-        let t = line.trim();
-        if t.starts_with("#ifndef GGML_MAX_NAME") {
-            in_ifndef_block = true;
-        } else if in_ifndef_block && t.starts_with("#endif") {
-            in_ifndef_block = false;
-        } else if in_ifndef_block {
-            // Tokenize so both `#define GGML_MAX_NAME 64` and the upstream
-            // `#   define GGML_MAX_NAME        64` style parse correctly.
-            let tokens: Vec<&str> = t.split_whitespace().collect();
-            if tokens.len() >= 4
-                && tokens[0] == "#"
-                && tokens[1] == "define"
-                && tokens[2] == "GGML_MAX_NAME"
-            {
-                current = tokens[3].parse::<usize>().ok();
-            }
-        }
-    }
-    match current {
-        Some(v) if v >= MIN_NAME => {}
-        other => panic!(
-            "GGML_MAX_NAME is {:?} but this repo requires >= {MIN_NAME}.\n\
-             Fix: set `#define GGML_MAX_NAME 128` in {}.\n\
-             Why: llama.cpp submodule updates reset this to 64; ACE-Step GGUFs\n\
-             carry tensor names up to 67 chars, and mixing DLLs built with\n\
-             different values corrupts ggml_tensor layout (ABI mismatch).",
-            other,
-            ggml_h.display()
-        ),
-    }
 }

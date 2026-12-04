@@ -3,7 +3,7 @@ name = "ai00-x-acestep"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
-description = "Ai00-X AceStep (text-to-music) integration via FFI to acestep.cpp"
+description = "Ai00-X legacy A00M music archives"
 
 [lib]
 name = "acestep"
@@ -22,8 +22,6 @@ zip = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true }
 
-# FFI dynamic loading (matches sa3/inference pattern)
-libloading = "0.9"
 
 # .a00m package format: WAV reading + FLAC lossless encoding + cover image dimensions
 hound = "3.5"

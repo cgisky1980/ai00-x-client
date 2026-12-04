@@ -11,7 +11,6 @@
     "build": "pnpm run build:editor && vite build",
     "build:desktop": "pnpm run build:editor && vite build --mode desktop",
     "build:web": "pnpm run build:editor && vite build --mode web",
-    "build:music-workbench": "vite build --config vite.music-workbench.config.ts",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -10,7 +10,6 @@ build = "build.rs"
 # Internal crates
 ai00-x-ai-adapters = { path = "../ai-adapters" }
 ai00-x-core = { path = "../core" }
-ai00-x-acestep = { path = "../acestep" }
 
 # Inherited from workspace
 tokio = { workspace = true }

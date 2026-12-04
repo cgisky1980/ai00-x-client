@@ -35,7 +35,6 @@ import { convertFileSrc } from '@tauri-apps/api/core'
 import { useAudioRemote, ensureAudioRemoteInit } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import { aceStepService } from '../acestep/services/AceStepService'
-import SendToRemixButton from '../acestep/create/SendToRemixButton'
 import { shareService } from '../acestep/services/ShareService'
 import { useShareCover } from '../acestep/hooks/useShareCover'
 import { useBgmPlayerStore } from '../island/store/bgmPlayer'
@@ -1344,11 +1343,6 @@ export const MusicWindowPage: React.FC = () => {
                             <Share2 size={10} />
                           </span>
                         )}
-                        <SendToRemixButton
-                          entry={entry}
-                          name={meta?.title ?? entry.filename}
-                          durationSeconds={meta?.durationSeconds ?? 0}
-                        />
                         <button
                           type="button"
                           className="music-popup__song-action"

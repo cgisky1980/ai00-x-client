@@ -1,8 +1,6 @@
 use std::path::PathBuf;
 
-use crate::runtime::init::{
-    find_acestep_lib_dir, find_gguf_lib_dir, get_llama_dir, get_mnn_dir, get_ort_dir,
-};
+use crate::runtime::init::{find_gguf_lib_dir, get_llama_dir, get_mnn_dir, get_ort_dir};
 
 pub fn get_runtime_dir() -> PathBuf {
     get_ort_dir()
@@ -20,7 +18,6 @@ pub fn set_library_search_path() -> Result<(), String> {
     // llama.dll and acestep_c.dll load them from there. The acestep dir is
     // still needed for acestep_c.dll itself.
     let gguf_dir = find_gguf_lib_dir();
-    let acestep_dir = find_acestep_lib_dir();
 
     if !ort_dir.exists() && !llama_dir.exists() && !mnn_dir.exists() {
         return Err(format!(
@@ -41,9 +38,6 @@ pub fn set_library_search_path() -> Result<(), String> {
         let mut dirs_to_add = Vec::new();
         if let Some(ref gguf) = gguf_dir {
             dirs_to_add.push(gguf.clone());
-        }
-        if let Some(ref ace) = acestep_dir {
-            dirs_to_add.push(ace.clone());
         }
         if llama_dir.exists() {
             dirs_to_add.push(llama_dir.clone());
@@ -87,9 +81,6 @@ pub fn set_library_search_path() -> Result<(), String> {
         if let Some(ref gguf) = gguf_dir {
             entries.push(gguf.to_string_lossy().to_string());
         }
-        if let Some(ref ace) = acestep_dir {
-            entries.push(ace.to_string_lossy().to_string());
-        }
         if llama_dir.exists() {
             entries.push(llama_dir.to_string_lossy().to_string());
         }
@@ -114,9 +105,6 @@ pub fn set_library_search_path() -> Result<(), String> {
         let mut entries = Vec::new();
         if let Some(ref gguf) = gguf_dir {
             entries.push(gguf.to_string_lossy().to_string());
-        }
-        if let Some(ref ace) = acestep_dir {
-            entries.push(ace.to_string_lossy().to_string());
         }
         if llama_dir.exists() {
             entries.push(llama_dir.to_string_lossy().to_string());
