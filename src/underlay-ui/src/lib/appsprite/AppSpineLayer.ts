@@ -494,9 +494,10 @@ export class AppSpineLayer {
             },
             setIntensity(intensity) {
                 if (destroyed) return;
-                // 只做视觉强度：亮度/透明度。不设阈值、不评判、不挂奖励。
+                // 使用强度只调节亮度，身体保持不透明。
                 const i = Math.max(0, Math.min(1, intensity));
-                spine.alpha = 0.6 + 0.4 * i;
+                const shade = Math.round(224 + 31 * i);
+                spine.tint = (shade << 16) | (shade << 8) | shade;
             },
             destroy() {
                 if (destroyed) return;
