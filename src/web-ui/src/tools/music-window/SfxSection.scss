@@ -168,11 +168,6 @@
     }
   }
 
-  &__card-icon {
-    font-size: var(--font-size-3xl);
-    line-height: 1;
-  }
-
   // hover 播放/active 暂停图标：右上角小徽标，替代原整卡遮罩（非模态）
   &__card-play,
   &__card-pause {

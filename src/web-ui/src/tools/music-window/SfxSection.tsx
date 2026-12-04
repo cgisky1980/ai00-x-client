@@ -5,6 +5,7 @@ import { Volume2, VolumeX, Trash2, Play, Pause } from 'lucide-react'
 import { useAudioRemote } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
+import { SoundIcon } from './SoundIcon'
 import './SfxSection.scss'
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -81,9 +82,7 @@ export const SfxSection: React.FC = () => {
                 onClick={(e) => { e.stopPropagation(); handleSoundClick(sound) }}
                 title={active ? t('audio.list.stop', { defaultValue: '停止' }) : t('audio.list.play', { defaultValue: '播放' })}
               >
-                <span className="sfx-popup__card-icon">
-                  {CATEGORY_ICONS[sound.category] || '\u{1F3B5}'}
-                </span>
+                <SoundIcon soundId={sound.id} />
                 <span className="sfx-popup__card-name">{sound.name}</span>
                 {active && (
                   <span className="sfx-popup__card-indicator" />
