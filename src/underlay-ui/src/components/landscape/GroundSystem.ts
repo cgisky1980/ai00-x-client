@@ -2,6 +2,9 @@ import * as PIXI from 'pixi.js';
 
 import { meadow, meadowRandom } from './seasons';
 
+/** Visual overlap with the lawn so planted feet sit among the grass roots. */
+export const LAWN_FOOT_INSET = 6;
+
 export interface GroundGeometry {
     surfacePoints: { x: number, y: number }[];
     physicsPoints: { x: number, y: number }[];

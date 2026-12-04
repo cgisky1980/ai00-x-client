@@ -4,6 +4,7 @@ import type { PhysicsSystem } from '../physics/PhysicsSystem';
 import type { GardenManager } from '../world/GardenManager';
 import { AvatarBehaviorController } from './AvatarBehaviorController';
 import { AVATAR_GROUND_SINK, type AvatarRenderTarget } from './InstalledAvatarView';
+import { LAWN_FOOT_INSET } from '../../components/landscape/GroundSystem';
 
 /** 物理圆底半径，沿用旧桌面角色的碰撞尺度。 */
 export const AVATAR_SCALE = 0.6;
@@ -76,9 +77,10 @@ export class UserAvatar {
     );
     this.target.view.x = position.x;
     // target.view 的原点就是脚底；再下沉几像素抵消美术鞋底与包围盒底边的视觉间隙。
-    this.target.view.y = position.y
-      + (this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE)
-      + AVATAR_GROUND_SINK;
+    const footY = position.y + (this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE);
+    const lawnGap = this.physicsSystem.getGroundTopScreenY() - footY;
+    const lawnInset = Math.max(0, LAWN_FOOT_INSET - Math.max(0, lawnGap));
+    this.target.view.y = footY + AVATAR_GROUND_SINK + lawnInset;
   }
 
   setPosition(x: number, y: number): void {

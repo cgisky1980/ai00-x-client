@@ -5,6 +5,7 @@ import { useTodayAppSpirits } from '@underlay/lib/appsprite/usageSpiritBridge';
 import { AppSpiritAgent } from '@underlay/lib/appsprite/AppSpiritAgent';
 import { createSpiritGrip } from '@underlay/lib/appsprite/spiritDrag';
 import type { AppSpirit } from '@underlay/lib/appsprite/AppSpineLayer';
+import { LAWN_FOOT_INSET } from './landscape/GroundSystem';
 
 /**
  * 应用精灵：今日使用榜里的应用 → 图标头小人，在地面自由走动/待机/跳跃。
@@ -42,7 +43,8 @@ export function AppSpiritGrid() {
         let cancelled = false;
 
         const groundY = () =>
-            (stateRef.current.physicsSystem?.getGroundTopScreenY() ?? window.innerHeight - 100) + GROUND_SINK;
+            (stateRef.current.physicsSystem?.getGroundTopScreenY() ?? window.innerHeight - 100)
+            + GROUND_SINK + LAWN_FOOT_INSET;
 
         const scan = async () => {
             const { layer: curLayer, apps: list } = stateRef.current;
