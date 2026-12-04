@@ -17,6 +17,7 @@ export function CelestialLayer() {
     const [now, setNow] = useState(() => new Date());
     const bodyRef = useRef<HTMLDivElement>(null);
     const [showWeather, setShowWeather] = useState(false);
+    const [editingWeather, setEditingWeather] = useState(false);
     const [primaryBounds, setPrimaryBounds] = useState<{ left: number; width: number }>();
     const { isDay, x, elevation } = celestialPosition(now);
     const localTime = clockFormat.format(now);
@@ -25,6 +26,7 @@ export function CelestialLayer() {
         let hovering = false;
         let timer: number | undefined;
         const close = () => {
+            if (editingWeather) return;
             hovering = false;
             window.clearTimeout(timer);
             setShowWeather(false);
@@ -32,12 +34,15 @@ export function CelestialLayer() {
         // The desktop dispatches synthetic mousemove events, including over empty wallpaper.
         const move = (event: MouseEvent) => {
             const rect = bodyRef.current?.getBoundingClientRect();
-            const inside = rect && event.clientX >= rect.left && event.clientX <= rect.right
+            const insideBody = rect && event.clientX >= rect.left && event.clientX <= rect.right
                 && event.clientY >= rect.top && event.clientY <= rect.bottom;
+            const card = bodyRef.current?.querySelector('.garden-weather')?.getBoundingClientRect();
+            const inside = insideBody || (card && rect && event.clientX >= card.left
+                && event.clientX <= card.right && event.clientY >= card.top && event.clientY <= rect.top);
             if (inside && !hovering) {
                 hovering = true;
                 timer = window.setTimeout(() => setShowWeather(true), 250);
-            } else if (!inside && hovering) {
+            } else if (!inside) {
                 close();
             }
         };
@@ -49,9 +54,8 @@ export function CelestialLayer() {
             window.removeEventListener('mousemove', move, true);
             document.documentElement.removeEventListener('mouseleave', close);
             window.removeEventListener('blur', close);
-            setShowWeather(false);
         };
-    }, [isDay]);
+    }, [editingWeather]);
 
     useEffect(() => {
         if (!isTauri()) return;
@@ -149,7 +153,7 @@ export function CelestialLayer() {
                     </svg>
                 )}
                 <time>{localTime}</time>
-                {showWeather && <CelestialWeather />}
+                {showWeather && <CelestialWeather editing={editingWeather} onEditingChange={setEditingWeather} />}
             </div>
         </div>
     );

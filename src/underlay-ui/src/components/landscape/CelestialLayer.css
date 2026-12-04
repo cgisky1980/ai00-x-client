@@ -48,6 +48,7 @@
 }
 
 .garden-weather {
+    pointer-events: auto;
     position: absolute;
     z-index: var(--z-tooltip);
     bottom: calc(100% + var(--spacing-8));
@@ -66,6 +67,11 @@
     font-size: var(--font-size-sm);
     white-space: nowrap;
     animation: garden-weather-appear var(--m-in, 180ms) ease-out both;
+}
+
+.garden-weather-city {
+    display: grid;
+    gap: var(--spacing-2);
 }
 
 [data-weather-align='left'] > .garden-weather {
