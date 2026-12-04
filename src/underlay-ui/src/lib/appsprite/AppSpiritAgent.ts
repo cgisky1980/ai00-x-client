@@ -48,6 +48,11 @@ export class AppSpiritAgent {
         if (!this.destroyed) this.spirit.setIntensity(clamp(intensity, 0, 1));
     }
 
+    behindPeopleAt(bench: Platform | undefined): boolean {
+        return !!bench && this.phase !== 'held' && (this.support?.id === bench.id ||
+            (this.phase === 'air' && this.y <= bench.y && Math.abs(this.x - bench.x) <= bench.width / 2));
+    }
+
     destroy(): void {
         this.destroyed = true;
     }

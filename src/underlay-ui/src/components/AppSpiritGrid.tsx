@@ -111,8 +111,10 @@ export function AppSpiritGrid() {
             }
             if (dt > 0) {
                 lastSync = t;
-                for (const { agent, grip } of spiritsRef.current.values()) {
+                const { layer, bench } = stateRef.current;
+                for (const { agent, spirit, grip } of spiritsRef.current.values()) {
                     agent.update(dt);
+                    layer?.setBehindPeople(spirit, agent.behindPeopleAt(bench?.perch));
                     grip.update();
                 }
             }

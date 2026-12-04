@@ -19,6 +19,8 @@ import { VisitorAvatar } from './VisitorAvatar';
 import { generateNpc, NPC_ID_MIN, NPC_ID_MAX } from './npcGenerator';
 import { openNeighborAvatar } from '../avatar/avatarHostService';
 import { InstalledAvatarView } from '../avatar/InstalledAvatarView';
+import { withBenchActions } from '../avatar/benchActions';
+import type { ParkBench } from '../../components/landscape/ParkBench';
 
 /** 最大并发访客数 */
 const MAX_CONCURRENT_VISITORS = 3;
@@ -86,6 +88,7 @@ export class VisitorManager {
         gardenManager: GardenManager,
         getGroundY: () => number = () => window.innerHeight - 100,
         parentLayer?: PIXI.Container,
+        private readonly bench?: ParkBench,
     ) {
         this.app = app;
         this.gardenManager = gardenManager;
@@ -225,11 +228,19 @@ export class VisitorManager {
         try {
             const source = await openNeighborAvatar(npc, this.abortController.signal);
             if (!this.isRunning) return;
-            view = await InstalledAvatarView.open(this.app, source.source, source.selection, {
+            const openView = (avatar: Pick<typeof source, 'source' | 'selection'>) =>
+              InstalledAvatarView.open(this.app, avatar.source, avatar.selection, {
                 signal: this.abortController.signal,
                 direction: enterFromLeft ? 'R' : 'L',
                 onError: error => console.warn('[VisitorManager] installed avatar update failed:', error),
-            });
+              });
+            view = this.bench
+                ? await withBenchActions(source.source, source.selection, this.abortController.signal).then(openView).catch(error => {
+                    this.abortController.signal.throwIfAborted();
+                    console.warn('[VisitorManager] Bench clips unavailable', error);
+                    return openView(source);
+                })
+                : await openView(source);
             if (!this.isRunning) {
                 view.destroy();
                 return;
@@ -281,6 +292,7 @@ export class VisitorManager {
     private enterVisiting(instanceId: string): void {
         const state = this.visitors.get(instanceId);
         if (!state) return;
+        state.data.phase = 'visiting';
         state.avatar.setPhase('visiting');
         state.avatar.setActivity('greeting');
 
@@ -312,9 +324,10 @@ export class VisitorManager {
     /** S4：读取主人活动，按决策表+personality 权重选择访客行为并执行 */
     private makeFollowDecision(instanceId: string): void {
         const state = this.visitors.get(instanceId);
-        if (!state) return;
+        if (!state || state.avatar.usingBench || state.data.phase !== 'visiting') return;
         // 社交活动进行中不打断
         if (state.data.activity === 'chatting' || state.data.activity === 'playing') return;
+        if (this.bench && Math.random() < (this.bench.occupied ? 0.65 : 0.28) && state.avatar.tryBench(this.bench)) return;
 
         const snap = this.gardenManager.getSnapshot();
         const hostActivity = snap.avatar.activity;
@@ -444,6 +457,7 @@ export class VisitorManager {
     private enterLeaving(instanceId: string): void {
         const state = this.visitors.get(instanceId);
         if (!state) return;
+        state.data.phase = 'leaving';
         if (state.behaviorTimer) {
             clearTimeout(state.behaviorTimer);
             state.behaviorTimer = null;
@@ -493,6 +507,7 @@ export class VisitorManager {
         const state = this.visitors.get(instanceId);
         if (!state) return;
         if (state.data.phase !== 'visiting') return;
+        if (state.avatar.usingBench) return;
         // 打断当前跟随循环，进入 chatting
         if (state.behaviorTimer) {
             clearTimeout(state.behaviorTimer);

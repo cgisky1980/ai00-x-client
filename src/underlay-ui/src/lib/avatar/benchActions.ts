@@ -4,7 +4,10 @@ import {
 } from 'aa-avatar-contracts';
 import type { InstalledAvatarSource } from 'aa-avatar-runtime';
 
-const families = ['sitmoveinacw-531c3ba8ed6a', 'sitidle-347e0de031db', 'sitmoveoutacw-a31050313c1a'];
+const families = [
+  'sitmoveinacw-531c3ba8ed6a', 'sitidle-347e0de031db', 'sitmoveoutacw-a31050313c1a',
+  'sitlistening-a5bc1f9cc2aa', 'sitscenicgaze-c71feb9c73b0',
+];
 const base = import.meta.env.BASE_URL + 'avatar/bench/';
 
 /** Extend the garden renderer's graph with the bundled sitting clips. */

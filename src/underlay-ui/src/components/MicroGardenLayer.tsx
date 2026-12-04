@@ -3,7 +3,7 @@ import * as PIXI from 'pixi.js';
 import { useUnderlayDesktop } from '@underlay/desktop/UnderlayDesktopContext';
 import { listen } from '@tauri-apps/api/event';
 import { GroundSystem, LAWN_FOOT_INSET } from './landscape/GroundSystem';
-import { benchLayout, ParkBench } from './landscape/ParkBench';
+import { ParkBench } from './landscape/ParkBench';
 import { GrassSystem } from './landscape/GrassSystem';
 import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
@@ -243,6 +243,8 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                         gardenMgr,
                         () => (physicsSystemRef.current?.getGroundTopScreenY() ?? window.innerHeight - 100)
                             + AVATAR_GROUND_SINK + LAWN_FOOT_INSET,
+                        undefined,
+                        bench,
                     );
                     vMgr.start();
                     visitorManagerRef.current = vMgr;
@@ -331,6 +333,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     profile.nickname ?? null,
                     physics,
                     gardenMgr ?? undefined,
+                    bench,
                 );
                 avatar.attach();
                 userAvatarRef.current = avatar;
@@ -395,12 +398,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     return (
         <GardenContext.Provider value={{ app, physicsSystem, platformManager, bench, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
             {children}
-            {bench && userAvatar?.getAnimations().includes('SitIdle') && (
-                <button type="button" className="garden-bench-target"
-                    aria-label={document.documentElement.lang.startsWith('en') ? 'Sit on the bench or stand up' : '在长椅坐下或起身'}
-                    onClick={() => userAvatar.toggleBench(() => benchLayout(window.innerWidth, window.innerHeight))}
-                />
-            )}
             <SeasonButton season={season} onChange={setSeason} />
             <div
                 ref={containerRef}

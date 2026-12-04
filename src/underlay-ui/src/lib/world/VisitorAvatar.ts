@@ -4,6 +4,8 @@ import { NameTag } from '../avatar/NameTag';
 import { SpeechBubbleSystem } from '../avatar/SpeechBubbleSystem';
 import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from '../avatar/InstalledAvatarView';
 import type { ActiveVisitor, AvatarActivity, VisitorPhase } from './types';
+import type { ParkBench } from '../../components/landscape/ParkBench';
+import { BenchVisit } from '../avatar/BenchVisit';
 
 const PHASE_BUBBLE: Partial<Record<VisitorPhase, string>> = {
     arriving: '👋',
@@ -18,8 +20,10 @@ export class VisitorAvatar {
     private isDestroyed = false;
     private moveTarget: { x: number; y: number } | null = null;
     private moveSpeed = 125;
-    private direction: 'L' | 'R' = 'R';
+    private direction: 'L' | 'R' | null = null;
     private walkRetryTimer: ReturnType<typeof setTimeout> | null = null;
+    private benchVisit: BenchVisit | null = null;
+    private benchAvailableAt = 0;
     onClick?: (visitor: ActiveVisitor) => void;
 
     static readonly MOVE_SPEED_MIN = 90;
@@ -69,7 +73,7 @@ export class VisitorAvatar {
         if (this.visitor.activity === activity) return;
         this.visitor.activity = activity;
         // 移动途中先保持 Walk，到达目标后再切到目标活动（避免「待机平移」）
-        if (this.moveTarget) return;
+        if (this.moveTarget || this.benchVisit) return;
         this.playIdleAction();
         if (this.visitor.phase === 'visiting') this.bubble.showForActivity(activity);
     }
@@ -83,10 +87,40 @@ export class VisitorAvatar {
     }
 
     moveTo(x: number, y: number): void {
+        this.endBenchVisit();
+        this.walkTo(x, y);
+    }
+
+    private walkTo(x: number, y: number): void {
         this.moveTarget = { x, y };
         this.moveSpeed = VisitorAvatar.MOVE_SPEED_MIN
             + Math.random() * (VisitorAvatar.MOVE_SPEED_MAX - VisitorAvatar.MOVE_SPEED_MIN);
         this.playWalk();
+    }
+
+    get usingBench(): boolean { return this.benchVisit !== null; }
+
+    tryBench(bench: ParkBench): boolean {
+        if (this.benchVisit || Date.now() < this.benchAvailableAt || !this.target.availableActions.includes('SitIdle')) return false;
+        const seat = bench.reserve(this.visitor.x);
+        if (!seat) return false;
+        this.benchVisit = new BenchVisit(seat, this.target, () => {
+            this.endBenchVisit();
+            this.playIdleAction();
+        });
+        const { x, lawnY } = seat.layout();
+        this.walkTo(x, lawnY);
+        return true;
+    }
+
+    endBenchVisit(): void {
+        if (!this.benchVisit) return;
+        this.benchVisit.release();
+        this.benchVisit = null;
+        this.benchAvailableAt = Date.now() + 24_000 + Math.random() * 16_000;
+        this.target.view.position.set(0, 0);
+        this.nameTag.setAnchor(0, -(this.target.height + AVATAR_HEAD_ROOM));
+        this.direction = null;
     }
 
     getVisitor(): ActiveVisitor { return { ...this.visitor }; }
@@ -123,7 +157,23 @@ export class VisitorAvatar {
 
     private tick = (): void => {
         if (this.isDestroyed) return;
-        this.target.update(this.app.ticker.deltaMS);
+        const deltaMS = this.app.ticker.deltaMS;
+        this.target.update(deltaMS);
+        const visit = this.benchVisit;
+        if (visit && visit.phase !== 'walking') {
+            const seat = visit.seat.layout();
+            const position = visit.position(deltaMS);
+            this.setPosition(seat.x, seat.lawnY);
+            if (this.benchVisit === visit) {
+                this.target.view.position.set(position.x - seat.x, position.y - seat.lawnY);
+                this.nameTag.setAnchor(0, this.target.view.y + this.target.view.getLocalBounds().minY - AVATAR_HEAD_ROOM);
+            }
+            return;
+        }
+        if (visit) {
+            const { x, lawnY } = visit.seat.layout();
+            this.moveTarget = { x, y: lawnY };
+        }
         if (!this.moveTarget) return;
 
         const dx = this.moveTarget.x - this.visitor.x;
@@ -131,6 +181,11 @@ export class VisitorAvatar {
         const distance = Math.hypot(dx, dy);
         if (distance < 2) {
             this.moveTarget = null;
+            if (visit) {
+                this.bubble.hide();
+                visit.arrive();
+                return;
+            }
             // 到达后恢复站立动作与目标活动的气泡
             this.playIdleAction();
             if (this.visitor.phase === 'visiting') this.bubble.showForActivity(this.visitor.activity);
@@ -151,6 +206,7 @@ export class VisitorAvatar {
     };
 
     destroy(): void {
+        this.benchVisit?.release();
         if (this.isDestroyed) return;
         this.isDestroyed = true;
         if (this.walkRetryTimer) {

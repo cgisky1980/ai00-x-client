@@ -206,16 +206,22 @@ async function makeHeadTexture(icon: string): Promise<PIXI.Texture> {
 export class AppSpineLayer {
     private readonly app: PIXI.Application;
     private readonly container: PIXI.Container;
+    private readonly behindPeople = new PIXI.Container({ label: 'app-spirit-bench-layer' });
     private readonly spirits = new Set<AppSpirit>();
 
     constructor(app: PIXI.Application) {
         this.app = app;
         this.container = new PIXI.Container();
         this.container.label = 'app-spirit-layer';
-        // 与桌宠同级（角色 10）：在花后层(9)/藤蔓(5)之上，花前层(15)之下
-        this.container.zIndex = 10;
+        this.container.zIndex = 13; // 主角 10、访客 12 在前景精灵之下
+        this.behindPeople.zIndex = 9; // 椅子 8 在精灵之后、就座人物之前
         // 不创建第二个 canvas / ticker：直接挂在现有 stage 上
-        this.app.stage.addChild(this.container);
+        this.app.stage.addChild(this.behindPeople, this.container);
+    }
+
+    setBehindPeople(spirit: AppSpirit, behind: boolean): void {
+        const parent = behind ? this.behindPeople : this.container;
+        if (spirit.root.parent !== parent) parent.addChild(spirit.root);
     }
 
     /** 是否支持（骨架资产加载成功） */
@@ -508,5 +514,6 @@ export class AppSpineLayer {
     destroyAll(): void {
         for (const spirit of [...this.spirits]) spirit.destroy();
         this.container.destroy({ children: true });
+        this.behindPeople.destroy({ children: true });
     }
 }

@@ -5,18 +5,11 @@ import type { GardenManager } from '../world/GardenManager';
 import { AvatarBehaviorController } from './AvatarBehaviorController';
 import { AVATAR_GROUND_SINK, type AvatarRenderTarget } from './InstalledAvatarView';
 import { LAWN_FOOT_INSET } from '../../components/landscape/GroundSystem';
+import type { ParkBench } from '../../components/landscape/ParkBench';
+import { BenchVisit } from './BenchVisit';
 
 /** 物理圆底半径，沿用旧桌面角色的碰撞尺度。 */
 export const AVATAR_SCALE = 0.6;
-const SIT_TRANSITION_MS = 1000;
-const SEATED_FOOT_DROP = 16;
-type Seat = { x: number; lawnY: number; seatY: number };
-type BenchVisit = {
-  phase: 'walking' | 'sitting' | 'seated' | 'standing';
-  elapsed: number;
-  targetX: number;
-  layout: () => Seat;
-};
 
 /**
  * 已安装 aa-avatar 的桌面宿主。
@@ -28,6 +21,8 @@ export class UserAvatar {
   private behaviorController: AvatarBehaviorController | null = null;
   private attached = false;
   private benchVisit: BenchVisit | null = null;
+  private benchTargetX = 0;
+  private benchCheckIn = 6500 + Math.random() * 6500;
 
   constructor(
     app: PIXI.Application,
@@ -35,6 +30,7 @@ export class UserAvatar {
     private readonly nickname: string | null = null,
     private readonly physicsSystem: PhysicsSystem | null = null,
     private readonly gardenManager: GardenManager | null = null,
+    private readonly bench?: ParkBench,
   ) {
     this.container.zIndex = 10;
     this.container.sortableChildren = true;
@@ -76,42 +72,31 @@ export class UserAvatar {
   update(deltaMS: number): void {
     this.syncPhysics();
     const visit = this.benchVisit;
-    if (visit?.phase === 'walking' && visit.targetX !== visit.layout().x) {
-      this.approachBench(visit);
-    } else if (visit && visit.phase !== 'walking') {
-      const seat = visit.layout();
-      const progress = Math.max(0, Math.min(1, visit.elapsed / SIT_TRANSITION_MS));
-      const seated = visit.phase === 'seated' ? 1 : visit.phase === 'standing' ? 1 - progress : progress;
-      const feetY = seat.lawnY + (seat.seatY + SEATED_FOOT_DROP - seat.lawnY) * seated;
-      const bounds = this.target.view.getLocalBounds();
-      this.target.view.position.set(seat.x - (bounds.x + bounds.width / 2), feetY - bounds.maxY);
-      if (visit.phase === 'sitting' || visit.phase === 'standing') {
-        visit.elapsed += deltaMS;
-        if (visit.elapsed >= SIT_TRANSITION_MS) {
-          if (visit.phase === 'sitting') {
-            visit.phase = 'seated';
-            this.playBenchAction('SitIdle', visit);
-          } else this.leaveBench();
-        }
+    if (!visit) {
+      this.benchCheckIn -= deltaMS;
+      if (this.benchCheckIn <= 0) {
+        this.benchCheckIn = 5000 + Math.random() * 5500;
+        this.maybeVisitBench();
       }
+    } else if (visit.phase === 'walking') {
+      if (this.benchTargetX !== visit.seat.layout().x) this.approachBench(visit);
+    } else {
+      const position = visit.position(deltaMS);
+      this.target.view.position.set(position.x, position.y);
     }
     this.behaviorController?.update();
     this.target.update(deltaMS);
   }
 
-  toggleBench(layout: () => Seat): void {
+  private maybeVisitBench(): void {
     const controller = this.behaviorController;
     const body = this.physicsBody;
-    if (!controller || !body || !this.target.availableActions.includes('SitIdle')) return;
-    const current = this.benchVisit;
-    if (current) {
-      if (current.phase === 'seated') {
-        current.phase = 'standing';
-        this.playBenchAction('SitMoveOutACW', current);
-      }
-      return;
-    }
-    const visit: BenchVisit = { phase: 'walking', elapsed: 0, targetX: layout().x, layout };
+    if (!controller || !body || !this.bench || !this.physicsSystem?.isOnGround(body)
+      || !this.target.availableActions.includes('SitIdle') || !['idle', 'walking'].includes(controller.getActivity())
+      || Math.random() >= (this.bench.occupied ? 0.75 : 0.42)) return;
+    const seat = this.bench.reserve(this.target.view.x);
+    if (!seat) return;
+    const visit = new BenchVisit(seat, this.target, () => this.leaveBench());
     this.benchVisit = visit;
     this.approachBench(visit);
   }
@@ -120,33 +105,20 @@ export class UserAvatar {
     const controller = this.behaviorController;
     const body = this.physicsBody;
     if (!controller || !body) return;
-    visit.targetX = visit.layout().x;
-    controller.walkToTarget(visit.targetX, () => {
+    this.benchTargetX = visit.seat.layout().x;
+    controller.walkToTarget(this.benchTargetX, () => {
       if (this.benchVisit !== visit) return;
       controller.stop();
       Matter.Body.setVelocity(body, { x: 0, y: 0 });
       Matter.Sleeping.set(body, true);
-      this.target.setDirection('F');
-      visit.phase = 'sitting';
-      this.playBenchAction('SitMoveInACW', visit);
-    });
-  }
-
-  private playBenchAction(action: string, visit: BenchVisit): void {
-    visit.elapsed = -Infinity;
-    void this.target.setAction(action).then(() => {
-      if (this.benchVisit !== visit) return;
-      visit.elapsed = 0;
-      if (action === 'SitIdle') this.target.update(0);
-    }).catch(error => {
-      console.warn('[underlay] Bench animation failed', error);
-      if (this.benchVisit === visit) this.leaveBench();
+      visit.arrive();
     });
   }
 
   private leaveBench(): void {
-    const seat = this.benchVisit?.layout();
+    const seat = this.benchVisit?.seat.layout();
     this.benchVisit = null;
+    this.benchCheckIn = 24_000 + Math.random() * 20_000;
     if (seat && this.physicsBody && this.physicsSystem) {
       const radius = this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE;
       Matter.Body.setPosition(this.physicsBody, this.physicsSystem.screenToPhysics(seat.x, seat.lawnY - radius));
@@ -191,6 +163,7 @@ export class UserAvatar {
   }
 
   destroy(): void {
+    this.benchVisit?.release();
     this.benchVisit = null;
     this.behaviorController?.destroy();
     this.behaviorController = null;
