@@ -63,10 +63,11 @@ export function findHop(x: number, y: number, width: number, platforms: readonly
 
 /** First grass top crossed by the descending feet, even on a slow frame. */
 export function crossedPlatform(x: number, y: number, nextX: number, nextY: number,
-    width: number, platforms: readonly Platform[]): Platform | undefined {
+    width: number, platforms: readonly Platform[], leavingPlatform?: string): Platform | undefined {
     if (nextY <= y) return;
     let first: Platform | undefined;
     for (const p of platforms) {
+        if (p.id === leavingPlatform) continue;
         const top = foothold(p, width);
         if (top.y < y || top.y > nextY || (first && first.y <= p.y)) continue;
         const footX = x + (nextX - x) * (top.y - y) / (nextY - y);

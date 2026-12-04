@@ -27,6 +27,7 @@ export class AppSpiritAgent {
     private useChute = false;
     private chuteOpen = false;
     private support?: Platform;
+    private leavingPlatform?: string;
     private departure?: Departure;
     private explored = false;
     private visited = new Set<string>();
@@ -117,9 +118,11 @@ export class AppSpiritAgent {
         }
         if (support) {
             const top = foothold(support, width);
-            let direction: 1 | -1 = this.x - top.left < top.right - this.x ? -1 : 1;
-            if (top.left < 48) direction = 1;
-            else if (top.right > width - 48) direction = -1;
+            const leftRoom = top.left - 12;
+            const rightRoom = width - 12 - top.right;
+            const direction: 1 | -1 = Math.min(leftRoom, rightRoom) < 64
+                ? (rightRoom > leftRoom ? 1 : -1)
+                : (Math.random() < 0.5 ? -1 : 1);
             this.departure = { kind: 'leave', direction };
             this.walk(direction === 1 ? top.right : top.left);
             return;
@@ -166,7 +169,19 @@ export class AppSpiritAgent {
         if (d?.kind === 'hop' && platforms.includes(d.hop.target)) {
             this.startFlight(d.hop.vx, d.hop.vy, false, d.hop.durationSeconds);
         } else if (d?.kind === 'leave') {
-            this.startFlight(d.direction * 140, -220, ground - this.y > 130);
+            const strength = Math.random();
+            const rise = Math.min(12 + 62 * strength, Math.max(0, this.y - 98));
+            const vy = -Math.sqrt(2 * GRAVITY * rise);
+            const drop = Math.max(0, ground - this.y);
+            const chute = drop > 130;
+            const flightTime = -vy / GRAVITY + (chute
+                ? (rise + drop) / 88
+                : Math.sqrt(2 * (rise + drop) / GRAVITY));
+            const room = d.direction > 0 ? window.innerWidth - 12 - this.x : this.x - 12;
+            const speed = Math.min(randomBetween(85, 165) + 115 * strength,
+                Math.max(0, room - 2) / Math.max(0.1, flightTime));
+            this.leavingPlatform = this.support?.id;
+            this.startFlight(d.direction * speed, vy, chute);
         } else {
             this.departure = undefined;
             this.rest(450);
@@ -193,7 +208,7 @@ export class AppSpiritAgent {
         const nextY = this.y + (this.chuteOpen ? nextVy : (this.vy + nextVy) / 2) * dt;
         const margin = Math.min(12, width / 2);
         const nextX = clamp(this.x + this.vx * dt, margin, width - margin);
-        const hit = crossedPlatform(this.x, this.y, nextX, nextY, width, platforms);
+        const hit = crossedPlatform(this.x, this.y, nextX, nextY, width, platforms, this.leavingPlatform);
         this.x = nextX;
         this.y = nextY;
         this.vy = nextVy;
@@ -212,6 +227,7 @@ export class AppSpiritAgent {
 
         if (this.chuteOpen) this.spirit.setParachute(false);
         this.chuteOpen = false;
+        this.leavingPlatform = undefined;
         this.rest(randomBetween(700, 1400));
     }
 
