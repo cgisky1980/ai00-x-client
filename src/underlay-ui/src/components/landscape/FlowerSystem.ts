@@ -1,77 +1,63 @@
 import * as PIXI from 'pixi.js';
 import { GroundSystem } from './GroundSystem';
 
-// Generate Flower SVG (White/Grayscale for tinting)
-import { meadow, meadowRandom } from './seasons';
+import { meadow, meadowRandom, type Season } from './seasons';
 
-export const generateFlowerSvg = () => {
-    return (color: string, typeIdx: number) => {
-         const random = meadowRandom(typeIdx * 419 + color.charCodeAt(2));
-         let p = '';
-         const endX = 20; // Center
-         const endY = 80; // Bottom
-         
-         // We need a stem.
-         const stemH = 17 + random() * 23; // 15-55px stem
-         const topY = endY - stemH;
-         
-         // Curve
-         const curve = (random() * 10 - 5);
-         p += `<path d='M${endX} ${endY} Q ${endX + curve * 0.5} ${endY - stemH * 0.5} ${endX + curve} ${topY}' stroke='#166534' stroke-width='2' fill='none' />`;
-         
-         const flowerX = endX + curve;
-         const flowerY = topY;
-         
-         // Flower Head
-         switch (typeIdx % 8) {
-            case 0: // Sunflower / Daisy
-                p += `<circle cx='${flowerX}' cy='${flowerY}' r='${5 + random() * 2}' fill='${color}'/>`;
-                p += `<circle cx='${flowerX}' cy='${flowerY}' r='3' fill='#fffacd'/>`;
-                break;
-            case 1: // Lavender (Stack)
-                p += `<rect x='${flowerX-2}' y='${flowerY-10}' width='4' height='15' rx='2' fill='${color}' transform='rotate(${curve * 2}, ${flowerX}, ${flowerY})'/>`;
-                break;
-            case 2: // Tulip
-                p += `<path d='M${flowerX-4},${flowerY} Q${flowerX},${flowerY+8} ${flowerX+4},${flowerY} L${flowerX},${flowerY+8} Z' fill='${color}' transform='translate(0, -5)'/>`;
-                break;
-            case 3: // Poppy
-                p += `<path d='M${flowerX-5},${flowerY} Q${flowerX},${flowerY+6} ${flowerX+5},${flowerY} Q${flowerX},${flowerY-3} ${flowerX-5},${flowerY} Z' fill='${color}'/>`;
-                p += `<circle cx='${flowerX}' cy='${flowerY+1}' r='2' fill='#3e2723'/>`;
-                break;
-            case 4: // Cattail
-                const catColor = '#5d4037';
-                p += `<rect x='${flowerX-3}' y='${flowerY-5}' width='6' height='15' rx='3' fill='${catColor}' transform='rotate(${curve}, ${flowerX}, ${flowerY})'/>`;
-                break;
-            case 5: // Bluebell
-                 p += `<path d='M${flowerX},${flowerY} Q${flowerX+4},${flowerY+3} ${flowerX+3},${flowerY+7} L${flowerX-3},${flowerY+7} Q${flowerX-4},${flowerY+3} ${flowerX},${flowerY} Z' fill='${color}' transform='rotate(160, ${flowerX}, ${flowerY})'/>`;
-                break;
-            case 6: // Allium
-                p += `<circle cx='${flowerX}' cy='${flowerY}' r='4' fill='${color}' opacity='0.7'/>`;
-                p += `<circle cx='${flowerX-2}' cy='${flowerY-2}' r='1.5' fill='${color}'/>`;
-                p += `<circle cx='${flowerX+2}' cy='${flowerY+2}' r='1.5' fill='${color}'/>`;
-                break;
-            case 7: // Coneflower
-                p += `<path d='M${flowerX},${flowerY} L${flowerX-4},${flowerY+8} M${flowerX},${flowerY} L${flowerX+4},${flowerY+8} M${flowerX},${flowerY} L${flowerX},${flowerY+9}' stroke='${color}' stroke-width='2'/>`;
-                p += `<circle cx='${flowerX}' cy='${flowerY-2}' r='3' fill='#3e2723'/>`;
-                break;
-         }
-         
-         return encodeURIComponent(`
-            <svg xmlns='http://www.w3.org/2000/svg' width='40' height='100' viewBox='0 0 40 100'>
-                ${p}
-            </svg>
-        `.trim().replace(/\n/g, '').replace(/\s+/g, ' '));
-    };
-};
+const FLOWER_WIDTH = 30;
+const FLOWER_HEIGHT = 48;
+const ROOT_Y = 46;
+const FLOWER_ROOT_X = FLOWER_WIDTH / 2;
+
+const blossoms = [
+    // Daisy, tulip, poppy, lavender.
+    '<path d="M0-8C4-9 5-4 3-2C8-4 10 2 6 4L3 4C6 9 0 11-2 6C-5 10-9 5-5 2C-10 1-7-6-3-3C-5-8-2-10 0-8Z"/><circle r="2.5" fill="#e7ab4c"/>',
+    '<path d="M-6-7-2-4 0-9 3-4 6-7Q7 2 0 4Q-7 3-6-7Z"/><path d="M0-7Q4-1 0 3" stroke="#fff" opacity=".45" fill="none"/>',
+    '<path d="M0-3C-5-10-11-4-7 1C-8 6-1 7 0 3C4 7 10 3 7-1C10-6 3-9 0-3Z"/><circle r="2" fill="#5a3632"/>',
+    '<path d="M0 2V-12" stroke="currentColor"/><ellipse cy="-12" rx="2" ry="3"/><ellipse cx="-2" cy="-8" rx="3" ry="2" transform="rotate(25 -2 -8)"/><ellipse cx="2" cy="-5" rx="3" ry="2" transform="rotate(-25 2 -5)"/><ellipse cx="-2" cy="-2" rx="3" ry="2"/>',
+    // Allium, foxglove, coneflower, cosmos.
+    '<circle r="5"/><circle cx="-4" cy="-2" r="2.8"/><circle cx="4" cy="-2" r="2.8"/><circle cy="-5" r="2.8"/><circle cx="2" cy="-2" r="1" fill="#fff" opacity=".65"/>',
+    '<path d="M0 3V-12" stroke="currentColor"/><path d="M0-11q7-4 6 3q-3 3-6-3M0-7q-8-3-7 4q4 2 7-4M0-3q8-3 7 4q-5 3-7-4Z"/>',
+    '<path d="M0 0Q-6-2-9 4Q-6 6-2 2Q-4 9-1 9L1 3Q4 10 7 7L3 2Q8 7 10 3Q6-1 0 0Z"/><ellipse cy="-1" rx="4" ry="2.6" fill="#995036"/>',
+    '<path d="M0-2Q-5-11-7-4L-3 0Q-11-1-8 5L-2 3Q-5 10 1 8L2 3Q10 9 9 3L4 1Q12-4 5-6L2-2Q1-12-2-7Z"/><circle r="2.2" fill="#d8993e"/>',
+    // Crocus, primrose, snowdrop and hellebore.
+    '<path d="M0 5C-9 2-7-6-5-8Q-1-8 0-4Q2-10 5-7Q8-2 0 5Z"/><path d="M0 1V-5" stroke="#e7ab4c"/>',
+    '<path d="M0-6Q5-10 5-4Q11-3 6 1Q8 7 2 6Q-3 10-5 4Q-11 2-7-3Q-6-7 0-6Z"/><circle r="2.4" fill="#f3cb57"/>',
+    '<path d="M0 0Q1-7 6-5L6-1" stroke="currentColor" fill="none"/><path d="M6-2Q2 0 4 5L6 3 9 6 11 3Q11-1 6-2Z"/><path d="m7 2 1 2" stroke="#8da98f"/>',
+    '<path d="M0-5Q5-8 6-2Q11 1 5 4Q5 10 0 6Q-6 9-6 3Q-12-2-5-3Q-5-9 0-5Z"/><circle r="2.3" fill="#8a9861"/>',
+];
+
+export function generateFlowerSvg(season: Season, variant: number): string {
+    const palette = meadow[season];
+    const shapes = season === 'winter' ? [10, 11] : season === 'autumn' ? [0, 2, 3, 4, 6, 7, 11] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const shape = shapes[variant % shapes.length];
+    const color = palette.flowers[variant % palette.flowers.length];
+    const rng = meadowRandom(37 + variant);
+    const stem = season === 'winter' ? '#637e62' : season === 'autumn' ? '#766a3b' : '#41694a';
+    const x = FLOWER_ROOT_X + (rng() - 0.5) * 11;
+    const y = (season === 'winter' ? 22 : 13) + rng() * 11;
+    return encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="${FLOWER_WIDTH}" height="${FLOWER_HEIGHT}" viewBox="0 0 ${FLOWER_WIDTH} ${FLOWER_HEIGHT}">
+            <path d="M${FLOWER_ROOT_X} ${ROOT_Y} Q${FLOWER_ROOT_X} ${(y + ROOT_Y) / 2} ${x} ${y}" fill="none" stroke="${stem}" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M15 40Q6 39 5 32Q13 32 15 40ZM15 36Q18 29 24 29Q23 35 15 36Z" fill="${stem}"/>
+            <g transform="translate(${x} ${y})" fill="${color}" color="${stem}">${blossoms[shape]}</g>
+        </svg>`);
+}
+
+export function createFlowerSprite(texture: PIXI.Texture): PIXI.Sprite {
+    const sprite = new PIXI.Sprite(texture);
+    sprite.anchor.set(FLOWER_ROOT_X / FLOWER_WIDTH, ROOT_Y / FLOWER_HEIGHT);
+    return sprite;
+}
+
+export function loadFlowerTextures(season: Season): Promise<PIXI.Texture[]> {
+    return Promise.all(Array.from({ length: 18 }, (_, i) =>
+        PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${generateFlowerSvg(season, i)}`)));
+}
 
 interface FlowerInstance {
     sprite: PIXI.Sprite;
-    baseX: number; // Screen X (absolute)
-    baseY: number; // Ground Y (relative to ground)
     swaySpeed: number;
     swayOffset: number;
-    height: number;
-    inFront: boolean; // true=角色前面(zIndex=15), false=角色后面(zIndex=9)
 }
 
 export class FlowerSystem {
@@ -117,80 +103,38 @@ export class FlowerSystem {
         for (const flower of this.flowers) flower.sprite.destroy();
         this.flowers = [];
 
-        const flowerColors = meadow[this.currentSeason].flowers;
-        
-        if (flowerColors.length === 0) {
-            return;
-        }
-
-        const screenW = app.screen.width;
-        const numFlowers = Math.floor(screenW / 70);
-        
-        const flowerGen = generateFlowerSvg(); 
-
-        // Pre-generate data for all flowers
-        const flowerData = [];
-        for (let i = 0; i < numFlowers; i++) {
-             const x = Math.random() * screenW;
-             
-             const type = Math.floor(Math.random() * 8);
-             const color = flowerColors[Math.floor(Math.random() * flowerColors.length)];
-             const svg = flowerGen(color, type);
-             flowerData.push({ x, type, color, svg });
-        }
-
-        // Load all textures in parallel
-        const texturePromises = flowerData.map(d => PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${d.svg}`));
-        const textures = await Promise.all(texturePromises);
-
+        const season = this.currentSeason;
+        const textures = await loadFlowerTextures(season);
         if (version !== this.spawnVersion || this.container.destroyed) return;
+        const screenW = app.screen.width;
+        const spacing = season === 'winter' ? 192 : 86;
+        const clusters = Math.max(1, Math.floor(screenW / spacing));
         const groundSurfacePoints = this.groundSystem.surfacePoints;
+        const rng = meadowRandom(12345);
 
-        // Create Sprites
-        flowerData.forEach((data, i) => {
-            const texture = textures[i];
-            const sprite = new PIXI.Sprite(texture);
-            sprite.anchor.set(0.5, 1); // Bottom Center
-            
-            // Determine Ground Y at this X
-            const xTexture = data.x % GroundSystem.STRIP_WIDTH;
-            let groundY = 25;
-            for (let j = 0; j < groundSurfacePoints.length - 1; j++) {
-                if (xTexture >= groundSurfacePoints[j].x && xTexture <= groundSurfacePoints[j+1].x) {
-                     const p0 = groundSurfacePoints[j];
-                     const p1 = groundSurfacePoints[j+1];
-                     const t = (xTexture - p0.x) / (p1.x - p0.x);
-                     groundY = p0.y + (p1.y - p0.y) * t;
-                     break;
+        for (let i = 0; i < clusters; i++) {
+            const center = (i + 0.35 + rng() * 0.3) * screenW / clusters;
+            const size = season !== 'winter' && i % 3 === 0 ? 2 : 1;
+            for (let j = 0; j < size; j++) {
+                const x = Math.min(screenW - 2, Math.max(2, center + (j - (size - 1) / 2) * (9 + rng() * 4)));
+                const sprite = createFlowerSprite(textures[(i * 5 + j * 7) % textures.length]);
+                const xTexture = x % GroundSystem.STRIP_WIDTH;
+                let groundY = GroundSystem.SURFACE_START_Y_IN_TEXTURE;
+                for (let k = 0; k < groundSurfacePoints.length - 1; k++) {
+                    const a = groundSurfacePoints[k], b = groundSurfacePoints[k + 1];
+                    if (xTexture < a.x || xTexture >= b.x) continue;
+                    const t = (xTexture - a.x) / (b.x - a.x);
+                    groundY = a.y + (b.y - a.y) * t;
+                    break;
                 }
+
+                sprite.scale.set(0.64 + rng() * 0.36);
+                sprite.position.set(x, this.groundSystem.getGroundY(app.screen.height) + groundY + 2);
+                const layer = j === 0 && i % 2 === 0 ? this.frontContainer : this.container;
+                layer.addChild(sprite);
+                this.flowers.push({ sprite, swaySpeed: 2 + rng() * 2, swayOffset: rng() * Math.PI * 2 });
             }
-            
-            // Random scale/size variation
-            const scale = 0.68 + Math.random() * 0.25;
-            sprite.scale.set(scale);
-
-            sprite.x = data.x;
-            const y = this.groundSystem.getGroundY(app.screen.height) + groundY + 17 * scale;
-            sprite.y = y;
-
-            // 随机分配到角色前面或后面
-            const inFront = Math.random() < 0.5;
-            if (inFront) {
-                this.frontContainer.addChild(sprite);
-            } else {
-                this.container.addChild(sprite);
-            }
-
-            this.flowers.push({
-                sprite,
-                baseX: data.x,
-                baseY: groundY,
-                swaySpeed: 2 + Math.random() * 2,
-                swayOffset: Math.random() * Math.PI * 2,
-                height: 80 * scale,
-                inFront
-            });
-        });
+        }
     }
 
     public update(time: number) {

@@ -1,9 +1,14 @@
 import * as PIXI from 'pixi.js';
 import { GroundSystem } from './GroundSystem';
 
-import { meadow, meadowRandom } from './seasons';
+import { meadow, meadowRandom, type Season } from './seasons';
 
-export const generateGrassSvg = (width: number, height: number, colors: string[], density: number = 1) => {
+const GRASS_ROOT_DEPTH = 5;
+const FOREGROUND_EXTRA_DEPTH = 12;
+const FRONT_BLADE_HEIGHT = 55;
+const BACK_BLADE_HEIGHT = 22;
+
+export const generateGrassSvg = (width: number, height: number, colors: string[], density: number = 1, foreground?: Season) => {
     let paths = '';
     const random = meadowRandom(width * 31 + height);
     const groups = Math.max(1, Math.round(width / 13 * density));
@@ -18,9 +23,20 @@ export const generateGrassSvg = (width: number, height: number, colors: string[]
             paths += `<path d='M${x-2} ${height} q1 ${-h/2} ${lean} ${-h} q1 ${h/2} ${4-lean} ${h}z' fill='${color}'/>`;
         }
     }
+    const textureHeight = height + (foreground ? FOREGROUND_EXTRA_DEPTH : 0);
+    const ground = foreground && meadow[foreground];
+    const cover = ground ? `
+        <defs><linearGradient id='root-cover' x2='0' y2='1'>
+            <stop stop-color='${ground.turf}'/>
+            <stop offset='.6' stop-color='${ground.shade}'/>
+            <stop offset='1' stop-color='${ground.earth}'/>
+        </linearGradient></defs>
+        <path d='M0 ${height - GRASS_ROOT_DEPTH}H${width}V${textureHeight}H0Z' fill='url(#root-cover)'/>
+    ` : '';
     return encodeURIComponent(`
-        <svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'>
+        <svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${textureHeight}' viewBox='0 0 ${width} ${textureHeight}'>
             ${paths}
+            ${cover}
         </svg>
     `.trim().replace(/\n/g, '').replace(/\s+/g, ' '));
 };
@@ -51,8 +67,8 @@ export class GrassSystem {
         const colors = meadow[season];
         const isWinter = this.currentSeason === 'winter';
         
-        const grassSvgFront = generateGrassSvg(512, 55, colors.blades, isWinter ? 0.26 : 1.15);
-        const grassSvgBack = generateGrassSvg(512, 22, [colors.shade, colors.turf], isWinter ? 0.3 : 1.3);
+        const grassSvgFront = generateGrassSvg(512, FRONT_BLADE_HEIGHT, colors.blades, isWinter ? 0.26 : 1.15, season);
+        const grassSvgBack = generateGrassSvg(512, BACK_BLADE_HEIGHT, [colors.shade, colors.turf], isWinter ? 0.3 : 1.3);
 
         const grassTextureFront = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${grassSvgFront}`);
         const grassTextureBack = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${grassSvgBack}`);
@@ -72,8 +88,8 @@ export class GrassSystem {
             this.meshBack.destroy();
         }
 
-        this.meshBack = this.createGrassMesh(app, grassTextureBack, -15, 22);
-        this.meshFront = this.createGrassMesh(app, grassTextureFront, 20, 55);
+        this.meshBack = this.createGrassMesh(app, grassTextureBack, -15, BACK_BLADE_HEIGHT);
+        this.meshFront = this.createGrassMesh(app, grassTextureFront, 20, FRONT_BLADE_HEIGHT + FOREGROUND_EXTRA_DEPTH);
 
         app.stage.addChild(this.meshBack);
         app.stage.addChild(this.meshFront);
@@ -104,11 +120,12 @@ export class GrassSystem {
     }
 
     public update(time: number, app: PIXI.Application) {
-        if (this.meshBack) this.updateGrassMesh(app, this.meshBack, time, 0.7, 3, 22);
-        if (this.meshFront) this.updateGrassMesh(app, this.meshFront, time, 1.0, 5, 55);
+        if (this.meshBack) this.updateGrassMesh(app, this.meshBack, time, 0.7, 3, BACK_BLADE_HEIGHT, GRASS_ROOT_DEPTH);
+        if (this.meshFront) this.updateGrassMesh(app, this.meshFront, time, 1.0, 5,
+            FRONT_BLADE_HEIGHT + FOREGROUND_EXTRA_DEPTH, GRASS_ROOT_DEPTH + FOREGROUND_EXTRA_DEPTH);
     }
 
-    private updateGrassMesh(app: PIXI.Application, mesh: PIXI.Mesh, time: number, speed: number, amp: number, fixedHeight: number) {
+    private updateGrassMesh(app: PIXI.Application, mesh: PIXI.Mesh, time: number, speed: number, amp: number, fixedHeight: number, depth: number) {
         const geometry = mesh.geometry;
         const verticesBuffer = geometry.getBuffer('aPosition');
         const uvsBuffer = geometry.getBuffer('aUV') || geometry.getBuffer('aTextureCoord');
@@ -144,7 +161,7 @@ export class GrassSystem {
             
             const surfaceScreenY = this.groundSystem.getGroundY(app.screen.height) + groundY;
             
-            const bottomY = surfaceScreenY + 5;
+            const bottomY = surfaceScreenY + depth;
             const topY = bottomY - fixedHeight;
             
             vertices[i * 2] = xScreen + wind;

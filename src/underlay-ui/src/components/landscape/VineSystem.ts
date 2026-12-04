@@ -3,7 +3,7 @@ import { meadow } from './seasons';
 import { Platform } from '../../lib/physics/PhysicsSystem';
 import { GRASS_ROOT, hasGrassPlatform, SOIL_TOP } from '../../lib/physics/grassPlatform';
 import { generateGrassSvg } from './GrassSystem';
-import { generateFlowerSvg } from './FlowerSystem';
+import { createFlowerSprite, loadFlowerTextures } from './FlowerSystem';
 
 // Simple seeded random number generator
 function sfc32(a: number, b: number, c: number, d: number) {
@@ -57,8 +57,7 @@ export class VineSystem {
 
     private getSeasonColors() {
         const palette = meadow[this.currentSeason];
-        return { grassColors: palette.blades, soilColor: palette.earth, flowerColors: palette.flowers,
-            hasGrass: this.currentSeason !== 'winter', hasFlowers: palette.flowers.length > 0 };
+        return { grassColors: palette.blades, hasGrass: this.currentSeason !== 'winter' };
     }
 
     public async setup(app: PIXI.Application) {
@@ -80,21 +79,7 @@ export class VineSystem {
             this.grassTexture = null;
         }
 
-        if (config.hasFlowers && config.flowerColors.length > 0) {
-            const flowerGen = generateFlowerSvg();
-            const promises: Promise<PIXI.Texture>[] = [];
-            
-            for (let i = 0; i < 16; i++) {
-                const type = i % 8;
-                const color = config.flowerColors[i % config.flowerColors.length];
-                const flowerSvg = flowerGen(color, type);
-                promises.push(PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${flowerSvg}`));
-            }
-            
-            this.flowerTextures = await Promise.all(promises);
-        } else {
-            this.flowerTextures = [];
-        }
+        this.flowerTextures = await loadFlowerTextures(this.currentSeason);
     }
 
     public update(time: number) {
@@ -266,23 +251,22 @@ export class VineSystem {
             container.addChild(grass);
         }
 
-        if (config.hasFlowers && this.flowerTextures.length > 0) {
-            const numFlowers = Math.floor(w / 78);
+        if (this.flowerTextures.length > 0) {
+            const numFlowers = Math.min(winter ? 2 : 3, Math.floor(2 * span / (winter ? 125 : 72)));
             
             for (let i = 0; i < numFlowers; i++) {
-                const flowerX = -halfW + (w / (numFlowers + 1)) * (i + 1) + (rng() * 20 - 10);
+                const flowerX = -span + (2 * span / (numFlowers + 1)) * (i + 1) + (rng() * 12 - 6);
                 
-                const texIndex = Math.floor(rng() * this.flowerTextures.length);
+                const texIndex = (Math.floor(rng() * 3) + i * 5 + Math.floor(w)) % this.flowerTextures.length;
                 const texture = this.flowerTextures[texIndex];
                 
-                const sprite = new PIXI.Sprite(texture);
-                sprite.anchor.set(0.5, 1);
+                const sprite = createFlowerSprite(texture);
                 
-                const scale = 0.48 + rng() * 0.3;
+                const scale = 0.52 + rng() * 0.32;
                 sprite.scale.set(scale);
                 
                 sprite.x = flowerX;
-                sprite.y = soilTopY + 5; 
+                sprite.y = GRASS_ROOT;
 
                 container.addChild(sprite);
                 
