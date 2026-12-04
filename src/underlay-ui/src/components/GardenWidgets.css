@@ -1,0 +1,150 @@
+.garden-widget {
+  --garden-leaf: color-mix(in oklab, var(--skin-success) 55%, var(--color-text-primary));
+  --garden-track: color-mix(in oklab, var(--garden-leaf) 12%, var(--color-bg-card));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  overflow: auto;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  user-select: none;
+}
+
+.garden-widget header,
+.garden-widget-network,
+.garden-widget-network span,
+.garden-widget-apps,
+.garden-widget-apps span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.garden-widget header {
+  color: var(--garden-leaf);
+  font-weight: 600;
+}
+
+.garden-widget svg,
+.garden-widget-apps img {
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  flex: none;
+}
+
+.garden-widget-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  margin-block: auto;
+}
+
+.garden-widget-metric {
+  padding: var(--spacing-2);
+  border-radius: var(--radius-md);
+  background: var(--garden-track);
+}
+
+.garden-widget-metric > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-xs);
+}
+
+.garden-widget strong,
+.garden-widget footer,
+.garden-widget-apps,
+.garden-widget-focus-summary b {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.garden-widget meter,
+.garden-widget .garden-widget-empty-meter {
+  display: block;
+  width: 100%;
+  height: var(--spacing-2);
+  margin-top: var(--spacing-1);
+  appearance: none;
+}
+
+.garden-widget meter::-webkit-meter-bar {
+  background: var(--color-bg-sunken);
+  border: 0;
+}
+
+.garden-widget meter::-webkit-meter-optimum-value {
+  background: var(--garden-leaf);
+}
+
+.garden-widget .garden-widget-empty-meter {
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+}
+
+.garden-widget-metric small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.garden-widget-network {
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  padding-top: var(--spacing-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.garden-widget-focus-summary {
+  display: grid;
+  gap: var(--spacing-1);
+  margin-block: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.garden-widget-focus-summary strong {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-2xl);
+  line-height: 1.15;
+}
+
+.garden-widget-apps {
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+}
+
+.garden-widget-apps span {
+  background: var(--garden-track);
+  border-radius: var(--radius-full);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.garden-widget-hours {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  height: var(--spacing-6);
+  flex: none;
+}
+
+.garden-widget-hours span {
+  display: flex;
+  align-items: end;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--garden-track);
+}
+
+.garden-widget-hours i {
+  width: 100%;
+  border-radius: inherit;
+  background: var(--garden-leaf);
+}

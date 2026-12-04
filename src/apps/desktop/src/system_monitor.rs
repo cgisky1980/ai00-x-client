@@ -6,6 +6,10 @@ use sysinfo::{CpuRefreshKind, MemoryRefreshKind, Networks, RefreshKind, System};
 use tauri::{AppHandle, Emitter};
 use tokio::time::{interval, Duration};
 
+#[cfg(target_os = "windows")]
+#[path = "system_monitor_gpu.rs"]
+mod windows_gpu;
+
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SystemStats {
@@ -54,6 +58,8 @@ pub fn spawn_system_monitor(app: AppHandle) {
 
         let mut prev_net = snapshot_networks(&networks);
         let mut tick = interval(Duration::from_secs(2));
+        #[cfg(target_os = "windows")]
+        let mut gpu_sampler = windows_gpu::Sampler::new();
         tick.tick().await; // consume first immediate tick
 
         loop {
@@ -88,6 +94,19 @@ pub fn spawn_system_monitor(app: AppHandle) {
                     .await
                     .ok()
                     .flatten();
+            #[cfg(target_os = "windows")]
+            let gpu_util = {
+                let (sampler, usage) = tokio::task::spawn_blocking(move || {
+                    let mut sampler = gpu_sampler.or_else(windows_gpu::Sampler::new);
+                    let usage = sampler.as_mut().and_then(windows_gpu::Sampler::sample);
+                    (sampler, usage)
+                })
+                .await
+                .unwrap_or_default();
+                gpu_sampler = sampler;
+                usage
+            };
+            #[cfg(not(target_os = "windows"))]
             let gpu_util = tokio::task::spawn_blocking(move || {
                 crate::vram_monitor::query_gpu_utilization(gpu_hint)
             })
