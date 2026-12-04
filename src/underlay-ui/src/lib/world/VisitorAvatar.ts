@@ -2,10 +2,12 @@
 import * as PIXI from 'pixi.js';
 import { NameTag } from '../avatar/NameTag';
 import { SpeechBubbleSystem } from '../avatar/SpeechBubbleSystem';
-import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from '../avatar/InstalledAvatarView';
+import { AVATAR_GROUND_SINK, AVATAR_HEAD_ROOM, type AvatarRenderTarget } from '../avatar/InstalledAvatarView';
+import { LAWN_FOOT_INSET } from '../../components/landscape/GroundSystem';
 import type { ActiveVisitor, AvatarActivity, VisitorPhase } from './types';
 import type { ParkBench } from '../../components/landscape/ParkBench';
 import { BenchVisit } from '../avatar/BenchVisit';
+import type { StandingSpace, StandingSpot } from './StandingSpace';
 
 const PHASE_BUBBLE: Partial<Record<VisitorPhase, string>> = {
     arriving: '👋',
@@ -24,6 +26,7 @@ export class VisitorAvatar {
     private walkRetryTimer: ReturnType<typeof setTimeout> | null = null;
     private benchVisit: BenchVisit | null = null;
     private benchAvailableAt = 0;
+    private readonly standing?: StandingSpot;
     onClick?: (visitor: ActiveVisitor) => void;
 
     static readonly MOVE_SPEED_MIN = 90;
@@ -34,8 +37,10 @@ export class VisitorAvatar {
         visitor: ActiveVisitor,
         private readonly target: AvatarRenderTarget,
         parentLayer?: PIXI.Container,
+        standingSpace?: StandingSpace,
     ) {
         this.visitor = { ...visitor };
+        this.standing = standingSpace?.track(() => this.visitor.x);
         this.container = new PIXI.Container();
         this.container.position.set(visitor.x, visitor.y);
         this.container.zIndex = 12;
@@ -44,6 +49,7 @@ export class VisitorAvatar {
         this.container.eventMode = 'static';
         this.container.sortableChildren = true;
         this.container.addChild(target.view);
+        target.alignPose(0, 0);
 
         this.nameTag = new NameTag({
             text: visitor.username,
@@ -88,7 +94,13 @@ export class VisitorAvatar {
 
     moveTo(x: number, y: number): void {
         this.endBenchVisit();
-        this.walkTo(x, y);
+        if (this.visitor.phase === 'leaving' || !this.standing) {
+            this.standing?.clear();
+            this.walkTo(x, y);
+            return;
+        }
+        const destination = this.standing.reserve(x);
+        if (destination !== undefined) this.walkTo(destination, y);
     }
 
     private walkTo(x: number, y: number): void {
@@ -104,21 +116,27 @@ export class VisitorAvatar {
         if (this.benchVisit || Date.now() < this.benchAvailableAt || !this.target.availableActions.includes('SitIdle')) return false;
         const seat = bench.reserve(this.visitor.x);
         if (!seat) return false;
+        this.standing?.clear();
         this.benchVisit = new BenchVisit(seat, this.target, () => {
             this.endBenchVisit();
-            this.playIdleAction();
+            this.moveTo(this.visitor.x, this.visitor.y);
+            if (!this.moveTarget) this.playIdleAction();
         });
         const { x, lawnY } = seat.layout();
         this.walkTo(x, lawnY);
         return true;
     }
 
-    endBenchVisit(): void {
+    private endBenchVisit(): void {
         if (!this.benchVisit) return;
+        if (this.benchVisit.phase !== 'walking') {
+            const bounds = this.target.view.getBounds();
+            this.setPosition((bounds.minX + bounds.maxX) / 2, bounds.maxY);
+        }
         this.benchVisit.release();
         this.benchVisit = null;
         this.benchAvailableAt = Date.now() + 24_000 + Math.random() * 16_000;
-        this.target.view.position.set(0, 0);
+        this.target.alignPose(0, 0);
         this.nameTag.setAnchor(0, -(this.target.height + AVATAR_HEAD_ROOM));
         this.direction = null;
     }
@@ -162,10 +180,11 @@ export class VisitorAvatar {
         const visit = this.benchVisit;
         if (visit && visit.phase !== 'walking') {
             const seat = visit.seat.layout();
-            const position = visit.position(deltaMS);
-            this.setPosition(seat.x, seat.lawnY);
+            const position = visit.position(deltaMS, seat.lawnY + AVATAR_GROUND_SINK + LAWN_FOOT_INSET);
             if (this.benchVisit === visit) {
-                this.target.view.position.set(position.x - seat.x, position.y - seat.lawnY);
+                this.setPosition(seat.x, seat.lawnY);
+                this.target.alignPose(position.x - seat.x, position.y - seat.lawnY);
+                this.container.zIndex = position.y;
                 this.nameTag.setAnchor(0, this.target.view.y + this.target.view.getLocalBounds().minY - AVATAR_HEAD_ROOM);
             }
             return;
@@ -173,6 +192,11 @@ export class VisitorAvatar {
         if (visit) {
             const { x, lawnY } = visit.seat.layout();
             this.moveTarget = { x, y: lawnY };
+        } else {
+            this.container.zIndex = this.visitor.y;
+            if (!this.moveTarget && this.visitor.phase !== 'leaving' && this.standing?.needsSpace(this.visitor.x)) {
+                this.moveTo(this.visitor.x, this.visitor.y);
+            }
         }
         if (!this.moveTarget) return;
 
@@ -183,8 +207,17 @@ export class VisitorAvatar {
             this.moveTarget = null;
             if (visit) {
                 this.bubble.hide();
-                visit.arrive();
+                const bounds = this.target.view.getBounds();
+                const x = (bounds.minX + bounds.maxX) / 2;
+                const y = bounds.maxY;
+                this.target.alignPose(x - this.visitor.x, y - this.visitor.y);
+                visit.arrive(x, y);
                 return;
+            }
+            this.standing?.clear();
+            if (this.visitor.phase !== 'leaving' && this.standing?.needsSpace(this.visitor.x)) {
+                this.moveTo(this.visitor.x, this.visitor.y);
+                if (this.moveTarget) return;
             }
             // 到达后恢复站立动作与目标活动的气泡
             this.playIdleAction();
@@ -207,6 +240,7 @@ export class VisitorAvatar {
 
     destroy(): void {
         this.benchVisit?.release();
+        this.standing?.destroy();
         if (this.isDestroyed) return;
         this.isDestroyed = true;
         if (this.walkRetryTimer) {

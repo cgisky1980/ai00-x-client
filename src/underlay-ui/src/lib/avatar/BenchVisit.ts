@@ -9,6 +9,7 @@ export class BenchVisit {
   private elapsed = 0;
   private seatedFor = 0;
   private closed = false;
+  private entry: { x: number; feetY: number } | null = null;
 
   constructor(
     readonly seat: BenchSeat,
@@ -16,21 +17,23 @@ export class BenchVisit {
     private readonly onFinish: () => void,
   ) {}
 
-  arrive(): void {
+  arrive(x: number, feetY: number): void {
     if (this.phase !== 'walking' || this.closed) return;
+    this.entry = { x, feetY };
     this.phase = 'sitting';
     this.target.setPlaybackSpeed(1);
     this.target.setDirection('F');
     this.play('SitMoveInACW');
   }
 
-  position(deltaMS: number): { x: number; y: number } {
+  position(deltaMS: number, standingFeetY: number): { x: number; y: number } {
     const { x, lawnY, seatY } = this.seat.layout();
     this.elapsed += deltaMS;
     const progress = Math.max(0, Math.min(1, this.elapsed / TRANSITION_MS));
     const seated = this.phase === 'seated' ? 1 : this.phase === 'standing' ? 1 - progress : progress;
-    const feetY = lawnY + (seatY + 22 - lawnY) * seated;
-    const bounds = this.target.view.getLocalBounds();
+    const startY = this.phase === 'sitting' ? this.entry?.feetY ?? lawnY : standingFeetY;
+    const feetY = startY + (seatY + 22 - startY) * seated;
+    const center = this.phase === 'sitting' ? (this.entry?.x ?? x) * (1 - progress) + x * progress : x;
     if (this.phase === 'sitting' && this.elapsed >= TRANSITION_MS) {
       this.phase = 'seated';
       this.seatedFor = 10_000 + Math.random() * 10_000;
@@ -42,7 +45,7 @@ export class BenchVisit {
     } else if (this.phase === 'standing' && this.elapsed >= TRANSITION_MS) {
       this.finish();
     }
-    return { x: x - (bounds.x + bounds.width / 2), y: feetY - bounds.maxY };
+    return { x: center, y: feetY };
   }
 
   release(): void {

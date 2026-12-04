@@ -6,6 +6,7 @@ import type { AvatarActivity, AvatarMood } from '../world/types'
 import { SpeechBubbleSystem } from './SpeechBubbleSystem'
 import { NameTag } from './NameTag'
 import { AVATAR_HEAD_ROOM, type AvatarRenderTarget } from './InstalledAvatarView'
+import type { StandingSpot } from '../world/StandingSpace'
 
 export type AvatarState = 'Idle' | 'Walk' | 'Run' | 'Jump' | 'Fly' | 'Roll'
 
@@ -61,6 +62,7 @@ export class AvatarBehaviorController {
     private readonly body: Matter.Body,
     private readonly gardenManager: GardenManager | null = null,
     bubbleParent?: PIXI.Container,
+    private readonly standing?: StandingSpot,
   ) {
     const parent = bubbleParent ?? target.view.parent ?? new PIXI.Container()
     this.bubble = new SpeechBubbleSystem(parent, this.target.height + 60)
@@ -119,6 +121,7 @@ export class AvatarBehaviorController {
     for (const timer of this.transitionTimers) clearTimeout(timer)
     this.transitionTimers.clear()
     this.retryPending = false
+    this.standing?.clear()
     this.stopMoving()
     this.bubble.hide()
   }
@@ -130,6 +133,10 @@ export class AvatarBehaviorController {
     this.setPlaybackSpeed(1)
     this.playIdle()
     this.scheduleNextDecision()
+  }
+
+  findStandingSpace(): void {
+    this.walkToFreeSpace(this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y).x)
   }
 
   update(): void {
@@ -174,6 +181,7 @@ export class AvatarBehaviorController {
   getMood(): AvatarMood { return this.currentMood }
 
   walkToTarget(targetX: number, onArrived?: () => void): void {
+    this.standing?.clear()
     this.isExternalWalkPending = true
     this.onArrivedCallback = onArrived ?? null
     this.walkTo(targetX)
@@ -209,6 +217,8 @@ export class AvatarBehaviorController {
       this.currentActivity === 'returning'
     ) return
     if (this.activityEndsAt > 0 && Date.now() < this.activityEndsAt) return
+    const x = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y).x
+    if (this.walkTargetX !== null && this.standing?.needsSpace(x)) return
     void this.executeAction(this.chooseAction())
   }
 
@@ -230,9 +240,8 @@ export class AvatarBehaviorController {
         {
           const screenPos = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y)
           const distance = Math.abs(action.targetX - screenPos.x)
-          this.walkTo(action.targetX, distance > 700)
+          this.walkToFreeSpace(action.targetX, distance > 700)
         }
-        await this.setActivity('walking', 'neutral')
         break
       case 'idle':
         this.stopMoving()
@@ -284,6 +293,14 @@ export class AvatarBehaviorController {
     this.setState(run ? 'Run' : 'Walk')
   }
 
+  private walkToFreeSpace(x: number, run = false): boolean {
+    const target = this.standing ? this.standing.reserve(x) : x
+    if (target === undefined) return false
+    this.walkTo(target, run)
+    if (this.currentActivity !== 'walking') void this.setActivity('walking', 'neutral')
+    return true
+  }
+
   private doJump(): void {
     if (!this.physicsSystem.isOnGround(this.body)) return
     Matter.Sleeping.set(this.body, false)
@@ -300,11 +317,17 @@ export class AvatarBehaviorController {
   }
 
   private stopMoving(): void {
+    this.standing?.clear()
     this.walkTargetX = null
     Matter.Body.setVelocity(this.body, { x: 0, y: this.body.velocity.y })
   }
 
   private updatePhysics(): void {
+    const x = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y).x
+    if (!this.isExternalWalkPending && this.walkTargetX === null &&
+        this.standing?.needsSpace(x) && this.physicsSystem.isOnGround(this.body)) {
+      this.walkToFreeSpace(x)
+    }
     if (
       this.currentActivity === 'resting' || this.currentActivity === 'reading' ||
       this.currentActivity === 'playing' || this.currentActivity === 'chatting' ||
@@ -325,6 +348,9 @@ export class AvatarBehaviorController {
       const screenPos = this.physicsSystem.physicsToScreen(this.body.position.x, this.body.position.y)
       const dx = this.walkTargetX - screenPos.x
       if (Math.abs(dx) < 12) {
+        if (!this.isExternalWalkPending && this.standing?.needsSpace(screenPos.x) &&
+            this.walkToFreeSpace(this.walkTargetX)) return
+        this.standing?.clear()
         this.stopMoving()
         this.setState('Idle')
         this.isExternalWalkPending = false
@@ -557,6 +583,7 @@ export class AvatarBehaviorController {
   }
 
   destroy(): void {
+    this.standing?.destroy()
     this.stop()
     this.bubble.destroy()
     this.nameTag?.destroy()

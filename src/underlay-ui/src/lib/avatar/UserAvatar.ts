@@ -7,6 +7,7 @@ import { AVATAR_GROUND_SINK, type AvatarRenderTarget } from './InstalledAvatarVi
 import { LAWN_FOOT_INSET } from '../../components/landscape/GroundSystem';
 import type { ParkBench } from '../../components/landscape/ParkBench';
 import { BenchVisit } from './BenchVisit';
+import type { StandingSpace, StandingSpot } from '../world/StandingSpace';
 
 /** 物理圆底半径，沿用旧桌面角色的碰撞尺度。 */
 export const AVATAR_SCALE = 0.6;
@@ -23,6 +24,7 @@ export class UserAvatar {
   private benchVisit: BenchVisit | null = null;
   private benchTargetX = 0;
   private benchCheckIn = 6500 + Math.random() * 6500;
+  private readonly standing?: StandingSpot;
 
   constructor(
     app: PIXI.Application,
@@ -31,11 +33,16 @@ export class UserAvatar {
     private readonly physicsSystem: PhysicsSystem | null = null,
     private readonly gardenManager: GardenManager | null = null,
     private readonly bench?: ParkBench,
+    people?: PIXI.Container,
+    standingSpace?: StandingSpace,
   ) {
     this.container.zIndex = 10;
     this.container.sortableChildren = true;
     this.container.addChild(target.view);
-    app.stage.addChild(this.container);
+    (people ?? app.stage).addChild(this.container);
+    this.standing = standingSpace?.track(() => this.physicsBody && this.physicsSystem
+      ? this.physicsSystem.physicsToScreen(this.physicsBody.position.x, this.physicsBody.position.y).x
+      : this.target.view.x);
   }
 
   /** 接入物理与行为。没有 PhysicsSystem 时仅放置角色。 */
@@ -63,6 +70,7 @@ export class UserAvatar {
       this.physicsBody,
       this.gardenManager ?? undefined,
       this.container,
+      this.standing,
     );
     if (this.nickname) this.behaviorController.setNickname(this.nickname);
     void this.behaviorController.start();
@@ -70,8 +78,9 @@ export class UserAvatar {
 
   /** 由花园唯一 host ticker 调用；renderer 不再自行 render 整个场景。 */
   update(deltaMS: number): void {
-    this.syncPhysics();
+    this.target.update(deltaMS);
     const visit = this.benchVisit;
+    if (!visit || visit.phase === 'walking') this.syncPhysics();
     if (!visit) {
       this.benchCheckIn -= deltaMS;
       if (this.benchCheckIn <= 0) {
@@ -81,11 +90,11 @@ export class UserAvatar {
     } else if (visit.phase === 'walking') {
       if (this.benchTargetX !== visit.seat.layout().x) this.approachBench(visit);
     } else {
-      const position = visit.position(deltaMS);
-      this.target.view.position.set(position.x, position.y);
+      const position = visit.position(deltaMS, visit.seat.layout().lawnY + AVATAR_GROUND_SINK + LAWN_FOOT_INSET);
+      this.target.alignPose(position.x, position.y);
+      this.container.zIndex = position.y;
     }
     this.behaviorController?.update();
-    this.target.update(deltaMS);
   }
 
   private maybeVisitBench(): void {
@@ -111,7 +120,10 @@ export class UserAvatar {
       controller.stop();
       Matter.Body.setVelocity(body, { x: 0, y: 0 });
       Matter.Sleeping.set(body, true);
-      visit.arrive();
+      const bounds = this.target.view.getBounds();
+      const x = (bounds.minX + bounds.maxX) / 2;
+      this.target.alignPose(x, bounds.maxY);
+      visit.arrive(x, bounds.maxY);
     });
   }
 
@@ -125,6 +137,7 @@ export class UserAvatar {
       Matter.Sleeping.set(this.physicsBody, false);
     }
     this.behaviorController?.resumeAfterBench();
+    this.behaviorController?.findStandingSpace();
   }
 
   private syncPhysics(): void {
@@ -133,16 +146,17 @@ export class UserAvatar {
       this.physicsBody.position.x,
       this.physicsBody.position.y,
     );
-    this.target.view.x = position.x;
     // target.view 的原点就是脚底；再下沉几像素抵消美术鞋底与包围盒底边的视觉间隙。
     const footY = position.y + (this.physicsBody.circleRadius ?? 40 * AVATAR_SCALE);
     const lawnGap = this.physicsSystem.getGroundTopScreenY() - footY;
     const lawnInset = Math.max(0, LAWN_FOOT_INSET - Math.max(0, lawnGap));
-    this.target.view.y = footY + AVATAR_GROUND_SINK + lawnInset;
+    const plantedY = footY + AVATAR_GROUND_SINK + lawnInset;
+    this.target.alignPose(position.x, plantedY);
+    this.container.zIndex = plantedY;
   }
 
   setPosition(x: number, y: number): void {
-    this.target.view.position.set(x, y);
+    this.target.alignPose(x, y);
   }
 
   /** 整体缩放桌面角色，不改变安装内容的朝向或内部相机。 */
@@ -163,6 +177,7 @@ export class UserAvatar {
   }
 
   destroy(): void {
+    this.standing?.destroy();
     this.benchVisit?.release();
     this.benchVisit = null;
     this.behaviorController?.destroy();

@@ -19,6 +19,7 @@ import { getGardenApi } from '../lib/api/gardenApi';
 import { openUnderlayProfileAvatar } from '../lib/avatar/avatarHostService';
 import { AVATAR_GROUND_SINK, InstalledAvatarView } from '../lib/avatar/InstalledAvatarView';
 import { withBenchActions } from '../lib/avatar/benchActions';
+import { StandingSpace } from '../lib/world/StandingSpace';
 
 interface GardenContextType {
     app: PIXI.Application | null;
@@ -189,6 +190,9 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             bench.resize(app.screen.width, app.screen.height);
             app.stage.addChild(bench.view);
             setBench(bench);
+            const standingSpace = new StandingSpace(() => bench.standingClearance);
+            const people = new PIXI.Container({ label: 'garden-people', sortableChildren: true, zIndex: 10 });
+            app.stage.addChild(people);
 
             const grassSystem = new GrassSystem(groundSystem);
             await grassSystem.setup(app);
@@ -243,8 +247,9 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                         gardenMgr,
                         () => (physicsSystemRef.current?.getGroundTopScreenY() ?? window.innerHeight - 100)
                             + AVATAR_GROUND_SINK + LAWN_FOOT_INSET,
-                        undefined,
+                        people,
                         bench,
+                        standingSpace,
                     );
                     vMgr.start();
                     visitorManagerRef.current = vMgr;
@@ -334,6 +339,8 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     physics,
                     gardenMgr ?? undefined,
                     bench,
+                    people,
+                    standingSpace,
                 );
                 avatar.attach();
                 userAvatarRef.current = avatar;

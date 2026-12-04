@@ -30,6 +30,7 @@ export interface AvatarRenderTarget {
   setAction(action: string, loop?: boolean): Promise<void>;
   /** 动画播放速率（1 = 作者速度），用于让步态匹配移动速度 */
   setPlaybackSpeed(speed: number): void;
+  alignPose(centerX: number, feetY: number): void;
   update(deltaMS: number): void;
   destroy(): void;
 }
@@ -45,6 +46,7 @@ export class InstalledAvatarView implements AvatarRenderTarget {
   height = UNDERLAY_AVATAR_HEIGHT;
 
   private readonly root: PIXI.Container;
+  private poseAlignment: { centerX: number; feetY: number } | null = null;
 
   private constructor(
     private readonly session: InstalledAvatarSession,
@@ -56,6 +58,7 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     if (!root) throw new Error('Avatar renderer did not expose a scene root');
     this.root = root;
     this.view.addChild(root);
+    this.view.onRender = this.applyPoseAlignment;
     this.relayout();
     this.availableActions = [...new Set((session.dataset.animation.actions ?? []).map(action => action.name))];
     if (!this.availableActions.includes('Idle')) throw new Error('Installed avatar graph is missing the Idle action family');
@@ -145,6 +148,22 @@ export class InstalledAvatarView implements AvatarRenderTarget {
     if (this.destroyed) return;
     this.session.renderer.setSpeed(speed);
   }
+
+  alignPose(centerX: number, feetY: number): void {
+    this.poseAlignment = { centerX, feetY };
+    this.applyPoseAlignment();
+  }
+
+  // Action rebuilds can render immediately between host ticks.
+  private applyPoseAlignment = (): void => {
+    const align = this.poseAlignment;
+    if (!align) return;
+    const bounds = this.view.getLocalBounds();
+    this.view.position.set(
+      align.centerX - (bounds.minX + bounds.maxX) / 2,
+      align.feetY - bounds.maxY,
+    );
+  };
 
   update(deltaMS: number): void {
     if (this.destroyed) return;

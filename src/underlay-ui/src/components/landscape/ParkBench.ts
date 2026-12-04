@@ -39,6 +39,11 @@ export class ParkBench {
         return this.seats.some(Boolean);
     }
 
+    get standingClearance(): { left: number; right: number } {
+        const half = HALF_SEAT + 51;
+        return { left: this.view.x - half, right: this.view.x + half };
+    }
+
     reserve(fromX: number): BenchSeat | undefined {
         const preferred = fromX < this.view.x ? 0 : 1;
         const index = this.seats[preferred] ? 1 - preferred : preferred;

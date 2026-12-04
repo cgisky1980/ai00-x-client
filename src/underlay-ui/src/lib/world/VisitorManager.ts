@@ -21,6 +21,7 @@ import { openNeighborAvatar } from '../avatar/avatarHostService';
 import { InstalledAvatarView } from '../avatar/InstalledAvatarView';
 import { withBenchActions } from '../avatar/benchActions';
 import type { ParkBench } from '../../components/landscape/ParkBench';
+import type { StandingSpace } from './StandingSpace';
 
 /** 最大并发访客数 */
 const MAX_CONCURRENT_VISITORS = 3;
@@ -89,13 +90,14 @@ export class VisitorManager {
         getGroundY: () => number = () => window.innerHeight - 100,
         parentLayer?: PIXI.Container,
         private readonly bench?: ParkBench,
+        private readonly standingSpace?: StandingSpace,
     ) {
         this.app = app;
         this.gardenManager = gardenManager;
         this.getGroundY = getGroundY;
         this.layer = parentLayer ?? new PIXI.Container();
-        this.layer.zIndex = 12;
         if (!parentLayer) {
+            this.layer.zIndex = 12;
             this.app.stage.addChild(this.layer);
         }
         // 初始化本地 NPC 可用 memberId 列表（1001-2000，共 1000 个确定性 NPC）
@@ -253,7 +255,7 @@ export class VisitorManager {
             return;
         }
 
-        const avatar = new VisitorAvatar(this.app, visitor, view, this.layer);
+        const avatar = new VisitorAvatar(this.app, visitor, view, this.layer, this.standingSpace);
         avatar.onClick = (v) => this.handleVisitorClick(v.instanceId);
         this.onVisitorArrived?.(visitor);
 
