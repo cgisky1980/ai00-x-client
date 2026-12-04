@@ -61,7 +61,7 @@
     "models:sync": "uv run scripts/sync-models.py",
     "models:sync:dry": "uv run scripts/sync-models.py --dry-run",
     "preview:profile": "node src/web-ui/scripts/gen-profile-preview.mjs",
-    "stage:avatar": "pnpm run avatar:stage --silent && pnpm --dir packages/aa-avatar-packs run apply:actions --silent"
+    "stage:avatar": "node scripts/copy-avatar-bootstrap.mjs --verify"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.10.0",
