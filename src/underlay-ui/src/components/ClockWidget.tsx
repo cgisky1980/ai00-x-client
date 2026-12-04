@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Sprout } from "lucide-react";
+import { AppWindow, Sprout } from "lucide-react";
 import { useGardenWidgetLanguage } from "./useGardenWidgetLanguage";
 import "./GardenWidgets.css";
 import {
@@ -55,21 +55,27 @@ export function ClockWidget() {
       <div className="garden-widget-focus-summary">
         <strong>{formatDuration(total)}</strong>
         <div className="garden-widget-focus-longest">
-          <span>{zh ? "最长连续" : "Longest stretch"}</span>
+          <span>{zh ? "最长" : "Longest"}</span>
           <b>{daySummary ? formatDuration(longest) : "—"}</b>
         </div>
       </div>
-      {total > 0 && topApps.length > 0 && <div className="garden-widget-focus-section">
-        <div className="garden-widget-focus-label">{zh ? "应用占比" : "App share"}</div>
-        <div className="garden-widget-apps">
-        {topApps.slice(0, 3).map((app, index) => (
-          <span key={index} title={app.display_name || app.process_name}>
-            <span className="garden-widget-app-name">{app.display_name || app.process_name}</span>
-            {Math.round(100 * app.total_secs / total)}%
-          </span>
-        ))}
-        </div>
-      </div>}
+      {total > 0 && topApps.length > 0 && (
+        <ul className="garden-widget-apps" aria-label={zh ? "应用占比" : "App share"}>
+          {topApps.slice(0, 3).map((app, index) => {
+            const name = app.display_name || app.process_name;
+            const share = Math.round(100 * app.total_secs / total);
+            const details = `${name} · ${formatDuration(app.total_secs)} · ${share}%`;
+
+            return (
+              <li key={index} title={details}>
+                {app.icon ? <img src={app.icon} alt={details} /> : (
+                  <AppWindow role="img" aria-label={details} />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <footer className="garden-widget-focus-section">
         <div className="garden-widget-focus-label">{zh ? "每小时活跃" : "Activity by hour"}</div>
         <div className="garden-widget-hours">

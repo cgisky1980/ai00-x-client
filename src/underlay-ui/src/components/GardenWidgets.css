@@ -42,9 +42,7 @@
 
 .garden-widget header,
 .garden-widget-network,
-.garden-widget-network span,
-.garden-widget-apps,
-.garden-widget-apps > span {
+.garden-widget-network span {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -88,7 +86,6 @@
 
 .garden-widget strong,
 .garden-widget footer,
-.garden-widget-apps,
 .garden-widget-focus-summary b {
   font-family: var(--font-family-mono);
   font-variant-numeric: tabular-nums;
@@ -149,7 +146,7 @@
 
 .garden-widget-focus-summary strong {
   color: var(--garden-widget-text);
-  font-size: calc(var(--font-size-2xl) * 1.4);
+  font-size: var(--font-size-5xl);
   letter-spacing: -.05em;
   line-height: 1;
 }
@@ -158,6 +155,10 @@
 .garden-widget-focus-section {
   display: grid;
   gap: var(--spacing-1);
+}
+
+.garden-widget-focus-longest {
+  text-align: center;
 }
 
 .garden-widget-focus-longest b {
@@ -172,27 +173,20 @@
 }
 
 .garden-widget-apps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-1);
-  font-size: var(--font-size-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.garden-widget-apps > span {
-  min-width: 0;
-  max-width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-1);
-  border-top: 1px solid var(--garden-widget-rail, var(--border-subtle));
-  padding-top: var(--spacing-1);
-}
-
-.garden-widget-app-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-family-sans);
+.garden-widget-apps img,
+.garden-widget-apps svg {
+  display: block;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+  object-fit: contain;
 }
 
 .garden-widget-hour-labels {
