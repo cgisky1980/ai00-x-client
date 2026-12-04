@@ -166,6 +166,7 @@ export function ItemWrapper({
 
   return (
     <div
+      data-widget-color={customRgb ? color : undefined}
       data-ink-on-light={customRgb && readableInk(customRgb, alpha, 255)}
       data-ink-on-dark={customRgb && readableInk(customRgb, alpha, 0)}
       className={cn(
