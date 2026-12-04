@@ -163,7 +163,9 @@ export function ItemWrapper({
     ? "light"
     : customRgb && readableInk(customRgb)
   const widgetTextColor = customRgb && className?.split(" ").includes("garden-widget-surface")
-    ? `color-mix(in oklab, ${color} ${ink === "light" ? 28 : 32}%, ${ink === "light" ? "white" : "black"})`
+    ? ink === "light"
+      ? `oklch(from ${color} 0.89 c h)`
+      : `oklch(from ${color} 0.37 calc(c * 1.3) h)`
     : undefined
 
   return (
