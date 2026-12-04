@@ -8,27 +8,25 @@
 }
 
 .garden-widget-surface[data-widget-ink='dark'] {
-  --garden-widget-polarity: black;
   --garden-widget-scrim: rgb(255 255 255 / 35%);
 }
 
 .garden-widget-surface[data-widget-ink='light'] {
-  --garden-widget-polarity: white;
   --garden-widget-scrim: rgb(0 0 0 / 45%);
 }
 
 .garden-widget-surface[data-widget-ink] {
   background-image: linear-gradient(var(--garden-widget-scrim), var(--garden-widget-scrim));
-  --garden-widget-ink: var(--garden-widget-polarity);
-  --garden-widget-fill: color-mix(in oklab, var(--garden-widget-polarity) 78%, transparent);
-  --garden-widget-panel: color-mix(in oklab, var(--garden-widget-polarity) 16%, transparent);
-  --garden-widget-rail: color-mix(in oklab, var(--garden-widget-polarity) 24%, transparent);
+  --garden-widget-ink: currentColor;
+  --garden-widget-fill: color-mix(in oklab, currentColor 82%, transparent);
+  --garden-widget-panel: color-mix(in oklab, currentColor 16%, transparent);
+  --garden-widget-rail: color-mix(in oklab, currentColor 24%, transparent);
 }
 
 .garden-widget {
   --garden-leaf: var(--garden-widget-fill, color-mix(in oklab, var(--skin-success) 55%, var(--color-text-primary)));
-  --garden-widget-text: var(--garden-widget-ink, var(--garden-widget-polarity, var(--color-text-primary)));
-  --garden-widget-secondary: var(--garden-widget-ink, var(--garden-widget-polarity, var(--color-text-secondary)));
+  --garden-widget-text: var(--garden-widget-ink, var(--color-text-primary));
+  --garden-widget-secondary: var(--garden-widget-ink, var(--color-text-secondary));
   --garden-track: var(--garden-widget-panel, color-mix(in oklab, var(--garden-leaf) 12%, var(--color-bg-card)));
   display: flex;
   flex-direction: column;
