@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { AppWindow, Sprout } from "lucide-react";
+import { TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from "@ai00-x/design-system/react";
 import { useGardenWidgetLanguage } from "./useGardenWidgetLanguage";
 import "./GardenWidgets.css";
 import {
@@ -60,21 +61,33 @@ export function ClockWidget() {
         </div>
       </div>
       {total > 0 && topApps.length > 0 && (
-        <ul className="garden-widget-apps" aria-label={zh ? "应用占比" : "App share"}>
-          {topApps.slice(0, 3).map((app, index) => {
-            const name = app.display_name || app.process_name;
-            const share = Math.round(100 * app.total_secs / total);
-            const details = `${name} · ${formatDuration(app.total_secs)} · ${share}%`;
+        <TooltipProvider delayDuration={200}>
+          <ul className="garden-widget-apps" aria-label={zh ? "应用占比" : "App share"}>
+            {topApps.slice(0, 5).map((app, index) => {
+              const name = app.display_name || app.process_name;
+              const share = Math.round(100 * app.total_secs / total);
 
-            return (
-              <li key={index} title={details}>
-                {app.icon ? <img src={app.icon} alt={details} /> : (
-                  <AppWindow role="img" aria-label={details} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+              return (
+                <li key={index}>
+                  <TooltipRoot>
+                    <TooltipTrigger asChild>
+                      <span className="garden-widget-app-icon" tabIndex={0} role="img" aria-label={name}>
+                        {app.icon ? <img src={app.icon} alt="" /> : <AppWindow aria-hidden="true" />}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent className="garden-widget-app-tooltip" side="top">
+                      <div className="garden-widget-app-tooltip-name">{name}</div>
+                      <div className="garden-widget-app-tooltip-stats">
+                        <span>{formatDuration(app.total_secs)}</span>
+                        <span>{share}%</span>
+                      </div>
+                    </TooltipContent>
+                  </TooltipRoot>
+                </li>
+              );
+            })}
+          </ul>
+        </TooltipProvider>
       )}
       <footer className="garden-widget-focus-section">
         <div className="garden-widget-focus-label">{zh ? "每小时活跃" : "Activity by hour"}</div>
