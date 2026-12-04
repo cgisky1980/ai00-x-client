@@ -54,6 +54,14 @@
     stroke-linejoin: round;
 }
 
+.garden-character-corners {
+    stroke-width: 10;
+}
+
+.garden-character-short-rays {
+    stroke-width: 3;
+}
+
 .garden-character-face {
     fill: color-mix(in oklab, var(--garden-pearl) 70%, var(--garden-character-color));
 }

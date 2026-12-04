@@ -116,14 +116,17 @@ export function CelestialLayer() {
                 {isDay ? (
                     <svg viewBox="0 0 100 100" aria-hidden="true">
                         <g className="garden-character-outline">
-                            <path className="garden-character-shadow garden-character-rays" d="M50 3 61 19 79 13 81 32 97 41 88 55 95 72 76 76 70 94 53 86 37 96 29 79 10 78 15 60 3 47 19 36 19 17 38 21Z" />
+                            <g className="garden-character-rays" fill="none">
+                                <path className="garden-character-corners" d="M19 19 31 31m38 0 12-12M19 81l12-12m38 0 12 12" />
+                                <path className="garden-character-short-rays" d="M50 5v7m0 76v7M5 50h7m76 0h7" />
+                            </g>
                             <circle className="garden-character-face" cx="50" cy="50" r="32" />
                         </g>
                         <path className="garden-character-shadow" d="M22 60c14 16 43 20 58-5a31 31 0 0 1-58 5Z" />
                         <path className="garden-character-glint" d="M28 39q5-10 15-13m4-1h3" />
                         <g className="garden-character-eyes">
-                            <ellipse className="garden-character-ink" cx="39" cy="48" rx="5" ry="7" />
-                            <ellipse className="garden-character-ink" cx="62" cy="48" rx="5" ry="7" />
+                            <circle className="garden-character-ink" cx="39" cy="48" r="5" />
+                            <circle className="garden-character-ink" cx="62" cy="48" r="5" />
                             <path className="garden-character-glint" d="M38 46h.1m23 0h.1" />
                         </g>
                         <path className="garden-character-blush" d="M29 58h7m29 0h7" />
@@ -131,6 +134,8 @@ export function CelestialLayer() {
                     </svg>
                 ) : (
                     <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <path className="garden-character-outline garden-character-corners" fill="none"
+                            d="M17 20 27 30M16 81l13-12m35 5 12 11" />
                         <path className="garden-character-outline garden-character-face" d="M61 8C35 4 14 21 11 45 7 72 27 93 53 92c17-1 29-11 36-25-18 7-35 1-42-11-9-16-4-35 14-48Z" />
                         <path className="garden-character-shadow" d="M13 57c10 19 45 39 73 13-19 33-63 27-73-13Z" />
                         <path className="garden-character-glint" d="M20 39q6-15 19-20m5-2 4-1" />
