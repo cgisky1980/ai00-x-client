@@ -127,13 +127,26 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+.garden-widget--focus {
+  box-sizing: border-box;
+  justify-content: space-between;
+  gap: var(--spacing-1);
+  padding: var(--spacing-3);
+  line-height: 1.2;
+}
+
+.garden-widget--focus header {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+  font-size: var(--font-size-sm);
+}
+
 .garden-widget-focus-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: var(--spacing-2);
-  margin-block: auto;
   color: var(--garden-widget-secondary);
   font-size: var(--font-size-xs);
 }
@@ -163,20 +176,23 @@
 }
 
 .garden-widget-apps {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-1);
   font-size: var(--font-size-xs);
 }
 
 .garden-widget-apps > span {
   min-width: 0;
   max-width: 100%;
-  background: var(--garden-track);
-  border-radius: var(--radius-full);
-  padding: var(--spacing-1) var(--spacing-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-1);
+  border-top: 1px solid var(--garden-widget-rail, var(--border-subtle));
+  padding-top: var(--spacing-1);
 }
 
 .garden-widget-app-name {
-  max-width: 7ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

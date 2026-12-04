@@ -63,7 +63,6 @@ export function ClockWidget() {
         <div className="garden-widget-apps">
         {topApps.slice(0, 3).map((app, index) => (
           <span key={index} title={app.display_name || app.process_name}>
-            {app.icon && <img src={app.icon} alt="" />}
             <span className="garden-widget-app-name">{app.display_name || app.process_name}</span>
             {Math.round(100 * app.total_secs / total)}%
           </span>
