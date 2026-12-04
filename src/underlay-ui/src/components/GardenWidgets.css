@@ -2,8 +2,20 @@
   background-color: var(--color-bg-card);
 }
 
+:root:not([data-theme-type='light']) .garden-widget-surface[data-ink-on-dark='dark'],
+[data-theme-type='light'] .garden-widget-surface[data-ink-on-light='dark'] {
+  --garden-widget-ink: black;
+}
+
+:root:not([data-theme-type='light']) .garden-widget-surface[data-ink-on-dark='light'],
+[data-theme-type='light'] .garden-widget-surface[data-ink-on-light='light'] {
+  --garden-widget-ink: white;
+}
+
 .garden-widget {
-  --garden-leaf: color-mix(in oklab, var(--skin-success) 55%, var(--color-text-primary));
+  --garden-leaf: var(--garden-widget-ink, color-mix(in oklab, var(--skin-success) 55%, var(--color-text-primary)));
+  --garden-widget-text: var(--garden-widget-ink, var(--color-text-primary));
+  --garden-widget-secondary: var(--garden-widget-ink, var(--color-text-secondary));
   --garden-track: color-mix(in oklab, var(--garden-leaf) 12%, var(--color-bg-card));
   display: flex;
   flex-direction: column;
@@ -12,7 +24,7 @@
   gap: var(--spacing-3);
   padding: var(--spacing-4);
   overflow: auto;
-  color: var(--color-text-primary);
+  color: var(--garden-widget-text);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   user-select: none;
@@ -93,13 +105,13 @@
 }
 
 .garden-widget-metric small {
-  color: var(--color-text-secondary);
+  color: var(--garden-widget-secondary);
   font-size: var(--font-size-xs);
 }
 
 .garden-widget-network {
   justify-content: space-between;
-  color: var(--color-text-secondary);
+  color: var(--garden-widget-secondary);
   font-size: var(--font-size-xs);
   padding-top: var(--spacing-2);
   border-top: 1px solid var(--border-subtle);
@@ -109,12 +121,12 @@
   display: grid;
   gap: var(--spacing-1);
   margin-block: auto;
-  color: var(--color-text-secondary);
+  color: var(--garden-widget-secondary);
   font-size: var(--font-size-xs);
 }
 
 .garden-widget-focus-summary strong {
-  color: var(--color-text-primary);
+  color: var(--garden-widget-text);
   font-size: var(--font-size-2xl);
   line-height: 1.15;
 }

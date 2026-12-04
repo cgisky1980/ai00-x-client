@@ -28,14 +28,22 @@ const PANEL_WIDTH = 200
 const PANEL_HEIGHT_ESTIMATE = 130 // 12 色面板 + 滑块 + 清除按钮
 
 /** hex (#rrggbb) → rgba(r,g,b,a) */
-function hexToRgba(hex: string, alpha: number): string | undefined {
+function hexToRgb(hex: string) {
   if (!hex) return undefined
   const m = /^#([0-9a-f]{6})$/i.exec(hex)
   if (!m) return undefined
   const r = parseInt(m[1].slice(0, 2), 16)
   const g = parseInt(m[1].slice(2, 4), 16)
   const b = parseInt(m[1].slice(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  return [r, g, b]
+}
+
+function readableInk(rgb: number[], opacity: number, backdrop: number) {
+  const [r, g, b] = rgb.map(channel => {
+    const value = (channel * opacity + backdrop * (1 - opacity)) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > Math.sqrt(0.0525) - 0.05 ? "dark" : "light"
 }
 
 interface ItemWrapperProps {
@@ -126,8 +134,8 @@ export function ItemWrapper({
     const hex = color !== undefined ? color : (fallbackColor && fallbackColor !== "" ? fallbackColor : undefined)
     if (!hex) return undefined
     if (opacity !== undefined && opacity >= 0 && opacity <= 100) {
-      const rgba = hexToRgba(hex, opacity / 100)
-      return rgba || hex
+      const rgb = hexToRgb(hex)
+      return rgb ? `rgba(${rgb.join(", ")}, ${opacity / 100})` : hex
     }
     return hex
   })()
@@ -153,9 +161,13 @@ export function ItemWrapper({
 
   // 当前用于滑块显示的 opacity 值
   const sliderValue = opacity ?? OPACITY_DEFAULT
+  const customRgb = color ? hexToRgb(color) : undefined
+  const alpha = opacity !== undefined && opacity >= 0 && opacity <= 100 ? opacity / 100 : 1
 
   return (
     <div
+      data-ink-on-light={customRgb && readableInk(customRgb, alpha, 255)}
+      data-ink-on-dark={customRgb && readableInk(customRgb, alpha, 0)}
       className={cn(
         "w-full h-full relative group overflow-hidden rounded-xl",
         className
