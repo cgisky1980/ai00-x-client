@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow, primaryMonitor } from '@tauri-apps/api/window';
 import { celestialPosition, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
 import { GroundSystem } from './GroundSystem';
+import { CelestialWeather } from './CelestialWeather';
 import './CelestialLayer.css';
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
@@ -14,9 +15,43 @@ const clockFormat = new Intl.DateTimeFormat('en-US', {
 
 export function CelestialLayer() {
     const [now, setNow] = useState(() => new Date());
+    const bodyRef = useRef<HTMLDivElement>(null);
+    const [showWeather, setShowWeather] = useState(false);
     const [primaryBounds, setPrimaryBounds] = useState<{ left: number; width: number }>();
     const { isDay, x, elevation } = celestialPosition(now);
     const localTime = clockFormat.format(now);
+
+    useEffect(() => {
+        let hovering = false;
+        let timer: number | undefined;
+        const close = () => {
+            hovering = false;
+            window.clearTimeout(timer);
+            setShowWeather(false);
+        };
+        // The desktop dispatches synthetic mousemove events, including over empty wallpaper.
+        const move = (event: MouseEvent) => {
+            const rect = bodyRef.current?.getBoundingClientRect();
+            const inside = rect && event.clientX >= rect.left && event.clientX <= rect.right
+                && event.clientY >= rect.top && event.clientY <= rect.bottom;
+            if (inside && !hovering) {
+                hovering = true;
+                timer = window.setTimeout(() => setShowWeather(true), 250);
+            } else if (!inside && hovering) {
+                close();
+            }
+        };
+        window.addEventListener('mousemove', move, true);
+        document.documentElement.addEventListener('mouseleave', close);
+        window.addEventListener('blur', close);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('mousemove', move, true);
+            document.documentElement.removeEventListener('mouseleave', close);
+            window.removeEventListener('blur', close);
+            setShowWeather(false);
+        };
+    }, [isDay]);
 
     useEffect(() => {
         if (!isTauri()) return;
@@ -69,7 +104,8 @@ export function CelestialLayer() {
             bottom: `min(${GroundSystem.SURFACE_OFFSET_FROM_BOTTOM}px, 50%)`,
             top: `max(19%, calc(100% - ${CLOUD_BAND_TOP_FROM_BOTTOM}px - var(--spacing-8)))`,
         }}>
-            <div className={`garden-celestial-body ${isDay ? 'garden-sun' : 'garden-moon'}`} style={{
+            <div ref={bodyRef} className={`garden-celestial-body ${isDay ? 'garden-sun' : 'garden-moon'}`}
+                data-weather-align={x < 30 ? 'left' : x > 70 ? 'right' : 'center'} style={{
                 left: `${x}%`,
                 bottom: `${elevation * 100}%`,
             }}>
@@ -113,6 +149,7 @@ export function CelestialLayer() {
                     </svg>
                 )}
                 <time>{localTime}</time>
+                {showWeather && <CelestialWeather />}
             </div>
         </div>
     );

@@ -46,3 +46,86 @@
     width: calc(var(--spacing-16) + var(--spacing-4));
     color: color-mix(in oklab, var(--garden-pearl) 75%, var(--skin-info));
 }
+
+.garden-weather {
+    position: absolute;
+    z-index: var(--z-tooltip);
+    bottom: calc(100% + var(--spacing-8));
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    gap: var(--spacing-3);
+    min-width: calc(3 * var(--spacing-16));
+    padding: var(--spacing-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    background: color-mix(in oklab, var(--color-bg-overlay) 94%, transparent);
+    backdrop-filter: var(--blur-base);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    animation: garden-weather-appear var(--m-in, 180ms) ease-out both;
+}
+
+[data-weather-align='left'] > .garden-weather {
+    left: 0;
+    translate: none;
+}
+
+[data-weather-align='right'] > .garden-weather {
+    right: 0;
+    left: auto;
+    translate: none;
+}
+
+.garden-weather-location,
+.garden-weather-current,
+.garden-weather-details,
+.garden-weather-details span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.garden-weather-current {
+    gap: var(--spacing-3);
+}
+
+.garden-weather-current strong {
+    font-size: var(--font-size-5xl);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.garden-weather-current small,
+.garden-weather-location,
+.garden-weather-details {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.garden-weather-details {
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-3);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.garden-weather svg {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+}
+
+@keyframes garden-weather-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .garden-weather { animation: none; }
+}
+
+[data-motion='reduced'] .garden-weather {
+    animation: none;
+}
