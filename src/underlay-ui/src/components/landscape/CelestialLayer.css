@@ -95,13 +95,33 @@
 }
 
 .garden-weather-current {
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
+}
+
+.garden-weather-glyph {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--spacing-16);
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    color: var(--color-text-primary);
+    background: radial-gradient(circle, var(--border-subtle), transparent 72%);
+    animation: garden-weather-glimmer 3.6s ease-in-out infinite;
 }
 
 .garden-weather-current strong {
+    display: block;
     font-size: var(--font-size-5xl);
     font-weight: 500;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    margin-block: var(--spacing-1);
+}
+
+.garden-weather-current strong span {
+    font-size: var(--font-size-xl);
+    color: var(--color-text-secondary);
 }
 
 .garden-weather-current small,
@@ -123,15 +143,26 @@
     height: var(--spacing-4);
 }
 
+.garden-weather-glyph svg {
+    width: var(--spacing-10);
+    height: var(--spacing-10);
+}
+
+@keyframes garden-weather-glimmer {
+    50% { opacity: .56; }
+}
+
 @keyframes garden-weather-appear {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .garden-weather { animation: none; }
+    .garden-weather,
+    .garden-weather-glyph { animation: none; }
 }
 
-[data-motion='reduced'] .garden-weather {
+[data-motion='reduced'] .garden-weather,
+[data-motion='reduced'] .garden-weather-glyph {
     animation: none;
 }

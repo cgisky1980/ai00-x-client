@@ -153,7 +153,7 @@ export function CelestialLayer() {
                     </svg>
                 )}
                 <time>{localTime}</time>
-                {showWeather && <CelestialWeather editing={editingWeather} onEditingChange={setEditingWeather} />}
+                {showWeather && <CelestialWeather editing={editingWeather} onEditingChange={setEditingWeather} isDay={isDay} />}
             </div>
         </div>
     );
