@@ -22,7 +22,7 @@ const FRAME_SIZE = 132;
 const FRAME_RADIUS = 30;
 // Relative to the authored head attachment, so the shoulder clearance scales with the spirit.
 const ICON_HEAD_SCALE = 0.86;
-const ICON_HEAD_LIFT = 9;
+const NECK_CLEARANCE = 9;
 
 /** 排名徽章：胶囊高度与相对图标顶边的留白（屏幕像素） */
 const RANK_BADGE_HEIGHT = 15;
@@ -262,6 +262,7 @@ export class AppSpineLayer {
         const headOverlay = new PIXI.Container();
         headOverlay.label = 'app-spirit-head';
         headOverlay.scale.set(baseScale * ICON_HEAD_SCALE);
+        headOverlay.pivot.set(0, FRAME_SIZE / 2);
         root.addChild(headOverlay);
 
         // 排名徽章（今日使用榜 No.1-10）：挂在 root 上不跟随头部旋转，始终正立；
@@ -288,9 +289,12 @@ export class AppSpineLayer {
 
         const placeRankBadge = () => {
             if (!rankShown) return;
-            rankBadge.x = headOverlay.x;
-            rankBadge.y = headOverlay.y
-                - (FRAME_SIZE / 2) * headOverlay.scale.y
+            const size = FRAME_SIZE * headOverlay.scale.y;
+            const sin = Math.sin(headOverlay.rotation);
+            const cos = Math.cos(headOverlay.rotation);
+            rankBadge.x = headOverlay.x + sin * size / 2;
+            rankBadge.y = headOverlay.y - cos * size / 2
+                - (Math.abs(sin) + Math.abs(cos)) * size / 2
                 - RANK_BADGE_GAP
                 - RANK_BADGE_HEIGHT / 2;
         };
@@ -301,13 +305,14 @@ export class AppSpineLayer {
             spine.state.setAnimation(0, action, true);
         }
 
-        // Base/Head 的局部偏移与旋转（用来把图标摆到原头骨的位置）
+        // 用附件自身的横轴确定图标倾斜方向，包括骨架的 yDown 变换。
         const headAttach = spine.skeleton.getAttachmentByName('Head', 'Base/Head') as
-            | { x?: number; y?: number; rotation?: number }
+            | { rotation?: number }
             | null;
-        const headOffsetX = headAttach?.x ?? 56.28;
-        const headOffsetY = headAttach?.y ?? 6.45;
         const headAttachRot = ((headAttach?.rotation ?? -87.65) * Math.PI) / 180;
+        const axisX = Math.cos(headAttachRot);
+        const axisY = Math.sin(headAttachRot);
+        const headBone = spine.skeleton.findBone('Head');
 
         let iconSprite: PIXI.Sprite | null = null;
         let facing: 1 | -1 = 1;
@@ -370,17 +375,17 @@ export class AppSpineLayer {
             },
             updateIconFollow() {
                 if (destroyed) return;
-                const bone = spine.skeleton.findBone('Head');
-                if (!bone) return;
-                // Head 骨骼世界变换 × attachment 局部偏移 → skeleton 空间
-                const wx = bone.worldX + bone.a * headOffsetX + bone.b * headOffsetY;
-                const wy = bone.worldY + bone.c * headOffsetX + bone.d * headOffsetY;
-                // 骨架是 yDown（Skeleton.yDown=true），bone.c 在 pixi 空间里带反号，先归一再加附件旋转
-                const boneRot = Math.atan2(-bone.c, bone.a);
-                // 镜像时只翻位置与倾斜方向，图标本身保持正向
-                headOverlay.x = spine.x + wx * baseScale * facing;
-                headOverlay.y = spine.y + (wy - ICON_HEAD_LIFT) * baseScale;
-                headOverlay.rotation = (boneRot + headAttachRot) * facing;
+                const body = headBone?.parent;
+                if (!headBone || !body) return;
+                // 脖子固定在躯干的装配位置。头骨动画中的平移、伸缩不会拉走图标下沿。
+                const neckX = headBone.data.x + NECK_CLEARANCE;
+                const neckY = headBone.data.y;
+                headOverlay.x = spine.x + (body.worldX + body.a * neckX + body.b * neckY) * spine.scale.x;
+                headOverlay.y = spine.y + (body.worldY + body.c * neckX + body.d * neckY) * baseScale;
+                headOverlay.rotation = facing * Math.atan2(
+                    headBone.c * axisX + headBone.d * axisY,
+                    headBone.a * axisX + headBone.b * axisY,
+                );
                 placeRankBadge();
             },
             randomizeOutfit() {
