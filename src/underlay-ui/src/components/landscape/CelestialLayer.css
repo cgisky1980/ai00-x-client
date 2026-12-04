@@ -99,10 +99,44 @@
 }
 
 .garden-weather-current {
-    gap: var(--spacing-4);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    gap: var(--spacing-3);
+    min-block-size: calc(var(--spacing-16) + var(--spacing-8));
+    padding: var(--spacing-3);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(155deg,
+        color-mix(in oklab, var(--skin-info) 23%, var(--skin-surface)),
+        var(--color-bg-overlay) 74%);
+}
+
+.garden-weather-current::before,
+.garden-weather-current::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 70% -20% -45%;
+    border-radius: 50% 55% 0 0;
+    background: color-mix(in oklab, var(--skin-accent) 18%, var(--skin-surface));
+    transform: rotate(-9deg);
+}
+
+.garden-weather-current::after {
+    inset: 82% -25% -40%;
+    transform: rotate(8deg);
+    background: color-mix(in oklab, var(--skin-accent) 10%, var(--skin-surface));
+}
+
+.garden-weather-current[data-night='true'] {
+    background: linear-gradient(155deg,
+        color-mix(in oklab, var(--skin-info) 16%, var(--skin-bg)), var(--color-bg-overlay));
 }
 
 .garden-weather-glyph {
+    position: relative;
     display: grid;
     place-items: center;
     flex: none;
@@ -111,7 +145,45 @@
     border-radius: var(--radius-full);
     color: var(--color-text-primary);
     background: radial-gradient(circle, var(--border-subtle), transparent 72%);
-    animation: garden-weather-glimmer 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 var(--spacing-2) var(--border-subtle));
+}
+
+.garden-weather-glyph i {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle, var(--border-subtle), transparent 70%);
+    animation: garden-weather-glimmer 3.6s ease-in-out infinite alternate;
+}
+
+.garden-weather-glyph[data-weather='rain'] i,
+.garden-weather-glyph[data-weather='snow'] i,
+.garden-weather-glyph[data-weather='storm'] i {
+    inset: 52% 4% 0;
+    background: radial-gradient(ellipse at 20% 45%, currentColor 0 3%, transparent 5%),
+        radial-gradient(ellipse at 75% 63%, currentColor 0 3%, transparent 5%),
+        radial-gradient(ellipse at 48% 94%, currentColor 0 3%, transparent 5%);
+    animation-duration: 1.2s;
+}
+
+.garden-weather-glyph[data-weather='rain'] i {
+    transform: skewX(-15deg);
+}
+
+.garden-weather-glyph[data-weather='snow'] i {
+    animation-duration: 2.8s;
+}
+
+.garden-weather-glyph[data-weather='storm'] i {
+    inset: 0;
+    background: radial-gradient(circle, var(--skin-info), transparent 72%);
+    animation: garden-weather-flash 4.8s ease-out infinite;
+}
+
+@keyframes garden-weather-flash {
+    0%, 88%, 100% { opacity: 0; }
+    91%, 95% { opacity: .38; }
+    93% { opacity: .08; }
 }
 
 .garden-weather-current strong {
@@ -153,7 +225,8 @@
 }
 
 @keyframes garden-weather-glimmer {
-    50% { opacity: .56; }
+    from { opacity: .18; }
+    to { opacity: .7; }
 }
 
 @keyframes garden-weather-appear {
@@ -163,10 +236,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .garden-weather,
-    .garden-weather-glyph { animation: none; }
+    .garden-weather-glyph i { animation: none; }
 }
 
 [data-motion='reduced'] .garden-weather,
-[data-motion='reduced'] .garden-weather-glyph {
+[data-motion='reduced'] .garden-weather-glyph i {
     animation: none;
 }

@@ -147,10 +147,12 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
             {current ? (
                 <>
                     <div className="garden-weather-location"><MapPin />{city || t.title}</div>
-                    <div className="garden-weather-current">
+                    <div className="garden-weather-current" data-night={!isDay}>
                         <span className="garden-weather-glyph" role="img"
+                            data-weather={Glyph === CloudLightning ? 'storm' : Glyph === CloudSnow ? 'snow' : Glyph === CloudRain ? 'rain' : 'calm'}
                             aria-label={(!english && current['lang_zh-cn']?.[0]?.value) || current.weatherDesc?.[0]?.value || t.title}>
                             <Glyph strokeWidth={1.35} aria-hidden="true" />
+                            <i aria-hidden="true" />
                         </span>
                         <div>
                             <strong>{current.temp_C}°<span>C</span></strong>
