@@ -19,7 +19,8 @@ export class BenchVisit {
 
   arrive(x: number, feetY: number): void {
     if (this.phase !== 'walking' || this.closed) return;
-    this.entry = { x, feetY };
+    const seat = this.seat.layout();
+    this.entry = { x: x - seat.x, feetY: feetY - seat.lawnY };
     this.phase = 'sitting';
     this.target.setPlaybackSpeed(1);
     this.target.setDirection('F');
@@ -31,9 +32,9 @@ export class BenchVisit {
     this.elapsed += deltaMS;
     const progress = Math.max(0, Math.min(1, this.elapsed / TRANSITION_MS));
     const seated = this.phase === 'seated' ? 1 : this.phase === 'standing' ? 1 - progress : progress;
-    const startY = this.phase === 'sitting' ? this.entry?.feetY ?? lawnY : standingFeetY;
+    const startY = this.phase === 'sitting' ? lawnY + (this.entry?.feetY ?? 0) : standingFeetY;
     const feetY = startY + (seatY + 22 - startY) * seated;
-    const center = this.phase === 'sitting' ? (this.entry?.x ?? x) * (1 - progress) + x * progress : x;
+    const center = this.phase === 'sitting' ? x + (this.entry?.x ?? 0) * (1 - progress) : x;
     if (this.phase === 'sitting' && this.elapsed >= TRANSITION_MS) {
       this.phase = 'seated';
       this.seatedFor = 10_000 + Math.random() * 10_000;

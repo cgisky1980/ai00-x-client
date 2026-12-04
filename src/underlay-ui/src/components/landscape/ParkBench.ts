@@ -15,6 +15,8 @@ export class ParkBench {
     readonly view = new Graphics({ label: 'park-bench' });
     readonly perch: Platform = { id: 'garden-park-bench', type: 'bench', x: 0, y: 0, width: HALF_BACK * 2, height: 9 };
     private readonly seats: (BenchSeat | undefined)[] = [undefined, undefined];
+    private screenWidth = 0;
+    private horizontalPosition = 0.28;
 
     constructor() {
         const g = this.view;
@@ -39,6 +41,10 @@ export class ParkBench {
         return this.seats.some(Boolean);
     }
 
+    get dragBounds() {
+        return { x: this.view.x - HALF_SEAT, y: this.perch.y, width: HALF_SEAT * 2, height: 49 };
+    }
+
     get standingClearance(): { left: number; right: number } {
         const half = HALF_SEAT + 51;
         return { left: this.view.x - half, right: this.view.x + half };
@@ -61,10 +67,21 @@ export class ParkBench {
     }
 
     resize(width: number, height: number): void {
-        const margin = Math.min(HALF_SEAT + 6, width / 2);
-        const x = Math.max(margin, Math.min(width - margin, width * 0.28));
+        this.screenWidth = width;
         const lawnY = height - GroundSystem.SURFACE_OFFSET_FROM_BOTTOM;
-        this.view.position.set(x, lawnY);
-        Object.assign(this.perch, { x, y: lawnY - 74 });
+        this.view.y = lawnY;
+        this.perch.y = lawnY - 74;
+        this.setX(width * this.horizontalPosition);
+    }
+
+    moveTo(x: number): void {
+        this.setX(x);
+        if (this.screenWidth > 0) this.horizontalPosition = this.view.x / this.screenWidth;
+    }
+
+    private setX(x: number): void {
+        const margin = Math.min(HALF_SEAT + 6, this.screenWidth / 2);
+        this.view.x = Math.max(margin, Math.min(this.screenWidth - margin, x));
+        this.perch.x = this.view.x;
     }
 }

@@ -4,6 +4,7 @@ import { useUnderlayDesktop } from '@underlay/desktop/UnderlayDesktopContext';
 import { listen } from '@tauri-apps/api/event';
 import { GroundSystem, LAWN_FOOT_INSET } from './landscape/GroundSystem';
 import { ParkBench } from './landscape/ParkBench';
+import { BenchGrip } from './landscape/BenchGrip';
 import { GrassSystem } from './landscape/GrassSystem';
 import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
@@ -404,6 +405,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
 
     return (
         <GardenContext.Provider value={{ app, physicsSystem, platformManager, bench, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
+            {app && bench && <BenchGrip app={app} bench={bench} />}
             {children}
             <SeasonButton season={season} onChange={setSeason} />
             <div

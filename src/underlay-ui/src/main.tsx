@@ -12,7 +12,7 @@ import { BackgroundProvider, DynamicBackground } from "@underlay/components/Dyna
 import { useTodoGardenBridge } from "@underlay/lib/bridges/todoGardenBridge";
 import { useTheaterGardenBridge } from '@underlay/lib/bridges/theaterGardenBridge';
 import { AppSpiritGrid } from '@underlay/components/AppSpiritGrid';
-import { routeSpiritMouse } from '@underlay/lib/appsprite/spiritDrag';
+import { routeDragMouse } from '@underlay/lib/dragGrip';
 /**
  * 派发鼠标事件到 window，触发 window 级 capture 监听器。
  * 用于 Tauri raw mouse 注入：当点击落在背景 iframe 或桌面空白区域时，
@@ -66,7 +66,7 @@ function useRawMouseInjection() {
       deltaY: number;
     }>("underlay_raw_mouse", (event) => {
       const { type, x, y, button, buttons, deltaY } = event.payload;
-      if (routeSpiritMouse(type, x, y, button)) return;
+      if (routeDragMouse(type, x, y, button)) return;
 
       const els = document.elementsFromPoint(x, y);
 

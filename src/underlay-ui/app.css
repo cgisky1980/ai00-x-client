@@ -75,3 +75,15 @@ body {
 }
 
 .app-spirit-grip.is-held { cursor: grabbing; }
+
+.park-bench-grip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--z-floating);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.park-bench-grip.is-held { cursor: grabbing; }
+.park-bench-grip:focus-visible { outline: solid var(--style-focus-ring); }

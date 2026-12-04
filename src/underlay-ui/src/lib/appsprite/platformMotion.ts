@@ -25,6 +25,7 @@ export interface Hop {
     vy: number;
     durationSeconds: number;
     target: Platform;
+    targetX: number;
 }
 
 /** Use the same gravity at selection and in flight; aim for the descending crossing. */
@@ -54,7 +55,7 @@ export function findHop(x: number, y: number, width: number, platforms: readonly
         const vx = (landing - takeoff) / duration;
         const distance = approach + Math.abs(landing - takeoff) + Math.abs(rise);
         if (Math.abs(vx) <= MAX_SPEED && distance < bestDistance) {
-            best = { takeoff, vx, vy, durationSeconds: duration, target };
+            best = { takeoff, vx, vy, durationSeconds: duration, target, targetX: target.x };
             bestDistance = distance;
         }
     }

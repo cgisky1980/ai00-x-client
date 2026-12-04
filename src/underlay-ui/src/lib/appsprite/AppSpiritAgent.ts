@@ -27,6 +27,7 @@ export class AppSpiritAgent {
     private useChute = false;
     private chuteOpen = false;
     private support?: Platform;
+    private supportX = 0;
     private leavingPlatform?: string;
     private departure?: Departure;
     private explored = false;
@@ -96,10 +97,16 @@ export class AppSpiritAgent {
         if (this.support) {
             const current = platforms.find(p => p.id === this.support?.id);
             const top = current && foothold(current, width);
+            if (current?.type === 'bench') {
+                const shift = current.x - this.supportX;
+                this.x += shift;
+                this.walkTarget += shift;
+            }
             if (!top || Math.abs(top.y - this.y) > 1 || this.x < top.left - 1 || this.x > top.right + 1) {
                 this.startFlight(0, 0, ground - this.y > 130);
             } else {
                 this.support = current;
+                this.supportX = current.x;
             }
         } else if (this.phase !== 'air') {
             this.y = ground;
@@ -199,7 +206,8 @@ export class AppSpiritAgent {
 
     private launch(platforms: readonly Platform[], ground: number): void {
         const d = this.departure;
-        if (d?.kind === 'hop' && platforms.includes(d.hop.target)) {
+        if (d?.kind === 'hop' && platforms.includes(d.hop.target) &&
+            d.hop.target.x === d.hop.targetX && Math.abs(this.x - d.hop.takeoff) <= 1) {
             this.startFlight(d.hop.vx, d.hop.vy, false, d.hop.durationSeconds);
         } else if (d?.kind === 'leave') {
             const strength = Math.random();
@@ -250,6 +258,7 @@ export class AppSpiritAgent {
             this.x = clamp(this.x, top.left, top.right);
             this.y = top.y;
             this.support = hit;
+            this.supportX = hit.x;
             this.visited.add(hit.id);
             this.explored = false;
         } else if (nextY >= ground) {
