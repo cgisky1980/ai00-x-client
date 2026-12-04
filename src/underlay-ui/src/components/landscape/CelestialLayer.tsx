@@ -113,43 +113,44 @@ export function CelestialLayer() {
                 left: `${x}%`,
                 bottom: `${elevation * 100}%`,
             }}>
-                {isDay ? (
-                    <svg viewBox="0 0 100 100" aria-hidden="true">
-                        <g className="garden-character-outline">
-                            <g className="garden-character-rays" fill="none">
-                                <path className="garden-character-corners" d="M19 19 31 31m38 0 12-12M19 81l12-12m38 0 12 12" />
-                                <path className="garden-character-short-rays" d="M50 5v7m0 76v7M5 50h7m76 0h7" />
+                <svg viewBox="0 0 100 100" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+                    {isDay ? (
+                        <g stroke="#78462d" strokeWidth="2.2">
+                            <g className="garden-character-rays" fill="#ffae45">
+                                {[0, 45, 90, 135, 180, 225, 270, 315].map(angle => (
+                                    <path key={angle} transform={`rotate(${angle} 50 50)`}
+                                        d={angle % 90 ? 'M43 22Q43 15 47 5Q49 1 52 5Q58 13 57 22Z' : 'M45 22Q46 16 50 10Q54 15 55 22Z'} />
+                                ))}
                             </g>
-                            <circle className="garden-character-face" cx="50" cy="50" r="32" />
+                            <circle cx="50" cy="50" r="32" fill="#ffc55c" />
+                            <path fill="#ffe49b" stroke="none" d="M19 49a31 31 0 0 1 60-10c4 15-10 31-29 32-16 1-29-8-31-22Z" />
+                            <path fill="none" stroke="#fff2c7" strokeWidth="3" d="M28 37q5-9 16-12" />
+                            <g className="garden-character-eyes" fill="#643d30" stroke="none">
+                                <circle cx="39" cy="48" r="4.6" /><circle cx="61" cy="48" r="4.6" />
+                            </g>
+                            <path stroke="#f49969" strokeWidth="4" d="M29 56l5 1m32 0 5-1" />
+                            <path fill="none" d="M45 57q5 7 10 0" />
                         </g>
-                        <path className="garden-character-shadow" d="M22 60c14 16 43 20 58-5a31 31 0 0 1-58 5Z" />
-                        <path className="garden-character-glint" d="M28 39q5-10 15-13m4-1h3" />
-                        <g className="garden-character-eyes">
-                            <circle className="garden-character-ink" cx="39" cy="48" r="5" />
-                            <circle className="garden-character-ink" cx="62" cy="48" r="5" />
-                            <path className="garden-character-glint" d="M38 46h.1m23 0h.1" />
+                    ) : (
+                        <g stroke="#534b65" strokeWidth="2.2">
+                            {/* A sleeping Lingyin nestles into the open side of a crescent. */}
+                            <g transform="rotate(12 55 54)">
+                                <path strokeWidth="9" d="M36 35l38 38m0-38L36 73" />
+                                <path stroke="#b4aed1" strokeWidth="5" d="M36 35l38 38m0-38L36 73" />
+                                <circle cx="55" cy="54" r="20" fill="#ede8ef" />
+                                <path fill="none" d="M44 53q3 5 7 0m8 0q3 5 7 0m-13 7q2 2 4 0" />
+                                <path stroke="#d7b2bc" strokeWidth="3" d="M42 58h4m18 0h4" />
+                            </g>
+                            <path fill="#e8c690" d="M42 10C19 15 8 34 10 55c2 24 21 40 44 38 21-2 33-16 36-33-10 13-26 20-42 14-25-9-30-41-6-64Z" />
+                            <path fill="#fff0c9" stroke="none" d="M34 16C16 26 10 42 14 58c6 22 31 35 54 24 6-3 11-7 14-12-13 10-27 11-40 5-23-11-29-38-8-59Z" />
+                            <path fill="#ffdf91" className="garden-character-star" d="m16 12 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+                            <g fill="none" stroke="#797089">
+                                <path className="garden-character-sleep" d="M62 28h6l-6 6h6" />
+                                <path className="garden-character-sleep" d="M72 17h8l-8 8h8" />
+                            </g>
                         </g>
-                        <path className="garden-character-blush" d="M29 58h7m29 0h7" />
-                        <path className="garden-character-outline garden-character-ink" d="M43 57q7 4 14 0-2 10-7 10t-7-10Z" />
-                    </svg>
-                ) : (
-                    <svg viewBox="0 0 100 100" aria-hidden="true">
-                        <path className="garden-character-outline garden-character-corners" fill="none"
-                            d="M17 20 27 30M16 81l13-12m35 5 12 11" />
-                        <path className="garden-character-outline garden-character-face" d="M61 8C35 4 14 21 11 45 7 72 27 93 53 92c17-1 29-11 36-25-18 7-35 1-42-11-9-16-4-35 14-48Z" />
-                        <path className="garden-character-shadow" d="M13 57c10 19 45 39 73 13-19 33-63 27-73-13Z" />
-                        <path className="garden-character-glint" d="M20 39q6-15 19-20m5-2 4-1" />
-                        <path className="garden-character-outline" fill="none" d="M20 48q4 5 8 0m5 1q4 5 8 0m-13 10q5 5 10 0" />
-                        <path className="garden-character-blush" d="M18 56h5m16 0h4" />
-                        <path className="garden-character-outline garden-character-face garden-character-star" d="M76 21q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" />
-                        <circle className="garden-character-ink garden-character-star" cx="89" cy="48" r="2" />
-                        <g className="garden-character-outline" fill="none">
-                            <path className="garden-character-sleep" d="M51 53h6l-6 6h6" />
-                            <path className="garden-character-sleep" d="M58 40h7l-7 7h7" />
-                            <path className="garden-character-sleep" d="M66 13h9l-9 9h9" />
-                        </g>
-                    </svg>
-                )}
+                    )}
+                </svg>
                 <time>{localTime}</time>
                 {showWeather && <CelestialWeather editing={editingWeather} onEditingChange={setEditingWeather} isDay={isDay} />}
             </div>
