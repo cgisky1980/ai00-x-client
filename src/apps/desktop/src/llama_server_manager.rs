@@ -643,12 +643,17 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
     // 而是按当前可用显存计算可行的部分卸载层数（-ngl < n_layers）降级加载：
     // 有 GPU 加速但速度下降；连一层都放不下才向调用方报错。
     // ensure_capacity 可能阻塞（驱逐等待确认），放 blocking 线程。
-    let file_bytes = std::fs::metadata(gguf_path).map(|md| md.len()).unwrap_or(0);
+    let cpu_experts = crate::local_models::uses_cpu_experts(Path::new(gguf_path));
+    let file_bytes = crate::local_models::installed_gguf_bytes(Path::new(gguf_path))
+        .unwrap_or_else(|| std::fs::metadata(gguf_path).map(|md| md.len()).unwrap_or(0));
     let estimate = file_bytes + file_bytes / 7 + 1024 * 1024 * 1024;
-    let budget =
+    let budget = if cpu_experts {
+        Ok(())
+    } else {
         tokio::task::spawn_blocking(move || crate::vram_manager::ensure_capacity(estimate, None))
             .await
-            .map_err(|e| format!("budget check task failed: {e}"))?;
+            .map_err(|e| format!("budget check task failed: {e}"))?
+    };
     let ngl: u32 = match budget {
         Ok(()) => 99,
         Err(e) => match compute_partial_ngl(gguf_path, file_bytes) {
@@ -690,6 +695,9 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
         // legacy 简化转换会静默丢 reasoning 标签处理；简单模板无副作用。
         // think 内容由 llama-server 提取到 reasoning_content（stream_processor 已支持）
         .arg("--jinja");
+    if cpu_experts {
+        cmd.arg("--cpu-moe");
+    }
     // MTP 投机解码：Qwen3.8 等 nextn 层模型内嵌 draft 权重。
     // n_max=8 + KV q8_0 为 2080 Ti 22GB 实测甜点（23.3 tok/s @ IQ4_XS）；
     // 默认 n_max=3 仅 8.4，n_max=12 接受率崩塌（2.3）。

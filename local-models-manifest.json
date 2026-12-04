@@ -1,0 +1,128 @@
+[
+  {
+    "id": "rwkv-3b",
+    "name": "RWKV 3B",
+    "backend": "rwkv",
+    "version": 1,
+    "min_llama_build": 0,
+    "files": [
+      {
+        "name": "rwkv7-3B-int8.st",
+        "size": 3295783296,
+        "sha256": "b5c717ed4ebe3d6e41e1def629f7279dcbbd5d8fd77f86cd17023d6c228ccd8d",
+        "urls": [
+          "https://huggingface.co/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/rwkv7-3B-int8.st",
+          "https://hf-mirror.com/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/rwkv7-3B-int8.st"
+        ]
+      },
+      {
+        "name": "vocab.json",
+        "size": 1585757,
+        "sha256": "d0240333485ed4e21265d76a1b053dd3837f56c6f86f3a11202c7452803a6ed0",
+        "urls": [
+          "https://huggingface.co/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/vocab.json",
+          "https://hf-mirror.com/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/vocab.json"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rwkv-7b",
+    "name": "RWKV 7B",
+    "backend": "rwkv",
+    "version": 1,
+    "min_llama_build": 0,
+    "files": [
+      {
+        "name": "rwkv7-7B-int8.st",
+        "size": 7898815456,
+        "sha256": "62c9be179be5b16657f4fb3477c6595b1dd4eadc554409c9d35191799c2610b7",
+        "urls": [
+          "https://huggingface.co/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/rwkv7-7B-int8.st",
+          "https://hf-mirror.com/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/rwkv7-7B-int8.st"
+        ]
+      },
+      {
+        "name": "vocab.json",
+        "size": 1585757,
+        "sha256": "d0240333485ed4e21265d76a1b053dd3837f56c6f86f3a11202c7452803a6ed0",
+        "urls": [
+          "https://huggingface.co/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/vocab.json",
+          "https://hf-mirror.com/cgisky/ai00-x/resolve/412af2730dcac6be9c9dd3b70cb4ae19d8846160/rwkv/vocab.json"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qwen4-35b",
+    "name": "Qwen4-35B-A3B Q4_K_M",
+    "backend": "gguf",
+    "version": 1,
+    "min_llama_build": 12977,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "size": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+        "urls": [
+          "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+          "https://hf-mirror.com/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
+        ]
+      },
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "size": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634",
+        "urls": [
+          "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+          "https://hf-mirror.com/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf"
+        ]
+      },
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "size": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7",
+        "urls": [
+          "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+          "https://hf-mirror.com/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spark-x26-4b",
+    "name": "Spark-X2.6 4B Q4_K_M",
+    "backend": "gguf",
+    "version": 1,
+    "min_llama_build": 12977,
+    "files": [
+      {
+        "name": "Spark-X2.6-4B-Q4_K_M.gguf",
+        "size": 3543441312,
+        "sha256": "91cb2811aebb47ac916aa619d27d4cdd7f4143106b7917accb8ead4cd7f5cbd9",
+        "urls": [
+          "https://huggingface.co/XHToken/Spark-X2.6-4B-GGUF/resolve/8e2c9cdc73d22834e739bae141d527e360a66846/Spark-X2.6-4B-Q4_K_M.gguf",
+          "https://hf-mirror.com/XHToken/Spark-X2.6-4B-GGUF/resolve/8e2c9cdc73d22834e739bae141d527e360a66846/Spark-X2.6-4B-Q4_K_M.gguf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inkling-2-mini",
+    "name": "Inkling 2 Mini IQ4_NL",
+    "backend": "gguf",
+    "version": 1,
+    "min_llama_build": 12977,
+    "files": [
+      {
+        "name": "Inkling-2-Mini-IQ4_NL.gguf",
+        "size": 17627940768,
+        "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4",
+        "urls": [
+          "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/Inkling-2-Mini-IQ4_NL.gguf",
+          "https://hf-mirror.com/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/Inkling-2-Mini-IQ4_NL.gguf"
+        ]
+      }
+    ]
+  }
+]

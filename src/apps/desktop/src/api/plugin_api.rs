@@ -1387,13 +1387,8 @@ pub async fn plugin_ai_complete(
                 .await?;
             Some("rwkv-local".to_string())
         }
-        Some(r) if r.starts_with("gguf-local:") => {
-            let gguf_path = &r["gguf-local:".len()..];
-            let url = crate::llama_server_manager::ensure_llama_server(gguf_path).await?;
-            ai00_x_core::infrastructure::ai::client_factory::set_gguf_local_base_url(Some(url));
-            Some(r.to_string())
-        }
-        other => other.map(|s| s.to_string()),
+        Some(r) => Some(crate::local_models::activate(r).await?),
+        None => None,
     };
     let ai_client = if let Some(model_ref) = effective_model.as_deref() {
         state.ai_client_factory.get_client_resolved(model_ref).await

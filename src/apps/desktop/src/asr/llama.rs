@@ -3,7 +3,7 @@ use std::os::raw::{c_int, c_uint};
 use std::path::Path;
 use std::sync::Arc;
 
-/// llama.cpp b10837 的 llama_model_params ABI。
+/// llama.cpp b12977 的 llama_model_params ABI。
 /// 注意：b10828 起 llama.h 将 `tensor_read_lazy` 枚举/字段更名为
 /// `lazy_mode`（布局不变）；更早的 `load_mode`（替代旧版
 /// use_mmap/use_direct_io/use_mlock 三个 bool）与 `load_mtp` 亦为新版字段；
@@ -31,7 +31,7 @@ pub struct llama_model_params {
     pub load_mtp: bool,
 }
 
-/// llama.cpp b10837 的 llama_context_params ABI。
+/// llama.cpp b12977 的 llama_context_params ABI。
 /// 注意：`n_outputs_max_per_seq` 为新版新增（位于 n_outputs_max 之后）；
 /// 缺失会导致 flash_attn_type / embeddings / offload_kqv 等字段全部错位，
 /// 曾引发 ASR/TTS 推理输出乱码。
@@ -58,11 +58,12 @@ pub struct llama_context_params {
     pub yarn_beta_fast: c_float,
     pub yarn_beta_slow: c_float,
     pub yarn_orig_ctx: c_uint,
-    pub defrag_thold: c_float,
     pub cb_eval: *mut c_void,
     pub cb_eval_user_data: *mut c_void,
     pub type_k: c_int,
     pub type_v: c_int,
+    pub moe_cache_size: usize,
+    pub moe_cache_cpu_share: c_float,
     pub abort_callback: *mut c_void,
     pub abort_callback_data: *mut c_void,
     pub embeddings: bool,

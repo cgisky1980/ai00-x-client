@@ -11,6 +11,7 @@ pub mod auth;
 pub mod auth_vault;
 pub mod desktop;
 pub mod download_manager;
+mod local_models;
 // 2026-09-19 笔阵 P0：dsh 宿主层平移至 crates/agent-host，此处再导出保持
 // `crate::dsh_manager` / `crate::dsh_proxy` 路径不变，调用方零改动。
 pub use agent_host::checkpoint;
@@ -546,6 +547,8 @@ pub async fn run() {
             model_init::get_models_dir_cmd,
             model_init::get_runtime_dir_cmd,
             model_init::check_model_updates,
+            local_models::local_model_catalog,
+            local_models::install_local_model,
             model_init::download_model,
             model_init::get_download_progress,
             resource_manager::resources_check,

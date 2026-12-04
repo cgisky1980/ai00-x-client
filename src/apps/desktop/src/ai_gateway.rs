@@ -287,6 +287,9 @@ async fn list_models(res: &mut Response) {
         json!({"id": MODEL_RWKV,   "object": "model", "name": "Ai00-X Local RWKV", "contextWindow": 16384, "owned_by": "ai00-x"}),
         json!({"id": MODEL_REMOTE, "object": "model", "name": "AI00-API", "contextWindow": 128000, "owned_by": "ai00-x"}),
     ];
+    data.extend(crate::local_models::installed_models().into_iter().map(|(id, name)| {
+        json!({"id": id, "object": "model", "name": name, "contextWindow": 16384, "owned_by": "ai00-x"})
+    }));
     if let Ok(service) = get_global_config_service() {
         if let Ok(config) = service
             .get_config::<ai00_x_core::service::config::GlobalConfig>(None)
@@ -593,6 +596,23 @@ async fn chat_completions(req: &mut Request, res: &mut Response) {
         .unwrap_or(0);
     let usage = GatewayUsage::new(session_id.clone(), model.clone(), "remote")
         .with_tool_rounds(tool_rounds);
+
+    if model.starts_with("local-model:") || model.starts_with("gguf-local:") {
+        match crate::local_models::activate(&model).await {
+            Ok(reference) if reference == MODEL_RWKV => {
+                if let Err(error) = local_rwkv_sse(body, res, usage.with_route("local")).await {
+                    res.status_code(StatusCode::BAD_GATEWAY);
+                    res.body(json!({"error": {"message": error}}).to_string());
+                }
+            }
+            Ok(reference) => forward_to_ai00_salvo(body, res, &reference, usage.with_route("local")).await,
+            Err(error) => {
+                res.status_code(StatusCode::BAD_GATEWAY);
+                res.body(json!({"error": {"message": error}}).to_string());
+            }
+        }
+        return;
+    }
 
     // 分流决策
     let has_tools = body

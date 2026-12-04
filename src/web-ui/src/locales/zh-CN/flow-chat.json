@@ -1012,6 +1012,7 @@
       "notReady": "模型未下载，点击开始下载",
       "notReadyShort": "未就绪",
       "downloadNow": "下载",
+      "update": "更新",
       "downloading": "下载中",
       "defaultBadge": "默认",
       "downloaded": "已下载",

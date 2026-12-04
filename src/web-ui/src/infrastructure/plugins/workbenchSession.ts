@@ -98,7 +98,7 @@ function toEngineModelRef(primary: string | null | undefined): string {
   const ref = (primary ?? '').trim();
   if (!ref || ref === 'auto') return 'ai00-api';
   if (ref.startsWith('ai00s:')) return ref;
-  if (ref === 'rwkv-local' || ref.startsWith('gguf-local:')) return 'rwkv-local';
+  if (ref === 'rwkv-local' || ref.startsWith('gguf-local:') || ref.startsWith('local-model:')) return ref;
   return 'ai00-api';
 }
 

@@ -58,20 +58,15 @@ const log = createLogger('ModelSelector');
 /// Rust 侧就绪判定为对 models/llm 指定文件直接 stat（零扫描）。
 /// GGUF 对话模型（Qwen3.8/Spark-X2.5/MiniCPM5）内置支持已移除（2026-09-10），
 /// 目录返回空 → 映射表留空兜底。
-const GGUF_SLOT_KEY_BY_CATALOG: Record<string, string> = {};
-const GGUF_CATALOG_KEY_BY_SLOT: Record<string, string> = Object.fromEntries(
-  Object.entries(GGUF_SLOT_KEY_BY_CATALOG).map(([catalogKey, slotKey]) => [slotKey, catalogKey]),
-);
-
-/// 本地 RWKV 档位显示名（切换提示用）。
-const LOCAL_SLOT_LABEL: Record<string, string> = {
-  'rwkv-3b': 'RWKV 3B',
-  'rwkv-7b': 'RWKV 7B',
-  'rwkv-13b': 'RWKV 13B',
-};
-
-/// RWKV 3B 首次初始化自动下载已拉起标记（模块级——多实例共享，全应用一次）。
-let rwkv3bAutoDownloadStarted = false;
+interface LocalModelEntry {
+  key: string;
+  display: string;
+  version: number;
+  installed_version: number | null;
+  size_bytes: number;
+  available: boolean;
+  install: { running: boolean; progress: number; error: string | null } | null;
+}
 
 interface ModelSelectorProps {
   currentMode: string;
@@ -280,13 +275,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   const [ai00ApiModels, setAi00ApiModels] = useState<Ai00sModelInfo[]>([]);
   const [upgradeDialog, setUpgradeDialog] = useState<{ modelName: string; requiredTier: string } | null>(null);
   // 本地模型目录（就绪/进度/解析路径，来自 Rust 内置目录：3B 必需 + 7B/13B 可选）
-  const [localCatalog, setLocalCatalog] = useState<Record<string, {
-    ready: boolean; progress: number | null; required?: boolean; available?: boolean;
-    resolvedModelPath?: string; resolvedVocabPath?: string; resolvedGgufPath?: string;
-  }>>({});
-  // 当前会话选中的本地 RWKV 档位（3B/7B）；启动时引擎默认加载 3B。
-  const [activeLocalSlotKey, setActiveLocalSlotKey] = useState<string | null>(null);
-  const localDownloadPollRef = useRef<number | null>(null);
+  const [localCatalog, setLocalCatalog] = useState<LocalModelEntry[]>([]);
 
   const autoSelectedRef = useRef(false);
 
@@ -351,92 +340,20 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     if (singleMenuTimerRef.current !== null) window.clearTimeout(singleMenuTimerRef.current);
   }, []);
 
-  /** 拉取本地模型内置目录（RWKV 3B/7B/13B + Qwen3.8 27B）的就绪状态与可用路径。 */
-  const refreshLocalCatalog = useCallback(async () => {
+  const refreshLocalCatalog = useCallback(async (refresh = false) => {
     try {
-      const [rwkvCat, ggufCat] = await Promise.all([
-        invoke<{
-          key: string; display?: string; downloaded: boolean; required?: boolean; available?: boolean;
-          resolved_model_path?: string; resolved_vocab_path?: string;
-        }[]>('rwkv_builtin_catalog'),
-        invoke<{ key: string; downloaded: boolean; resolved_path?: string }[]>('gguf_builtin_catalog'),
-      ]);
-      setLocalCatalog(prev => {
-        const next = { ...prev };
-        for (const e of rwkvCat) {
-          next[e.key] = {
-            ready: e.downloaded,
-            progress: e.downloaded ? null : (prev[e.key]?.progress ?? null),
-            required: e.required ?? false,
-            available: e.available ?? true,
-            resolvedModelPath: e.resolved_model_path,
-            resolvedVocabPath: e.resolved_vocab_path,
-          };
-        }
-        // 内置 GGUF 目录（Rust 侧 stat models/llm 指定文件，零扫描）映射到本地槽位 key
-        for (const e of ggufCat) {
-          const slotKey = GGUF_SLOT_KEY_BY_CATALOG[e.key];
-          if (!slotKey) continue;
-          next[slotKey] = {
-            ready: e.downloaded,
-            progress: e.downloaded ? null : (prev[slotKey]?.progress ?? null),
-            resolvedGgufPath: e.resolved_path,
-          };
-        }
-        return next;
-      });
+      setLocalCatalog(await invoke<LocalModelEntry[]>('local_model_catalog', { refresh }));
     } catch (error) {
       log.warn('Failed to load local model catalog', error);
     }
   }, []);
 
-  /** 触发本地模型下载并轮询进度（复用通用下载链路：断点/多源回退）。 */
-  const startLocalDownload = useCallback(async (slotKey: string) => {
+  const startLocalDownload = useCallback(async (slot: LocalModelEntry) => {
     try {
-      let taskIds: string[] = [];
-      if (slotKey.startsWith('rwkv')) {
-        taskIds = await invoke<string[]>('rwkv_builtin_download', { key: slotKey });
-      } else {
-        const catalogKey = GGUF_CATALOG_KEY_BY_SLOT[slotKey];
-        if (!catalogKey) {
-          log.warn('No builtin catalog key for local slot', { slotKey });
-          return;
-        }
-        taskIds = [await invoke<string>('gguf_builtin_download', { key: catalogKey })];
-      }
-      setLocalCatalog(prev => ({
-        ...prev,
-        [slotKey]: { ready: prev[slotKey]?.ready ?? false, progress: 0 },
-      }));
-      if (localDownloadPollRef.current) window.clearInterval(localDownloadPollRef.current);
-      localDownloadPollRef.current = window.setInterval(async () => {
-        try {
-          let finished = 0;
-          let ratioSum = 0;
-          for (const taskId of taskIds) {
-            const p = await invoke<{ status: string; progress: number; total: number } | null>('get_download_progress', { taskId });
-            if (!p) { finished += 1; continue; }
-            if (p.status === 'Completed' || p.status === 'Failed') finished += 1;
-            if (p.total > 0) ratioSum += p.progress / p.total;
-          }
-          const pct = Math.round((ratioSum / taskIds.length) * 100);
-          setLocalCatalog(prev => ({
-            ...prev,
-            [slotKey]: { ready: prev[slotKey]?.ready ?? false, progress: Math.min(100, pct) },
-          }));
-          if (finished >= taskIds.length) {
-            if (localDownloadPollRef.current) {
-              window.clearInterval(localDownloadPollRef.current);
-              localDownloadPollRef.current = null;
-            }
-            await refreshLocalCatalog();
-          }
-        } catch {
-          // 单轮轮询失败忽略，下一轮重试
-        }
-      }, 1000);
+      await invoke('install_local_model', { id: slot.key, version: slot.version });
+      await refreshLocalCatalog();
     } catch (error) {
-      log.warn('Failed to start local model download', { slotKey, error });
+      notificationService.error(String(error));
     }
   }, [refreshLocalCatalog]);
 
@@ -516,25 +433,19 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     return () => {
       globalEventBus.off('mode:config:updated', handleConfigUpdate);
       unsubscribe();
-      if (localDownloadPollRef.current) {
-        window.clearInterval(localDownloadPollRef.current);
-        localDownloadPollRef.current = null;
-      }
     };
   }, [loadConfigData, refreshLocalCatalog]);
 
-  // 第一次初始化自动下载本地模型（仅 RWKV 3B，全应用一次）：
-  // 本地 RWKV 是常驻引擎（智能路由 R0/R1、本地工具轮、混合循环都靠它），
-  // 目录加载后发现未就绪即拉起下载——用户无需手动触发。
   useEffect(() => {
-    if (rwkv3bAutoDownloadStarted) return;
-    const entry = localCatalog['rwkv-3b'];
-    if (!entry) return; // 目录尚未加载
-    if (entry.ready || entry.progress !== null) return;
-    rwkv3bAutoDownloadStarted = true;
-    log.info('Auto-downloading local RWKV 3B on first init');
-    void startLocalDownload('rwkv-3b');
-  }, [localCatalog, startLocalDownload]);
+    if (dropdownOpen) void refreshLocalCatalog(true);
+  }, [dropdownOpen, refreshLocalCatalog]);
+
+  const localInstallRunning = localCatalog.some(entry => entry.install?.running);
+  useEffect(() => {
+    if (!localInstallRunning) return;
+    const timer = window.setInterval(() => void refreshLocalCatalog(), 1000);
+    return () => window.clearInterval(timer);
+  }, [localInstallRunning, refreshLocalCatalog]);
 
   // 受控模式的 primary 来自调用方；非受控来自全局配置
   const primaryModelId = isControlled ? (controlledValue ?? null) : (defaultModels.primary || null);
@@ -704,76 +615,11 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     }
   }, [loading, isControlled, onControlledSelect]);
 
-  /**
-   * 选本地 RWKV 档位（3B / 7B）作为单一模型。
-   * 就绪档位均可选：切换档位时先把本地引擎热切换到该权重，
-   * 之后再把对话模型指向 rwkv-local（网关逻辑 id 不变）。
-   */
-  const handleSelectLocalModel = useCallback(async (slotKey: string = 'rwkv-3b') => {
+  const handleSelectLocalModel = useCallback(async (slotKey: string) => {
     if (loading) return;
-    const entry = localCatalog[slotKey];
-    if (!entry?.ready) {
-      notificationService.warning('本地模型尚未下载完成，请先下载');
-      return;
-    }
-    if (slotKey !== 'rwkv-3b' && !entry.resolvedModelPath) {
-      notificationService.error('未找到该本地模型文件，请重新下载');
-      return;
-    }
-
-    persistActiveProfileId(null);
-    setActiveProfileId(null);
-
-    // 档位切换：热切换本地引擎权重（3B 已加载时 Rust 路径 gate 直接返回）
-    if (entry.resolvedModelPath && activeLocalSlotKey !== slotKey) {
-      setLoading(true);
-      try {
-        await invoke('init_llm_engine', {
-          modelPath: entry.resolvedModelPath,
-          vocabPath: entry.resolvedVocabPath ?? null,
-        });
-        setActiveLocalSlotKey(slotKey);
-        notificationService.success(
-          `已切换本地模型：${LOCAL_SLOT_LABEL[slotKey] ?? slotKey}`,
-        );
-      } catch (error) {
-        log.error('Failed to switch local RWKV model', { slotKey, error });
-        notificationService.error(
-          `本地模型切换失败：${error instanceof Error ? error.message : String(error)}`,
-        );
-        return;
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      setActiveLocalSlotKey(slotKey);
-    }
-
-    if (isControlled) {
-      onControlledSelect?.('rwkv-local');
-      setDropdownOpen(false);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const currentDefaultModels = await configManager.getConfig<any>('ai.default_models') || {};
-      await configManager.setConfig('ai.default_models', {
-        ...currentDefaultModels,
-        primary: 'rwkv-local',
-      });
-      setDefaultModels(prev => ({ ...prev, primary: 'rwkv-local' }));
-      log.info('Primary model switched to local RWKV', { slotKey });
-      globalEventBus.emit('mode:config:updated');
-      setDropdownOpen(false);
-    } catch (error) {
-      log.error('Failed to switch to local model', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [loading, isControlled, onControlledSelect, localCatalog, activeLocalSlotKey]);
-
-  /// 当前选中的 Ai00-API 子模型 id（primary 为 'ai00s:<sub>' 复合引用时取 sub；旧 'ai00s' 引用取 ai00s.model_name）
+    const reference = `local-model:${slotKey}`;
+    await handleSelectModel(reference);
+  }, [loading, handleSelectModel]);
   const currentAi00ApiModelId = useMemo(() => {
     if (!primaryModelId) return null;
     if (primaryModelId.startsWith('ai00s:')) {
@@ -788,28 +634,13 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
 
   /// 本地模型槽位：RWKV 3B 为必需档位（本地协同默认模型，首次初始化自动下载）；
   /// 7B/13B 为可选档位，按需下载；就绪后可选为对话模型（选中时热切换引擎权重）。
-  const localSlots = useMemo(() => {
-    const cat = (key: string) =>
-      localCatalog[key] ?? { ready: false, progress: null as number | null, required: false, available: true };
-    const slot = (key: string, label: string) => {
-      const { ready, progress, required, available } = cat(key);
-      return {
-        key,
-        label,
-        ready,
-        progress,
-        required: required ?? false,
-        available: available ?? true,
-        ref: ready && required ? 'rwkv-local' : null,
-      };
-    };
-
-    return [
-      slot('rwkv-3b', 'RWKV 3B'),
-      slot('rwkv-7b', 'RWKV 7B'),
-      slot('rwkv-13b', 'RWKV 13B'),
-    ];
-  }, [localCatalog]);
+  const localSlots = localCatalog.map(entry => ({
+    ...entry,
+    label: entry.display,
+    ready: entry.installed_version !== null,
+    progress: entry.install?.progress ?? 0,
+    size: `${(entry.size_bytes / 1e9).toFixed(1)} GB`,
+  }));
 
   /// 实际可选的 Ai00-API 子模型：受控模式只保留引擎目录里可路由的条目。
   /// 例外：服务端标记 `locked` 的模型仍然展示（灰显 + 锁 + 升级提示）。
@@ -1033,6 +864,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     // 组合生效时直接显示组合名——组合是「按阶段分配模型」，露单个模型名会误导
     if (activeProfile) return activeProfile.name;
 
+    const curated = localCatalog.find(entry => primaryModelId === `local-model:${entry.key}`);
+    if (curated) return curated.display;
     if (currentModel && currentModel.id !== 'auto') {
       return currentModel.modelName || currentModel.configName;
     }
@@ -1048,7 +881,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       return ref;
     }
     return t('modelSelector.autoModel');
-  }, [activeProfile, currentModel, primaryModelId, ai00ApiModels, allModels, t]);
+  }, [activeProfile, currentModel, primaryModelId, localCatalog, ai00ApiModels, allModels, t]);
 
   if (!isControlled && availableModels.length === 0 && ai00ApiModels.length === 0) {
     return null;
@@ -1301,41 +1134,24 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               </div>
               <div className="ai00-x-model-selector__list">
             {localSlots.map(slot => {
-              const downloading = !slot.ready && slot.progress !== null;
-              const statusText = !slot.available
-                ? t('modelSelector.localModels.unavailable')
-                : downloading
-                  ? `${slot.progress}%`
-                  : (slot.ready
-                    ? (slot.required ? null : t('modelSelector.localModels.downloaded'))
-                    : t('modelSelector.localModels.downloadNow'));
-
+              const downloading = slot.install?.running ?? false;
+              const statusText = downloading
+                ? `${slot.progress}%`
+                : slot.ready
+                  ? null
+                  : slot.available
+                    ? `${t('modelSelector.localModels.downloadNow')} · ${slot.size}`
+                    : t('modelSelector.localModels.unavailable');
               const actionable = slot.available && !slot.ready && !downloading;
-              // 就绪档位（3B/7B）都可选为「单一模型」；选中时热切换本地引擎权重
-              const selectable = slot.ready && slot.available;
+              const selectable = slot.ready;
               const interactive = actionable || selectable;
-              const isSelectedLocal = selectable && !activeProfile
-                && primaryModelId === 'rwkv-local'
-                && (activeLocalSlotKey ?? 'rwkv-3b') === slot.key;
+              const isSelectedLocal = selectable && !activeProfile && (
+                primaryModelId === `local-model:${slot.key}`
+                || (primaryModelId === 'rwkv-local' && slot.key === 'rwkv-3b')
+              );
               const detailKey = `local:${slot.key}`;
-              const detailItems: ModelDetailItem[] = [
-                {
-                  label: '状态',
-                  value: !slot.available
-                    ? t('modelSelector.localModels.unavailable')
-                    : downloading
-                      ? `${t('modelSelector.localModels.downloading')} ${slot.progress}%`
-                      : slot.ready
-                        ? t('modelSelector.localModels.downloaded')
-                        : t('modelSelector.localModels.notReady'),
-                },
-                {
-                  label: '定位',
-                  value: slot.required
-                    ? '常驻引擎默认档（智能路由 / 本地工具轮），也可选为对话模型'
-                    : '可选档位，下载后可切换本地引擎加载',
-                },
-              ];
+              const detailItems: ModelDetailItem[] = [{ label: '下载大小 / Download size', value: slot.size }];
+              if (slot.install?.error) detailItems.push({ label: '下载失败 / Download failed', value: slot.install.error });
               return (
                 <Popover key={slot.key} open={detailId === detailKey} modal={false}>
                   <PopoverAnchor asChild>
@@ -1355,14 +1171,14 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                       onMouseLeave={scheduleCloseDetail}
                       onClick={() => {
                         // 未就绪的可选档位：点行拉起下载；就绪档位：选为单一模型
-                        if (actionable) void startLocalDownload(slot.key);
+                        if (actionable) void startLocalDownload(slot);
                         else if (selectable) void handleSelectLocalModel(slot.key);
                       }}
                       onKeyDown={(e) => {
                         if (!interactive) return;
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         e.preventDefault();
-                        if (actionable) void startLocalDownload(slot.key);
+                        if (actionable) void startLocalDownload(slot);
                         else if (selectable) void handleSelectLocalModel(slot.key);
                       }}
                     >
@@ -1374,10 +1190,15 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                           <span className="ai00-x-model-selector__option-name">
                             {slot.label}
                           </span>
-                          {slot.required && (
-                            <span className="ai00-x-model-selector__option-tag">
-                              {t('modelSelector.localModels.defaultBadge')}
-                            </span>
+                          {slot.ready && slot.available && !downloading && slot.version > (slot.installed_version ?? 0) && (
+                            <button type="button" className="ai00-x-model-selector__option-tag"
+                              onKeyDown={event => event.stopPropagation()}
+                              onClick={event => {
+                                event.stopPropagation();
+                                void startLocalDownload(slot);
+                              }}>
+                              {t('modelSelector.localModels.update')}
+                            </button>
                           )}
                         </div>
                       </div>
@@ -1402,7 +1223,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   >
                     <ModelDetailCard
                       title={slot.label}
-                      meta={slot.required ? '本地常驻默认档' : '本地可选档位'}
+                      meta={slot.size}
                       items={detailItems}
                     />
                   </PopoverContent>

@@ -1014,6 +1014,7 @@
       "notReady": "Model not downloaded, click to start downloading",
       "notReadyShort": "Not ready",
       "downloadNow": "Download",
+      "update": "Update",
       "downloading": "Downloading",
       "defaultBadge": "Default",
       "downloaded": "Downloaded",
