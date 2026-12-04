@@ -179,7 +179,8 @@ static FFI: std::sync::OnceLock<Result<LlamaFFI, String>> = std::sync::OnceLock:
 pub fn get_ffi() -> Result<&'static LlamaFFI, String> {
     FFI.get_or_init(|| unsafe {
         let ort_path = super::dylib::get_runtime_dir();
-        let llama_dir = super::dylib::get_llama_runtime_dir();
+        let llama_dir = crate::runtime::init::find_llama_lib_dir()
+            .unwrap_or_else(super::dylib::get_llama_runtime_dir);
         let _ = super::dylib::set_library_search_path();
 
         let backend = crate::runtime::init::get_active_backend();
@@ -256,6 +257,10 @@ pub fn get_ffi() -> Result<&'static LlamaFFI, String> {
         // Fallback to llama_dir for legacy layouts.
         let gguf_dir = crate::runtime::init::find_gguf_lib_dir();
         let resolve_ggml = |name: &str| -> Option<std::path::PathBuf> {
+            let packaged = llama_dir.join(name);
+            if packaged.is_file() {
+                return Some(packaged);
+            }
             if let Some(ref gguf) = gguf_dir {
                 let p = gguf.join(name);
                 if p.exists() {

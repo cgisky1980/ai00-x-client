@@ -25,10 +25,8 @@ jobs:
     name: Bump llama.cpp to latest stable
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (with submodules)
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -64,7 +62,6 @@ jobs:
           branch: feat/update-llama-cpp
           base: master
           add-paths: |
-            llama.cpp
             src/crates/inference/src/runtime/downloader.rs
             scripts/pack-runtime.mjs
           commit-message: |
@@ -74,6 +71,6 @@ jobs:
           title: 'chore: bump llama.cpp to latest stable release'
           body: |
             Auto-detected a newer stable llama.cpp release. The version constant
-            and submodule pointer have been updated. Please review before merging.
+            has been updated. Please review before merging.
           delete-branch: true
           labels: dependencies

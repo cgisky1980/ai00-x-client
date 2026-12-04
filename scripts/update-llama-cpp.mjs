@@ -18,7 +18,6 @@
  * The script is idempotent: running it again after an update reports
  * "already up to date" and exits 0.
  */
-import { execSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -27,7 +26,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const LLAMA_REPO = 'ggml-org/llama.cpp';
-const SUBMODULE_DIR = join(ROOT, 'llama.cpp');
 const DOWNLOADER = join(ROOT, 'src', 'crates', 'inference', 'src', 'runtime', 'downloader.rs');
 const PACK_RUNTIME = join(ROOT, 'scripts', 'pack-runtime.mjs');
 
@@ -93,19 +91,6 @@ function bumpConstants(version) {
   log(`  - ${PACK_RUNTIME.replace(ROOT, 'scripts/..').replace(/\\/g, '/')}`);
 }
 
-// Point the submodule at the release tag and stage the gitlink change in the
-// parent repo so the workflow can commit it. The submodule from
-// `actions/checkout` is a shallow clone (only the pinned commit), so the new
-// tag must be fetched before checkout.
-function bumpSubmodule(tag) {
-  log(`Fetching tag ${tag} into submodule...`);
-  execSync(`git -C "${SUBMODULE_DIR}" fetch --depth 1 origin tag ${tag}`, { stdio: 'inherit' });
-  log(`Checking out submodule at ${tag}...`);
-  execSync(`git -C "${SUBMODULE_DIR}" checkout ${tag}`, { stdio: 'inherit' });
-  // Stage the submodule pointer change in the parent repository.
-  execSync(`git add llama.cpp`, { cwd: ROOT, stdio: 'inherit' });
-  log(`Submodule pointer updated to ${tag} and staged.`);
-}
 
 async function main() {
   const pinned = getPinnedVersion();
@@ -121,7 +106,6 @@ async function main() {
 
   log(`Newer release detected: ${pinned} -> ${latest}`);
   bumpConstants(latest);
-  bumpSubmodule(latest);
   log(`Done. llama.cpp upgraded from ${pinned} to ${latest}.`);
   process.exit(2);
 }

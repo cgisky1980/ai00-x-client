@@ -54,28 +54,8 @@ async function main() {
   // reproducible installer builds.
   process.env.CARGO_INCREMENTAL = '0';
 
-  // Assemble locally-built runtime DLLs into target/release/runtime/, then
-  // pack them into dist/runtime-*.zip for the first-run download channel
-  // (the installer no longer bundles the runtime — split-installer design).
-  //
-  // pack-runtime.mjs collects build outputs (llama.dll, ggml, acestep_c.dll,
-  // qwen3_fa.dll) produced by the crate build.rs scripts. Those only exist
-  // after `cargo build`, but Tauri's beforeBuildCommand runs before cargo
-  // build, so we must compile first here. This mirrors what `tauri build`
-  // compiles (release, the ai00-x-desktop bin pulls in inference + acestep),
-  // and Tauri reuses the already-built artifacts.
-  console.log('[runtime] Pre-building release (so pack-runtime finds outputs)...');
-  try {
-    execSync('cargo build --release -p ai00-x-desktop', {
-      cwd: ROOT,
-      stdio: 'inherit',
-    });
-  } catch (e) {
-    console.error('[runtime] cargo pre-build failed:', e.message);
-    process.exit(1);
-  }
-
-  console.log('[runtime] Collecting runtime DLLs + packing runtime zip...');
+  // Stage the upstream libraries before Tauri validates installer resources.
+  console.log('[runtime] Preparing precompiled runtime archive...');
   try {
     execSync('node scripts/pack-runtime.mjs --pack-zip', { cwd: ROOT, stdio: 'inherit' });
   } catch (e) {

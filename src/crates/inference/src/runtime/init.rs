@@ -88,6 +88,23 @@ pub fn find_llama_lib_dir() -> Option<PathBuf> {
             .join(LLAMA_CPP_VERSION),
     );
 
+    for root in [get_runtime_dir(), get_app_root_dir().join("runtime")] {
+        if let Ok(entries) = std::fs::read_dir(root.join("llama")) {
+            let mut packaged: Vec<_> = entries.flatten().map(|entry| entry.path()).collect();
+            packaged.sort();
+            candidates.extend(packaged.into_iter().filter(|dir| {
+                dir.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| {
+                        name == LLAMA_CPP_VERSION
+                            || name
+                                .strip_prefix(LLAMA_CPP_VERSION)
+                                .is_some_and(|suffix| suffix.starts_with('-'))
+                    })
+            }));
+        }
+    }
+
     for dir in &candidates {
         if dir.join(lib_filename).exists() {
             return Some(dir.clone());
@@ -184,36 +201,12 @@ fn collect_versioned_search_paths() -> Vec<PathBuf> {
         paths.push(runtime_dir.clone());
     }
 
-    // GGUF dir FIRST: shared GGML DLLs (ggml-base/ggml/ggml-cuda) now live
-    // in runtime/gguf/ and must be found before llama_dir/acestep_dir so that
-    // both llama.dll and acestep_c.dll load the same version.
-    // Use find_gguf_lib_dir() (not get_gguf_dir()) because in dev mode
-    // AI00X_RUNTIME_DIR is overridden and the actual DLLs live elsewhere.
+    if let Some(llama_dir) = find_llama_lib_dir() {
+        paths.push(llama_dir);
+    }
     if let Some(gguf_dir) = find_gguf_lib_dir() {
         paths.push(gguf_dir);
     }
-
-    // Llama dir: check build-time path first (from build.rs), then runtime.
-    if let Some(llama_dir) = find_llama_lib_dir() {
-        paths.push(llama_dir);
-    } else {
-        let llama_dir = get_llama_dir();
-        if llama_dir.exists() {
-            paths.push(llama_dir);
-        } else {
-            let legacy_dir = runtime_dir.join("llama").join(LLAMA_CPP_VERSION);
-            if legacy_dir.exists() {
-                paths.push(legacy_dir);
-            } else if (runtime_dir.join("llama.dll").exists()
-                || runtime_dir.join("libllama.so").exists()
-                || runtime_dir.join("libllama.dylib").exists())
-                && !paths.contains(&runtime_dir)
-            {
-                paths.push(runtime_dir.clone());
-            }
-        }
-    }
-
     let mnn_dir = get_mnn_dir();
     if mnn_dir.exists() {
         paths.push(mnn_dir);

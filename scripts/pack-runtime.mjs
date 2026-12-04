@@ -23,7 +23,7 @@
  * llama.cpp release asset `cudart-llama-bin-win-cuda-<ver>-x64.zip` (built
  * with the same CUDA toolchain) into runtime/llama/<ver>-cuda-<x.y>/.
  */
-import { existsSync, readdirSync, mkdirSync, copyFileSync, rmSync, statSync, readFileSync, createWriteStream, realpathSync } from 'fs';
+import { existsSync, readdirSync, mkdirSync, copyFileSync, rmSync, statSync, readFileSync, createWriteStream, realpathSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, basename, resolve } from 'path';
 import { spawnSync } from 'child_process';
@@ -79,7 +79,7 @@ function log(msg) {
 }
 
 function isLibFile(name) {
-  return DLL_EXTS.some((ext) => name.endsWith(ext));
+  return DLL_EXTS.some((ext) => name.endsWith(ext)) || /\.so(?:\.\d+)+$/.test(name);
 }
 
 // Prune non-library artifacts (pdb/lib) from a runtime subdir tree.
@@ -95,7 +95,7 @@ function pruneNonLibs(dir) {
         rmSync(full, { recursive: true, force: true });
         log(`pruned empty dir ${full.replace(ROOT + '\\', '')}`);
       }
-    } else if (entry.name === '.active_backend') {
+    } else if (['.active_backend', '.prebuilt-release'].includes(entry.name)) {
       // preserve runtime state marker
       continue;
     } else if (!isLibFile(entry.name)) {
@@ -116,31 +116,45 @@ function copyLib(src, dst) {
   return true;
 }
 
-// Find the actual build output dir for llama (Visual Studio → bin/Release, Ninja → bin).
-function findLlamaLibDir() {
-  const prebuilt = process.env.LLAMA_PREBUILT_DIR;
-  if (prebuilt) return resolve(prebuilt);
-  const candidates = [
-    join(ROOT, '.llama-build', 'bin', 'Release'),
-    join(ROOT, '.llama-build', 'bin'),
-    join(ROOT, '.llama-build'),
-  ];
-  return candidates.find((d) => existsSync(join(d, 'llama.dll')));
+function resolveLlamaBackend() {
+  return process.env.LLAMA_BACKEND || ({ win32: 'vulkan', linux: 'cpu', darwin: 'metal' })[process.platform];
 }
 
-// Resolve the llama backend from the runtime's own marker (`.active_backend`),
-// falling back to env, then to a sensible default. The runtime looks up
-// `runtime/llama/<LLAMA_CPP_VERSION>-<backend>/`.
-function resolveLlamaBackend() {
-  const activeMarker = join(RUNTIME, 'llama', '.active_backend');
-  if (existsSync(activeMarker)) {
-    return readFileSync(activeMarker).toString().trim();
+async function stageLlama(backend, target) {
+  const arch = { x64: 'x64', arm64: 'arm64' }[process.arch];
+  const platform = { win32: 'win', linux: 'ubuntu', darwin: 'macos' }[process.platform];
+  const variant = platform === 'macos' || (platform === 'ubuntu' && backend === 'cpu') ? '' : `-${backend}`;
+  const ext = platform === 'win' ? 'zip' : 'tar.gz';
+  const library = { win: 'llama.dll', ubuntu: 'libllama.so', macos: 'libllama.dylib' }[platform];
+  const filename = `llama-${VERSIONS.llama}-bin-${platform}${variant}-${arch}.${ext}`;
+  const supplied = process.env.LLAMA_PREBUILT_DIR;
+  const stamp = join(target, '.prebuilt-release');
+  if (!supplied && existsSync(stamp) && readFileSync(stamp, 'utf8') === filename && existsSync(join(target, library))) return;
+
+  const tmp = join(RUNTIME, 'llama', '.llama-download');
+  mkdirSync(tmp, { recursive: true });
+  try {
+    let source = supplied && resolve(supplied);
+    if (!source) {
+      const archive = join(tmp, filename);
+      await downloadWithMirrors(`https://github.com/ggml-org/llama.cpp/releases/download/${VERSIONS.llama}/${filename}`, archive);
+      const extracted = join(tmp, 'extract');
+      mkdirSync(extracted, { recursive: true });
+      runTar(['-xf', archive, '-C', extracted]);
+      const mainLibrary = collectLibFiles(extracted).find(file => basename(file) === library);
+      if (!mainLibrary) throw new Error(`Missing ${library} in ${filename}`);
+      source = dirname(mainLibrary);
+    }
+    if (!existsSync(join(source, library))) throw new Error(`Missing ${library} in ${source}`);
+    for (const file of readdirSync(source).filter(isLibFile)) {
+      if (resolve(source) !== resolve(target)) copyLib(join(source, file), join(target, file));
+    }
+    if (!supplied) writeFileSync(stamp, filename);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
-  if (process.env.LLAMA_BACKEND) {
-    return process.env.LLAMA_BACKEND;
-  }
-  return 'cuda-12.4';
 }
+
 
 async function main() {
   mkdirSync(RUNTIME, { recursive: true });
@@ -149,26 +163,7 @@ async function main() {
   const segment = backend === 'metal' || backend === '' ? VERSIONS.llama : `${VERSIONS.llama}-${backend}`;
   const llamaTarget = join(RUNTIME, 'llama', segment);
 
-  // ── 1. llama (llama.dll + ggml + qwen3_fa) ────────────────────────
-  const llamaDir = findLlamaLibDir();
-  if (llamaDir) {
-    // The full llama DLL set (llama.dll + its ggml) must stay co-located so
-    // the Windows loader resolves GGML deps when loading llama.dll.
-    for (const f of readdirSync(llamaDir)) {
-      if (isLibFile(f)) {
-        copyLib(join(llamaDir, f), join(llamaTarget, f));
-      }
-    }
-    // Shared GGML DLLs → runtime/gguf (used by qwen3_fa).
-    const gguf = join(RUNTIME, 'gguf');
-    for (const f of readdirSync(llamaDir)) {
-      if ((f.startsWith('ggml') || f.startsWith('qwen3_fa')) && isLibFile(f)) {
-        copyLib(join(llamaDir, f), join(gguf, f));
-      }
-    }
-  } else {
-    log('WARN: llama build output not found (.llama-build missing) — run cargo build first');
-  }
+  await stageLlama(backend, llamaTarget);
 
   // ── 1b. CUDA runtime (cudart/cublas) from official llama.cpp release ──
   // ggml-cuda.dll depends on cudart64_*.dll + cublas64_*.dll which are CUDA
@@ -369,9 +364,8 @@ async function downloadCudaRuntime(backend, llamaTarget) {
   try {
     await downloadWithMirrors(targetUrl, archive);
   } catch (e) {
-    log(`WARN: CUDA runtime download failed (${e.message}). GPU backends will require a CUDA Toolkit on PATH.`);
     rmSync(tmpDir, { recursive: true, force: true });
-    return;
+    throw e;
   }
 
   const extractDir = join(tmpDir, 'extract');
@@ -379,17 +373,15 @@ async function downloadCudaRuntime(backend, llamaTarget) {
   try {
     runTar(['-xf', archive, '-C', extractDir]);
   } catch (e) {
-    log(`WARN: CUDA runtime extract failed (${e.message}).`);
     rmSync(tmpDir, { recursive: true, force: true });
-    return;
+    throw e;
   }
 
   // The archive holds only the CUDA runtime DLLs (cudart/cublas/cublasLt...).
   const found = collectLibFiles(extractDir);
   if (found.length === 0) {
-    log('WARN: no shared libs found in cudart archive.');
     rmSync(tmpDir, { recursive: true, force: true });
-    return;
+    throw new Error('No shared libraries found in CUDA runtime archive');
   }
   mkdirSync(llamaTarget, { recursive: true });
   for (const src of found) {
