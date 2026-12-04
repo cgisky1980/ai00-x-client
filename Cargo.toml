@@ -9,7 +9,6 @@ members = [
     "src/crates/webdriver",
     "src/crates/agent-host",
     "src/apps/desktop",
-    "src/crates/sa3",
     "src/crates/acestep",
 ]
 

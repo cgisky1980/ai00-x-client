@@ -62,7 +62,6 @@ LFS_THRESHOLD = 50 * 1024 * 1024
 # - acestep: ~14.2 GB of presets, downloaded only when the user picks one
 #   (acestep_download_preset; also pulls the ASR aligner as a companion).
 # - ASR forced-aligner: acestep companion, fetched together with a preset.
-# sa3 IS registered (first-launch download, ~1.6 GB) per product decision.
 MANIFEST_EXCLUDE_COMPONENTS = {"acestep", "resources"}
 MANIFEST_EXCLUDE_FILES = {"asr/qwen3-forced-aligner-0.6b-q8_0.gguf"}
 

@@ -18,8 +18,6 @@ export function VoiceEngineStatusSection() {
   const [engineStatus, setEngineStatus] = useState<EngineInitStatus | null>(null);
   const [asrReiniting, setAsrReiniting] = useState(false);
   const [ttsReiniting, setTtsReiniting] = useState(false);
-  const [audioGenReiniting, setAudioGenReiniting] = useState(false);
-  const [audioGenBackend, setAudioGenBackend] = useState<string>('');
   const [reinitError, setReinitError] = useState<string | null>(null);
 
   const loadEngineStatus = useCallback(async () => {
@@ -28,13 +26,6 @@ export function VoiceEngineStatusSection() {
       setEngineStatus(status);
     } catch {
       setEngineStatus(null);
-    }
-    try {
-      const gpuInfo = await invoke<{ cuda_available: boolean; vulkan_available: boolean; recommended_backend: number }>('detect_mnn_gpu');
-      const backendName = gpuInfo.recommended_backend === 1 ? 'CUDA' : gpuInfo.recommended_backend === 2 ? 'Vulkan' : 'CPU';
-      setAudioGenBackend(backendName);
-    } catch {
-      setAudioGenBackend('CPU');
     }
   }, []);
 
@@ -69,22 +60,6 @@ export function VoiceEngineStatusSection() {
       setReinitError(`TTS: ${msg}`);
     } finally {
       setTtsReiniting(false);
-    }
-  }, [loadEngineStatus]);
-
-  const handleReinitAudioGen = useCallback(async () => {
-    setAudioGenReiniting(true);
-    setReinitError(null);
-    try {
-      const exeDir = await invoke<string>('get_exe_dir_cmd');
-      const gpuInfo = await invoke<{ cuda_available: boolean; vulkan_available: boolean; recommended_backend: number }>('detect_mnn_gpu');
-      await vrmApi.engine.reinitAudioGen(exeDir + '/models/sa3', 'sm-music', gpuInfo.recommended_backend, true, 10.0);
-      await loadEngineStatus();
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      setReinitError(`Audio Gen: ${msg}`);
-    } finally {
-      setAudioGenReiniting(false);
     }
   }, [loadEngineStatus]);
 
@@ -138,33 +113,6 @@ export function VoiceEngineStatusSection() {
           </button>
         </div>
       </ConfigPageRow>
-
-      <ConfigPageRow
-        label={t('engineStatus.audioGenLabel')}
-        description={t('engineStatus.audioGenDesc', { defaultValue: 'Music and sound effect generation engine' })}
-        align="center"
-      >
-        <div className="ai00-x-voice-config__engine-row">
-          <span className={`ai00-x-voice-config__status ${engineStatus?.audio_gen_initialized ? 'is-running' : 'is-stopped'}`}>
-            {engineStatus?.audio_gen_initialized
-              ? t('engineStatus.initialized', { defaultValue: 'Initialized' })
-              : t('engineStatus.notInitialized', { defaultValue: 'Not Initialized' })}
-          </span>
-          {audioGenBackend && (
-            <span className="ai00-x-voice-config__backend-tag">{audioGenBackend}</span>
-          )}
-          <button
-            type="button"
-            className="ai00-x-voice-config__refresh-btn"
-            onClick={handleReinitAudioGen}
-            disabled={audioGenReiniting}
-            title={t('engineStatus.reinitAudioGen', { defaultValue: 'Re-initialize Audio Generation engine' })}
-          >
-            <RefreshCw size={14} className={audioGenReiniting ? 'is-spinning' : ''} />
-          </button>
-        </div>
-      </ConfigPageRow>
-
       {reinitError && (
         <ConfigPageRow
           label={t('engineStatus.error', { defaultValue: 'Error' })}

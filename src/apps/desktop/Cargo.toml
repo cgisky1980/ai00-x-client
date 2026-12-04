@@ -27,7 +27,6 @@ ai00-x-git = { path = "../../crates/git" }
 ai00-x-inference = { path = "../../crates/inference" }
 ai00-x-events = { path = "../../crates/events" }
 ai00-x-acestep = { path = "../../crates/acestep" }
-sa3-rs = { path = "../../crates/sa3" }
 ai00-x-agent-host = { path = "../../crates/agent-host" }
 
 # 划词翻译：源语言检测（纯 Rust，离线）

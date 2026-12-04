@@ -6,7 +6,6 @@ pub mod ai_gateway;
 pub mod api;
 pub mod asr;
 pub mod audio_capture;
-pub mod audio_gen;
 pub mod audio_playback;
 pub mod auth;
 pub mod auth_vault;
@@ -567,12 +566,6 @@ pub async fn run() {
             model_init::init_tts_engine,
             model_init::reinit_asr_engine,
             model_init::reinit_tts_engine,
-            model_init::init_audio_gen_engine,
-            model_init::reinit_audio_gen_engine,
-            model_init::generate_audio,
-            model_init::get_audio_gen_status,
-            model_init::check_audio_gen_models,
-            model_init::detect_mnn_gpu,
             model_init::get_speakers,
             model_init::delete_speaker,
             model_init::update_speaker_meta,

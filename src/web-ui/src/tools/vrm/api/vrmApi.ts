@@ -86,7 +86,6 @@ export interface EngineInitStatus {
   tts_initialized: boolean
   llm_initialized: boolean
   embedding_initialized: boolean
-  audio_gen_initialized: boolean
 }
 
 export interface TtsChunkEvent {
@@ -180,10 +179,6 @@ export const vrmApi = {
     initAsr: (modelDir: string) => invoke<void>('init_asr_engine', { modelDir }),
     reinitAsr: (modelDir: string) => invoke<void>('reinit_asr_engine', { modelDir }),
     reinitTts: (modelDir: string, quant: string) => invoke<void>('reinit_tts_engine', { modelDir, quant }),
-    initAudioGen: (modelDir: string, variant: string, mnnGpu: number, mnnInt8: boolean, defaultDuration: number) =>
-      invoke<void>('init_audio_gen_engine', { modelDir, variant, mnnGpu, mnnInt8, defaultDuration }),
-    reinitAudioGen: (modelDir: string, variant: string, mnnGpu: number, mnnInt8: boolean, defaultDuration: number) =>
-      invoke<void>('reinit_audio_gen_engine', { modelDir, variant, mnnGpu, mnnInt8, defaultDuration }),
   },
 }
 

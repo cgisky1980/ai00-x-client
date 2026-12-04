@@ -93,7 +93,6 @@ impl RuntimeDownloader {
         self.download_onnx_runtime(runtime_dir).await?;
         // llama.cpp is compiled from source via build.rs (LLAMA_LIB_DIR).
         // No runtime download needed.
-        self.download_mnn(runtime_dir).await?;
         self.download_acestep(runtime_dir).await?;
         Ok(())
     }
@@ -109,10 +108,6 @@ impl RuntimeDownloader {
             format!("{}-{}", LLAMA_CPP_VERSION, backend)
         };
         runtime_dir.join("llama").join(segment)
-    }
-
-    pub fn get_mnn_dir(runtime_dir: &Path) -> std::path::PathBuf {
-        runtime_dir.join("mnn").join(MNN_VERSION)
     }
 
     pub fn get_acestep_dir(runtime_dir: &Path) -> std::path::PathBuf {
@@ -187,48 +182,6 @@ impl RuntimeDownloader {
             "[Runtime] ONNX Runtime {} installed successfully.",
             ORT_VERSION
         );
-        Ok(())
-    }
-
-    /// Download MNN runtime DLLs (mnn_dit_bridge.dll + MNN.dll) to runtime/mnn/{VERSION}/
-    /// TODO: Implement actual download from GitHub Release or custom server.
-    /// For now, just checks if the DLLs already exist locally.
-    pub async fn download_mnn(&self, runtime_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
-        let mnn_dir = Self::get_mnn_dir(runtime_dir);
-
-        let bridge_dll = if cfg!(target_os = "windows") {
-            "mnn_dit_bridge.dll"
-        } else if cfg!(target_os = "macos") {
-            "libmnn_dit_bridge.dylib"
-        } else {
-            "libmnn_dit_bridge.so"
-        };
-
-        if mnn_dir.join(bridge_dll).exists() {
-            log::info!(
-                "[Runtime] MNN {} already exists, skipping download.",
-                MNN_VERSION
-            );
-            return Ok(());
-        }
-
-        log::info!(
-            "[Runtime] MNN {} not found at {}. Download not yet implemented - please place DLLs manually.",
-            MNN_VERSION,
-            mnn_dir.display()
-        );
-
-        // TODO: Implement download logic when release URL is available
-        // Example:
-        // let mnn_url = format!(
-        //     "https://github.com/{owner}/{repo}/releases/download/v{MNN_VERSION}/mnn-{os}-{arch}.zip"
-        // );
-        // std::fs::create_dir_all(&mnn_dir)?;
-        // let tmp_file = mnn_dir.join("mnn_runtime.tmp");
-        // self.download_with_fallback(&mnn_url, &tmp_file).await?;
-        // self.extract_zip(&tmp_file, &mnn_dir, "", "")?;
-        // let _ = std::fs::remove_file(&tmp_file);
-
         Ok(())
     }
 
@@ -316,38 +269,6 @@ impl RuntimeDownloader {
             "[Runtime] AceStep {} installed successfully.",
             ACESTEP_VERSION
         );
-        Ok(())
-    }
-
-    /// Download SA3 model files (.mnn, .json) to models/sa3/
-    /// TODO: Implement actual download from GitHub Release or custom server.
-    /// For now, just checks if the model files already exist locally.
-    pub async fn download_sa3_models(
-        &self,
-        models_dir: &Path,
-    ) -> Result<(), Box<dyn std::error::Error>> {
-        let sa3_dir = models_dir.join("sa3");
-
-        if sa3_dir.join("tokenizer.json").exists() {
-            log::info!("[Runtime] SA3 models already exist, skipping download.");
-            return Ok(());
-        }
-
-        log::info!(
-            "[Runtime] SA3 models not found at {}. Download not yet implemented - please place model files manually.",
-            sa3_dir.display()
-        );
-
-        // TODO: Implement download logic when release URL is available
-        // std::fs::create_dir_all(&sa3_dir)?;
-        // let sa3_url = format!(
-        //     "https://github.com/{owner}/{repo}/releases/download/sa3-models/sa3-int8.zip"
-        // );
-        // let tmp_file = sa3_dir.join("sa3_models.tmp");
-        // self.download_with_fallback(&sa3_url, &tmp_file).await?;
-        // self.extract_zip(&tmp_file, &sa3_dir, "", "")?;
-        // let _ = std::fs::remove_file(&tmp_file);
-
         Ok(())
     }
 

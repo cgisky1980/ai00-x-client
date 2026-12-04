@@ -41,7 +41,6 @@ const VERSIONS = {
   llama: 'b10369',
   acestep: '0.0.1',
   onnx: '1.23.2',
-  mnn: '1.0.0',
 };
 
 const DLL_EXTS = ['.dll', '.so', '.dylib'];
@@ -220,17 +219,10 @@ async function main() {
   // runtime/onnx/<ver>/. Skip if already present.
   downloadOnnxRuntime();
 
-  // ── 3b. mnn: pre-download upstream prebuilt libs (not compiled) ──
-  // SA3 models run on MNN via mnn_dit_bridge. The bridge C source lives in
-  // the cgisky1980/MNN fork; upstream stable-audio-3-rs publishes prebuilt
-  // `mnn-libs-{platform}-{backend}.{zip|tar.gz}`. Download & extract into
-  // runtime/mnn/<ver>/. Skip if already present.
-  downloadMnnRuntime();
 
-  // ── 4. onnxruntime / mnn / llama / gguf: prune non-libs ───────────
+  // ── 4. onnxruntime / llama / gguf: prune non-libs ───────────
   // Keep any existing .active_backend marker file (runtime writes it).
   pruneNonLibs(join(RUNTIME, 'onnx'));
-  pruneNonLibs(join(RUNTIME, 'mnn'));
   pruneNonLibs(join(RUNTIME, 'llama'));
   pruneNonLibs(join(RUNTIME, 'gguf'));
 
@@ -439,90 +431,6 @@ async function downloadCudaRuntime(backend, llamaTarget) {
   for (const src of found) {
     copyFileSync(src, join(llamaTarget, basename(src)));
     log(`  cuda lib ${basename(src)} (${Math.round(statSync(src).size / 1024 / 1024 * 10) / 10} MB)`);
-  }
-  rmSync(tmpDir, { recursive: true, force: true });
-}
-
-// ── mnn predownload ────────────────────────────────────────────────
-// SA3 (StableAudio3) models run on MNN via mnn_dit_bridge. The C bridge
-// source lives in the cgisky1980/MNN fork; upstream stable-audio-3-rs
-// publishes prebuilt archives `mnn-libs-<platform>-<backend>.{zip|tar.gz}`
-// (platform = windows-latest/ubuntu-latest/macos-latest, backend = cuda/metal).
-// Runtime expects MNN.dll + mnn_dit_bridge.dll in runtime/mnn/<ver>/.
-function mnnPlatform() {
-  const os =
-    process.platform === 'win32' ? 'windows-latest'
-    : process.platform === 'darwin' ? 'macos-latest'
-    : process.platform === 'linux' ? 'ubuntu-latest'
-    : null;
-  const backend =
-    process.platform === 'darwin' ? 'metal'
-    : (process.platform === 'win32' || process.platform === 'linux') ? 'cuda'
-    : null;
-  if (!os || !backend) return null;
-  return { os, backend, ext: process.platform === 'win32' ? 'zip' : 'tar.gz' };
-}
-
-async function downloadMnnRuntime() {
-  const ver = VERSIONS.mnn;
-  const mnnDir = join(RUNTIME, 'mnn', ver);
-  const bridgeName =
-    process.platform === 'win32' ? 'mnn_dit_bridge.dll'
-    : process.platform === 'darwin' ? 'libmnn_dit_bridge.dylib'
-    : 'libmnn_dit_bridge.so';
-
-  if (existsSync(join(mnnDir, bridgeName))) {
-    log(`mnn ${ver} already present, skipping download`);
-    return;
-  }
-
-  const plat = mnnPlatform();
-  if (!plat) {
-    log(`WARN: unsupported platform ${process.platform}/${process.arch}, mnn not downloaded`);
-    return;
-  }
-
-  const filename = `mnn-libs-${plat.os}-${plat.backend}.${plat.ext}`;
-  const targetUrl = `https://github.com/cgisky1980/stable-audio-3-rs/releases/latest/download/${filename}`;
-  const tmpDir = join(RUNTIME, 'mnn', '.mnn-download');
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
-  const archive = join(tmpDir, filename);
-
-  log(`Downloading mnn libs (${plat.os}, ${plat.backend})...`);
-  try {
-    const res = await fetch(targetUrl, { redirect: 'follow' });
-    if (!res.ok || !res.body) {
-      throw new Error(`HTTP ${res.status} for ${targetUrl}`);
-    }
-    await pipeline(res.body, createWriteStream(archive));
-  } catch (e) {
-    log(`WARN: mnn download failed (${e.message}). SA3 audio-gen will require a manual runtime.`);
-    rmSync(tmpDir, { recursive: true, force: true });
-    return;
-  }
-
-  const extractDir = join(tmpDir, 'extract');
-  mkdirSync(extractDir, { recursive: true });
-  try {
-    runTar(plat.ext === 'zip' ? ['-xf', archive, '-C', extractDir] : ['-xzf', archive, '-C', extractDir]);
-  } catch (e) {
-    log(`WARN: mnn extract failed (${e.message}); SA3 audio-gen will require a manual runtime.`);
-    rmSync(tmpDir, { recursive: true, force: true });
-    return;
-  }
-
-  // Copy all shared libs found in the archive into runtime/mnn/<ver>/.
-  const found = collectLibFiles(extractDir);
-  if (found.length === 0) {
-    log(`WARN: no shared libs found in mnn archive; SA3 audio-gen will require a manual runtime.`);
-    rmSync(tmpDir, { recursive: true, force: true });
-    return;
-  }
-  mkdirSync(mnnDir, { recursive: true });
-  for (const src of found) {
-    copyFileSync(src, join(mnnDir, basename(src)));
-    log(`  mnn lib ${basename(src)} (${Math.round(statSync(src).size / 1024 / 1024 * 10) / 10} MB)`);
   }
   rmSync(tmpDir, { recursive: true, force: true });
 }

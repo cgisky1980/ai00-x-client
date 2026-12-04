@@ -7,7 +7,6 @@ import {
   Volume2,
   VolumeX,
   Music2,
-  Piano,
   Loader2,
   Heart,
   ListMusic,
@@ -75,7 +74,6 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
   const acestepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // ---- 空态模式选择：'song' 歌曲电台 / 'music' 纯音乐电台（互斥，默认歌曲）----
-  const [mode, setMode] = useState<'song' | 'music'>('song')
   // 电台启动中（拉池/解析/生成有延迟，给即时反馈避免"点了没反应"）
   const [starting, setStarting] = useState(false)
   // 进度条拖动：拖动中用本地比例预览，松手才真正 seek
@@ -187,22 +185,11 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
     // 兜底：20s 后无论是否成功都退出 starting（生成式电台首次可能较慢/失败）
     startTimerRef.current = setTimeout(finish, 20000)
 
-    try {
-      if (mode === 'song') {
-        emit('music-source://radio-command', { action: 'start' }).catch((e) => {
-          console.warn('[MusicActivity] start song radio failed:', e)
-          finish()
-        })
-      } else {
-        await useBgmPlayerStore.getState().requestActive('vrm-radio').catch(() => {})
-        await audio.startRadio('random')
-        // VRM 电台 startRadio 返回即已开始，无需等 activeSource
-        finish()
-      }
-    } catch {
+    void emit('music-source://radio-command', { action: 'start' }).catch((error) => {
+      console.warn('[MusicActivity] start song radio failed:', error)
       finish()
-    }
-  }, [mode, audio, starting])
+    })
+  }, [starting])
 
   // 检测到播放真正开始（activeSource 出现）→ 结束 starting
   useEffect(() => {
@@ -432,22 +419,7 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
           onClick={(e) => { e.stopPropagation(); onOpenWindow() }}
         >
           <div className="music-activity__empty-bar">
-            <div className="music-activity__mode-switch">
-              <button
-                className={`music-activity__mode-btn${mode === 'song' ? ' is-active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); setMode('song') }}
-                title={t('audio.island.radio.song', { defaultValue: '歌曲电台' })}
-              >
-                <Music2 size={17} />
-              </button>
-              <button
-                className={`music-activity__mode-btn${mode === 'music' ? ' is-active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); setMode('music') }}
-                title={t('audio.island.radio.music', { defaultValue: '纯音乐电台' })}
-              >
-                <Piano size={17} />
-              </button>
-            </div>
+            <Music2 size={17} aria-hidden="true" />
             <button
               className={`music-activity__btn music-activity__btn--play${starting ? ' is-starting' : ''}`}
               onClick={(e) => { e.stopPropagation(); void handleEmptyPlay() }}

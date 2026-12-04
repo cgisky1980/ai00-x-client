@@ -1,4 +1,4 @@
-//! ManagedEngine implementations for the ASR / TTS / AudioGen workers
+//! ManagedEngine implementations for the ASR / TTS workers
 //! (see `model_init.rs`). Each engine exposes an evict command channel that
 //! its worker polls; `evict()` blocks until the engine confirmed unload.
 
@@ -134,23 +134,6 @@ pub(crate) fn tts_control() -> &'static WorkerControl {
 }
 
 // ---------------------------------------------------------------------------
-// AudioGen (MNN, CPU — governed for RAM release, not VRAM)
-// ---------------------------------------------------------------------------
-
-static AUDIO_GEN_CONTROL: WorkerControl = WorkerControl {
-    evict_tx: Mutex::new(None),
-    initialized: &crate::model_init::AUDIO_GEN_ENGINE_INITIALIZED,
-    last_used: AtomicU64::new(0),
-    engine_id: "audio-gen",
-    display_name: "音频生成",
-    estimate_bytes: None,
-};
-
-pub(crate) fn audio_gen_control() -> &'static WorkerControl {
-    &AUDIO_GEN_CONTROL
-}
-
-// ---------------------------------------------------------------------------
 // ManagedEngine wrappers
 // ---------------------------------------------------------------------------
 
@@ -162,11 +145,6 @@ impl ManagedEngine for AsrEngine {
 struct TtsEngine;
 impl ManagedEngine for TtsEngine {
     worker_engine_impl!(TTS_CONTROL, 1);
-}
-
-struct AudioGenEngine;
-impl ManagedEngine for AudioGenEngine {
-    worker_engine_impl!(AUDIO_GEN_CONTROL, 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -210,7 +188,6 @@ pub fn register_worker_engines() {
     DONE.call_once(|| {
         crate::vram_manager::register_engine(Arc::new(AsrEngine));
         crate::vram_manager::register_engine(Arc::new(TtsEngine));
-        crate::vram_manager::register_engine(Arc::new(AudioGenEngine));
         crate::vram_manager::register_engine(Arc::new(Qwen3FaEngine));
         crate::api::acestep_api::register_with_vram_manager();
     });

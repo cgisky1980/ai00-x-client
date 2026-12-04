@@ -1,7 +1,7 @@
 // SfxSection — 「乐」窗口音效分区（原 SfxPopup，去弹层壳：无 portal/拖拽/缩放/header）。
 // 音频引擎为远程模式（useAudioRemote）：SSOT 在 overlay，动作经命令桥驱动。
 import React from 'react'
-import { Volume2, VolumeX, X, Trash2, Play, Pause } from 'lucide-react'
+import { Volume2, VolumeX, Trash2, Play, Pause } from 'lucide-react'
 import { useAudioRemote } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
@@ -16,7 +16,6 @@ const CATEGORY_ICONS: Record<string, string> = {
   transport: '\u{1F682}',
   things: '\u{1F514}',
   noise: '\u{1F4FB}',
-  generated: '\u2728',
 }
 
 export const SfxSection: React.FC = () => {
@@ -25,17 +24,16 @@ export const SfxSection: React.FC = () => {
   const { masterVolume, setMasterVolume } = audio
 
   const visibleCategories = audio.categories
-  const activeSounds = visibleCategories.find(c => c.id === audio.activeCategory)?.sounds ?? []
+    .map(category => ({ ...category, sounds: category.sounds.filter(sound => sound.source === 'Builtin') }))
+    .filter(category => category.sounds.length > 0)
+  const activeCategory = visibleCategories.find(category => category.id === audio.activeCategory) ?? visibleCategories[0]
+  const activeSounds = activeCategory?.sounds ?? []
 
   const isSoundActive = (sound: SoundEntry): boolean => {
     return audio.sfxChannels.some(ch => {
       if (!ch.source_path) return false
       return ch.source_path.replace(/\\/g, '/').endsWith(sound.file_path.replace(/\\/g, '/'))
     })
-  }
-
-  const isGenerated = (sound: SoundEntry): boolean => {
-    return typeof sound.source !== 'string'
   }
 
   const handleSoundClick = (sound: SoundEntry) => {
@@ -57,7 +55,7 @@ export const SfxSection: React.FC = () => {
         {visibleCategories.map((cat) => (
           <button
             key={cat.id}
-            className={`sfx-popup__category-tab${audio.activeCategory === cat.id ? ' is-active' : ''}`}
+            className={`sfx-popup__category-tab${activeCategory?.id === cat.id ? ' is-active' : ''}`}
             onClick={(e) => { e.stopPropagation(); audio.setActiveCategory(cat.id) }}
           >
             <span className="sfx-popup__category-icon">{CATEGORY_ICONS[cat.id] || '\u{1F3B5}'}</span>
@@ -98,15 +96,6 @@ export const SfxSection: React.FC = () => {
                   <span className="sfx-popup__card-play">
                     <Play size={12} />
                   </span>
-                )}
-                {isGenerated(sound) && (
-                  <button
-                    className="sfx-popup__card-delete"
-                    onClick={(e) => { e.stopPropagation(); audio.deleteFromLibrary(sound.id) }}
-                    title={t('audio.list.delete', { defaultValue: '删除' })}
-                  >
-                    <X size={10} />
-                  </button>
                 )}
               </button>
             )

@@ -15,7 +15,6 @@ const EVENT_STATE = 'music://audio-state'
 
 export type AudioCommand =
   | { action: 'get-state' }
-  | { action: 'start-radio'; styleId: string }
   | { action: 'stop-radio' }
   | { action: 'skip-next' }
   | { action: 'set-play-mode'; mode: PlayMode }
@@ -77,9 +76,6 @@ export async function startAudioCommandBridge(): Promise<() => void> {
     switch (cmd.action) {
       case 'get-state':
         broadcast()
-        break
-      case 'start-radio':
-        void s.startRadio(cmd.styleId)
         break
       case 'stop-radio':
         s.stopRadio()

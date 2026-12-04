@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useAudioPlaybackStore, generateRadioTrack, pregenRadioNext } from '../store/audioPlaybackStore'
-import { audioPlaybackApi } from '../lib/audioPlaybackApi'
+import { useAudioPlaybackStore } from '../store/audioPlaybackStore'
 
 export function useAudioPlayback() {
   const store = useAudioPlaybackStore()
@@ -20,7 +19,7 @@ export function useAudioPlayback() {
   // - When overlay is expanded (UI needs live data)
   // - When radio is active (need to detect track end)
   // - When playlist is playing (need to detect track end)
-  const needsPolling = store.overlayExpanded || store.radioActive || store.playlistPlaying
+  const needsPolling = store.overlayExpanded || store.playlistPlaying
 
   useEffect(() => {
     if (needsPolling) {
@@ -63,52 +62,7 @@ export function useAudioPlayback() {
     const naturalEnd = prevBgmProgress.current > 0.9
 
     if (bgmStopped && naturalEnd) {
-      // Radio mode: play next pre-generated track or wait for generation
-      if (store.radioActive) {
-        // Capture current generation ID to detect stale results
-        const genId = store.radioGenerationId
-
-        // Clean up previous radio temp file
-        const prevFile = store.radioCurrentFilePath
-        if (prevFile) {
-          audioPlaybackApi.deleteAudioFile(prevFile).catch(() => {})
-        }
-
-        if (store.radioNextFilePath) {
-          // Pre-generated track ready — play immediately
-          const nextFile = store.radioNextFilePath
-          store.playBgm(nextFile, 0.8, 0.5, false)
-          store.setRadioCurrentFilePath(nextFile)
-          store.setRadioNextFilePath(null)
-          // Pre-generate the next one
-          if (store.radioStyle) {
-            pregenRadioNext(store.radioStyle, genId)
-          }
-        } else if (!store.radioGenerating) {
-          // No pre-generated track yet — generate now
-          store.setRadioGenerating(true)
-          generateRadioTrack(store.radioStyle!, true).then((result) => {
-            // Discard if a newer generation was started
-            if (useAudioPlaybackStore.getState().radioGenerationId !== genId) return
-            store.setRadioCurrentFilePath(result.file_path)
-            return store.playBgm(result.file_path, 0.8, 0.5, false)
-          }).then(() => {
-            if (useAudioPlaybackStore.getState().radioGenerationId !== genId) return
-            store.setRadioGenerating(false)
-            if (store.radioStyle) {
-              pregenRadioNext(store.radioStyle, genId)
-            }
-          }).catch((e) => {
-            console.error('[AudioPlayback] Radio generation failed:', e)
-            if (useAudioPlaybackStore.getState().radioGenerationId === genId) {
-              store.setRadioGenerating(false)
-              store.stopRadio()
-            }
-          })
-        }
-      }
-      // Playlist mode: auto-play next
-      else if (store.playlistPlaying && store.playlist.length > 0) {
+      if (store.playlistPlaying && store.playlist.length > 0) {
         store.playNextInPlaylist()
       }
     }

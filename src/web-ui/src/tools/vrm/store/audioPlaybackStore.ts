@@ -1,19 +1,6 @@
 import { create } from 'zustand'
-import { invoke } from '@tauri-apps/api/core'
 import { audioPlaybackApi, type ChannelInfo, type SoundCategory } from '../lib/audioPlaybackApi'
 
-// BgmPlayer 仲裁器：电台是 BGM 源之一，启动前需请求仲裁（暂停其他 BGM 源）。
-// 使用动态 import 避免循环依赖（bgmPlayer 反向导入本 store）。
-let bgmPlayerLoaded = false
-let requestBgmActive: (source: 'vrm-radio' | 'acestep') => Promise<void> = async () => {}
-let releaseBgmSource: (source: 'vrm-radio' | 'acestep' | null) => void = () => {}
-async function ensureBgmPlayer() {
-  if (bgmPlayerLoaded) return
-  bgmPlayerLoaded = true
-  const mod = await import('../../island/store/bgmPlayer')
-  requestBgmActive = (s) => mod.useBgmPlayerStore.getState().requestActive(s)
-  releaseBgmSource = (s) => mod.useBgmPlayerStore.getState().releaseSource(s)
-}
 
 // === Playlist Types ===
 export interface PlaylistItem {
@@ -166,36 +153,6 @@ export const RADIO_PRESETS: RadioPreset[] = [
   },
 ]
 
-// Random variation elements to make each Radio generation unique
-// Following Stable Audio 3 prompt structure: instruments, moods, styles
-const RADIO_VARIATION_INSTRUMENTS = [
-  'Rhodes Piano', 'Celeste', 'Music Box', 'Harp Arpeggio',
-  'Vibraphone', 'Marimba', 'Tubular Bells', 'Glockenspiel',
-  'Oboe', 'Clarinet', 'French Horn', 'Cello',
-  'Acoustic Guitar', 'Kalimba', 'Steel Drum', 'Tape Echo',
-]
-
-const RADIO_VARIATION_MOODS = [
-  'Dreamy', 'Euphoric', 'Melancholic', 'Mystical',
-  'Serene', 'Nostalgic', 'Wistful', 'Contemplative',
-  'Ethereal', 'Introspective', 'Hopeful', 'Bittersweet',
-  'Luminous', 'Hazy', 'Shimmering', 'Enchanting',
-]
-
-const RADIO_VARIATION_STYLES = [
-  'Vintage Recording', 'Lo-Fi Texture', 'Reverb-Drenched',
-  'Tape Hiss', 'Analog Warmth', 'Bedroom Production',
-  'Cinematic', 'Minimalist', 'Layered', 'Expansive',
-  'Stripped-Back', 'Raw', 'Lush', 'Textured',
-]
-
-export function getRandomVariation(): string {
-  const inst = RADIO_VARIATION_INSTRUMENTS[Math.floor(Math.random() * RADIO_VARIATION_INSTRUMENTS.length)]
-  const mood = RADIO_VARIATION_MOODS[Math.floor(Math.random() * RADIO_VARIATION_MOODS.length)]
-  const style = RADIO_VARIATION_STYLES[Math.floor(Math.random() * RADIO_VARIATION_STYLES.length)]
-  return `Instruments: ${inst} | Moods: ${mood} | Styles: ${style}`
-}
-
 interface AudioPlaybackState {
   // Init state
   mixerInitialized: boolean
@@ -216,7 +173,6 @@ interface AudioPlaybackState {
   activeCategory: string
   previewFilePath: string | null
   generating: boolean
-  audioGenInitialized: boolean
 
   // Playlist state
   playlist: PlaylistItem[]
@@ -227,9 +183,6 @@ interface AudioPlaybackState {
   radioActive: boolean
   radioStyle: string | null
   radioGenerating: boolean
-  radioNextFilePath: string | null
-  radioCurrentFilePath: string | null
-  radioGenerationId: number  // incremented on each startRadio call to discard stale results
 
   // Actions
   initialize: () => Promise<void>
@@ -270,11 +223,7 @@ interface AudioPlaybackState {
   setPlaylistPlaying: (playing: boolean) => void
 
   // Radio actions
-  startRadio: (styleId: string) => Promise<void>
   stopRadio: () => void
-  setRadioGenerating: (generating: boolean) => void
-  setRadioNextFilePath: (path: string | null) => void
-  setRadioCurrentFilePath: (path: string | null) => void
   skipToNext: () => Promise<void>
 }
 
@@ -291,16 +240,12 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
   activeCategory: '',
   previewFilePath: null,
   generating: false,
-  audioGenInitialized: false,
   playlist: [],
   currentPlaylistIndex: -1,
   playlistPlaying: false,
   radioActive: false,
   radioStyle: null,
   radioGenerating: false,
-  radioNextFilePath: null,
-  radioCurrentFilePath: null,
-  radioGenerationId: 0,
 
   initialize: async () => {
     const state = get()
@@ -335,13 +280,6 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
       }
 
       console.log('[AudioPlayback] Init complete, categories:', get().categories.length, 'channels:', get().channels.length)
-
-      try {
-        const status = await invoke<{ audio_gen_initialized: boolean }>('get_engine_init_status')
-        set({ audioGenInitialized: status.audio_gen_initialized })
-      } catch (e) {
-        console.warn('[AudioPlayback] Failed to check audio gen status:', e)
-      }
     } catch (e) {
       console.error('[AudioPlayback] Failed to initialize:', e)
     } finally {
@@ -611,184 +549,12 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
 
   setPlaylistPlaying: (playing) => set({ playlistPlaying: playing }),
 
-  // Radio actions
-  startRadio: async (styleId) => {
-    const preset = RADIO_PRESETS.find(p => p.id === styleId)
-    if (!preset) return
-
-    // BgmPlayer 仲裁：暂停其他 BGM 源（如 AceStep），再启动电台
-    await ensureBgmPlayer()
-    await requestBgmActive('vrm-radio')
-
-    // Increment generation ID to invalidate any in-flight generation
-    const genId = get().radioGenerationId + 1
-
-    // Stop current BGM channel immediately (including Paused state).
-    // Using fadeOut=0 ensures the channel is removed even when paused,
-    // because the feeder thread skips paused channels so fade-out would
-    // never complete, leaving a zombie channel that confuses the UI.
-    const currentBgm = get().channels.find(c => c.kind === 'Bgm' && c.state !== 'Stopped')
-    if (currentBgm) {
-      await audioPlaybackApi.audioStopChannel(currentBgm.id, 0)
-      await get().refreshChannels()
-    }
-
-    // Clean up previous radio temp file
-    const prevFile = get().radioCurrentFilePath
-    const prevNext = get().radioNextFilePath
-    if (prevFile) audioPlaybackApi.deleteAudioFile(prevFile).catch(() => {})
-    if (prevNext) audioPlaybackApi.deleteAudioFile(prevNext).catch(() => {})
-
-    set({ radioActive: true, radioStyle: styleId, radioGenerating: true, radioCurrentFilePath: null, radioNextFilePath: null, radioGenerationId: genId })
-
-    try {
-      const result = await generateRadioTrack(styleId)
-      // Discard result if a newer generation was started
-      if (get().radioGenerationId !== genId) return
-      await get().playBgm(result.file_path, 0.8, 0.5, false)
-      set({ radioGenerating: false, radioCurrentFilePath: result.file_path })
-      // Immediately start pre-generating next track
-      pregenRadioNext(styleId, genId)
-    } catch (e) {
-      console.error('[AudioPlayback] Radio generation failed:', e)
-      // Only update state if this is still the current generation
-      if (get().radioGenerationId === genId) {
-        set({ radioGenerating: false, radioActive: false, radioStyle: null })
-      }
-    }
-  },
-
-  stopRadio: () => {
-    // Clean up radio temp files
-    const currentFile = get().radioCurrentFilePath
-    const nextFile = get().radioNextFilePath
-    if (currentFile) audioPlaybackApi.deleteAudioFile(currentFile).catch(() => {})
-    if (nextFile) audioPlaybackApi.deleteAudioFile(nextFile).catch(() => {})
-    // Increment generation ID to invalidate any in-flight generation
-    // (otherwise the pending generateRadioTrack would call playBgm after
-    //  stopRadio, overriding the new BGM source e.g. AceStep)
-    set({
-      radioActive: false,
-      radioStyle: null,
-      radioGenerating: false,
-      radioNextFilePath: null,
-      radioCurrentFilePath: null,
-      radioGenerationId: get().radioGenerationId + 1,
-    })
-    // Stop BGM immediately (fadeOut=0) — paused channels cannot fade-out
-    // because the feeder thread skips them, so we must stop instantly.
-    const bgmChannel = get().channels.find(c => c.kind === 'Bgm' && c.state !== 'Stopped')
-    if (bgmChannel) {
-      audioPlaybackApi.audioStopChannel(bgmChannel.id, 0).catch(() => {})
-    }
-    // BgmPlayer 仲裁：释放当前 BGM 源
-    releaseBgmSource('vrm-radio')
-  },
-
-  setRadioGenerating: (generating) => set({ radioGenerating: generating }),
-  setRadioNextFilePath: (path) => set({ radioNextFilePath: path }),
-  setRadioCurrentFilePath: (path) => set({ radioCurrentFilePath: path }),
+  stopRadio: () => {},
 
   skipToNext: async () => {
     const state = get()
-    // Playlist mode: play next in playlist
     if (state.playlistPlaying && state.playlist.length > 0) {
       await state.playNextInPlaylist()
-      return
-    }
-    // Radio mode
-    if (state.radioActive && !state.radioGenerating) {
-      // Clean up previous radio temp file
-      const prevFile = state.radioCurrentFilePath
-      if (prevFile) audioPlaybackApi.deleteAudioFile(prevFile).catch(() => {})
-
-      const bgmChannel = state.channels.find(c => c.kind === 'Bgm' && c.state !== 'Stopped')
-      if (bgmChannel) {
-        await state.stopChannel(bgmChannel.id, 0.3)
-      }
-
-      // Increment generation ID for the skip operation
-      const genId = state.radioGenerationId + 1
-      set({ radioGenerationId: genId })
-
-      if (state.radioNextFilePath) {
-        // Pre-generated track available, play it immediately
-        const nextFile = state.radioNextFilePath
-        await state.playBgm(nextFile, 0.8, 0.5, false)
-        set({ radioNextFilePath: null, radioCurrentFilePath: nextFile })
-        // Pre-generate the next one
-        pregenRadioNext(state.radioStyle!, genId)
-      } else {
-        // No pre-generated track, generate now
-        state.setRadioGenerating(true)
-        try {
-          const result = await generateRadioTrack(state.radioStyle!, true)
-          // Discard if a newer generation was started
-          if (get().radioGenerationId !== genId) return
-          await state.playBgm(result.file_path, 0.8, 0.5, false)
-          set({ radioGenerating: false, radioCurrentFilePath: result.file_path })
-          pregenRadioNext(state.radioStyle!, genId)
-        } catch (e) {
-          console.error('[AudioPlayback] Skip next generation failed:', e)
-          if (get().radioGenerationId === genId) {
-            state.setRadioGenerating(false)
-          }
-        }
-      }
     }
   },
 }))
-
-// === Radio Helper Functions (must be after store definition) ===
-
-function generateRadioTrack(styleId: string, forceCpu: boolean = false) {
-  const preset = RADIO_PRESETS.find(p => p.id === styleId)
-  if (!preset) throw new Error('Invalid radio style')
-
-  const actualPreset = preset.id === 'random'
-    ? RADIO_PRESETS.filter(p => p.id !== 'random')[Math.floor(Math.random() * (RADIO_PRESETS.length - 1))]
-    : preset
-
-  const [bpmMin, bpmMax] = actualPreset.bpmRange
-  const randomBpm = bpmMin + Math.floor(Math.random() * (bpmMax - bpmMin + 1))
-  const variation = getRandomVariation()
-  const enrichedPrompt = actualPreset.prompt.replace('{BPM}', String(randomBpm)) + ' | ' + variation
-
-  return audioPlaybackApi.generateAudio({
-    prompt: enrichedPrompt,
-    negative_prompt: '',
-    duration: 120,
-    steps: 8,
-    cfg_scale: 1.0,
-    seed: null,
-    variant: 'sm-music',
-    force_cpu: forceCpu,
-  })
-}
-
-/** Pre-generate the next radio track in the background using CPU (fire-and-forget) */
-function pregenRadioNext(styleId: string, genId?: number) {
-  const store = useAudioPlaybackStore.getState()
-  if (!store.radioActive || store.radioNextFilePath) return
-  // Capture the generation ID to discard stale results
-  const expectedGenId = genId ?? store.radioGenerationId
-
-  store.setRadioGenerating(true)
-  generateRadioTrack(styleId, true)
-    .then((result) => {
-      const current = useAudioPlaybackStore.getState()
-      // Discard if a newer generation was started
-      if (current.radioGenerationId !== expectedGenId) return
-      current.setRadioNextFilePath(result.file_path)
-      current.setRadioGenerating(false)
-    })
-    .catch((e) => {
-      console.error('[AudioPlayback] Radio pre-generation failed:', e)
-      const current = useAudioPlaybackStore.getState()
-      if (current.radioGenerationId === expectedGenId) {
-        current.setRadioGenerating(false)
-      }
-    })
-}
-
-export { generateRadioTrack, pregenRadioNext }

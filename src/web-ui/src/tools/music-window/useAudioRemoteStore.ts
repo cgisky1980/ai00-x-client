@@ -36,7 +36,6 @@ interface AudioRemoteActions {
   setMasterVolume: (volume: number) => void
   setPlayMode: (mode: PlayMode) => void
   setActiveCategory: (category: string) => void
-  startRadio: (styleId: string) => void
   stopRadio: () => void
   skipToNext: () => void
   toggleLibrarySound: (id: string) => void
@@ -86,7 +85,6 @@ const useAudioRemoteStoreBase = create<AudioRemoteBase>((set, get) => ({
     set({ activeCategory: category })
     get().send({ action: 'set-active-category', category })
   },
-  startRadio: (styleId) => get().send({ action: 'start-radio', styleId }),
   stopRadio: () => get().send({ action: 'stop-radio' }),
   skipToNext: () => get().send({ action: 'skip-next' }),
   toggleLibrarySound: (id) => get().send({ action: 'toggle-library-sound', id }),

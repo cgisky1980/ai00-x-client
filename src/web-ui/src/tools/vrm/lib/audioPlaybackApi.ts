@@ -62,14 +62,4 @@ export const audioPlaybackApi = {
   soundLibrarySave: (sourcePath: string, category: string, name: string, prompt: string) => invoke<SoundEntry>('sound_library_save', { sourcePath, category, name, prompt }),
   soundLibraryDelete: (id: string) => invoke<void>('sound_library_delete', { id }),
   deleteAudioFile: (filePath: string) => invoke<void>('delete_audio_file', { filePath }),
-  generateAudio: (request: {
-    prompt: string
-    negative_prompt: string
-    duration: number
-    steps: number
-    cfg_scale: number
-    seed: number | null
-    variant: 'sm-music' | 'sm-sfx'
-    force_cpu?: boolean
-  }) => invoke<GenerateAudioResult>('generate_audio', { request }),
 }

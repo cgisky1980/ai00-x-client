@@ -83,14 +83,6 @@ export interface AssistantVoice {
   voice_style?: string | null
 }
 
-export interface AudioGenConfig {
-  enabled: boolean
-  model_dir: string | null
-  variant: 'sm-music' | 'sm-sfx'
-  mnn_gpu: number
-  mnn_int8: boolean
-  default_duration: number
-}
 
 export interface AssistantSessionInfo {
   session_id: string | null
@@ -103,7 +95,6 @@ export interface Assistant {
   persona: AssistantPersona
   appearance: AssistantAppearance
   voice: AssistantVoice
-  audio_gen?: AudioGenConfig
   session: AssistantSessionInfo
   metadata: Record<string, unknown>
   created_at?: number | null

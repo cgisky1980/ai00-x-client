@@ -28,12 +28,10 @@ import {
   HardDrive,
   Square,
   Plus,
-  Wand2,
   MessageCircle,
 } from 'lucide-react'
 import { listen, emit } from '@tauri-apps/api/event'
 import { convertFileSrc } from '@tauri-apps/api/core'
-import { RADIO_PRESETS } from '../vrm/store/audioPlaybackStore'
 import { useAudioRemote, ensureAudioRemoteInit } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import { aceStepService } from '../acestep/services/AceStepService'
@@ -65,7 +63,6 @@ import type { SharedSongListItem, ShareMeta } from '../acestep/services/ShareSer
 import type { P2pProgress } from '../acestep/services/P2PClient'
 import './MusicWindowPage.scss'
 import { SfxSection } from './SfxSection'
-import { ComposeSection } from './ComposeSection'
 
 // 挂载音频命令桥监听（幂等单例）：快照 + 命令通道在本模块加载时即就绪
 ensureAudioRemoteInit()
@@ -324,6 +321,8 @@ const MarqueeText: React.FC<{ text: string; className?: string }> = ({ text, cla
   )
 }
 
+const MUSIC_SHARING_ENABLED = false
+
 export const MusicWindowPage: React.FC = () => {
   const { t } = useI18n('vrm')
   // 音频引擎远程版：SSOT 在 overlay（audioPlaybackStore），本窗通过命令桥驱动
@@ -336,12 +335,12 @@ export const MusicWindowPage: React.FC = () => {
   } = audio
 
   // ---- Active sidebar section (left menu) ----
-  type Section = 'compose' | 'radio' | 'local' | 'community' | 'recommend' | 'seeding' | 'online' | 'favorites' | 'sfx'
+  type Section = 'local' | 'community' | 'recommend' | 'seeding' | 'online' | 'favorites' | 'sfx'
   const [activeSection, setActiveSection] = useState<Section>('online')
 
   // ---- 跨窗分区导航（动态岛 SFX 入口：开窗后定位音效分区）----
   useEffect(() => {
-    const sections: Section[] = ['compose', 'radio', 'local', 'community', 'recommend', 'seeding', 'online', 'favorites', 'sfx']
+    const sections: Section[] = ['online', 'favorites', 'sfx']
     const unlisten = listen<{ section: string }>('music://navigate', (event) => {
       const s = event.payload?.section
       if (s && sections.includes(s as Section)) setActiveSection(s as Section)
@@ -367,8 +366,8 @@ export const MusicWindowPage: React.FC = () => {
   const [coverPaths, setCoverPaths] = useState<Record<string, string | null>>({})
 
   // ---- Community shares ----
-  const [communityShares, setCommunityShares] = useState<SharedSongListItem[]>([])
-  const [communityLoading, setCommunityLoading] = useState(false)
+  const [communityShares] = useState<SharedSongListItem[]>([])
+  const [communityLoading] = useState(false)
   const [loadingShareId, setLoadingShareId] = useState<string | null>(null)
   // v1.3.0+: Track current share ID for footer like/dislike buttons
   const [currentShareId, setCurrentShareId] = useState<string | null>(null)
@@ -478,7 +477,7 @@ export const MusicWindowPage: React.FC = () => {
   const [likedShareMetas, setLikedShareMetas] = useState<Record<string, ShareMeta | null>>({})
   const likedMetaInflight = useRef<Set<string>>(new Set())
   useEffect(() => {
-    if (activeSection !== 'favorites') return
+    if (!MUSIC_SHARING_ENABLED || activeSection !== 'favorites') return
     const missing = profile.likedIds.filter(
       (id) => !(id in likedShareMetas) && !likedMetaInflight.current.has(id),
     )
@@ -515,7 +514,6 @@ export const MusicWindowPage: React.FC = () => {
   const recommendLoading = useRecommendStore((s) => s.loading)
   const recommendError = useRecommendStore((s) => s.error)
   const recommendSource = useRecommendStore((s) => s.source)
-  const recommendIsStale = useRecommendStore((s) => s.isStale)
   const recommendRefresh = useRecommendStore((s) => s.refresh)
 
   // ---- P2P store（队列 / 进度 / 做种 / 缓存管理）----
@@ -559,18 +557,6 @@ export const MusicWindowPage: React.FC = () => {
     }
   }, [])
 
-  // ---- Load community shares ----
-  const loadCommunity = useCallback(async () => {
-    setCommunityLoading(true)
-    try {
-      const result = await shareService.listRecent(50)
-      setCommunityShares(result.songs)
-    } catch (e) {
-      console.warn('[MusicWindow] failed to load community shares:', e)
-    } finally {
-      setCommunityLoading(false)
-    }
-  }, [])
 
   // ---- Subscribe to AceStep player state ----
   useEffect(() => {
@@ -596,20 +582,6 @@ export const MusicWindowPage: React.FC = () => {
       unlisten.then((fn) => fn())
     }
   }, [])
-
-  // ---- Load songs on mount ----
-  useEffect(() => {
-    void fetchAcestepSongs()
-    void loadCommunity()
-  }, [fetchAcestepSongs, loadCommunity])
-
-  // ---- v1.3.0+: Refresh recommendations when switching to recommend tab ----
-  // Auto-refresh on first visit or when cache is stale (>30min).
-  useEffect(() => {
-    if (activeSection === 'recommend' && recommendIsStale()) {
-      void recommendRefresh()
-    }
-  }, [activeSection, recommendIsStale, recommendRefresh])
 
   // ---- musicdl：切到在线音源 section 时确保 sidecar 就绪（幂等）----
   useEffect(() => {
@@ -1083,13 +1055,6 @@ export const MusicWindowPage: React.FC = () => {
   }, [queuePlaylist.length, queueClear, t])
 
   // ---- VRM radio handlers ----
-  const handleRadioSelect = async (styleId: string) => {
-    if (audio.radioActive && audio.radioStyle === styleId) {
-      audio.stopRadio()
-      return
-    }
-    await audio.startRadio(styleId)
-  }
 
   const handleVolumeToggle = () => {
     if (activeSource === 'acestep' && acestepState) {
@@ -1253,7 +1218,7 @@ export const MusicWindowPage: React.FC = () => {
         {/* ===== Body: left nav + right content ===== */}
         <div className="music-popup__body">
           {/* ---- Left sidebar: navigation menu ---- */}
-          {/* 分组：电台（歌曲/纯音）｜ 我的（作品/推荐/热门/收藏）｜ 工具（音效/创作） */}
+          {/* 分组：歌曲电台、收藏、音效 */}
           <nav className="music-popup__nav">
             <button
               type="button"
@@ -1272,67 +1237,16 @@ export const MusicWindowPage: React.FC = () => {
             </button>
             <button
               type="button"
-              className={`music-popup__nav-item${activeSection === 'radio' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('radio') }}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              <Radio size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('audio.mode.radio', { defaultValue: '纯音电台' })}
-              </span>
-              {radioActive && (
-                <span className="music-popup__nav-indicator" />
-              )}
-            </button>
-            <div className="music-popup__nav-divider" role="separator" />
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'local' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('local') }}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              <Music size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('acestep.library', { defaultValue: '我的作品' })}
-              </span>
-              <span className="music-popup__nav-count">{acestepSongs.length}</span>
-            </button>
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'recommend' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('recommend') }}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              <Sparkles size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('audio.island.music.segment.recommend', { defaultValue: '为你推荐' })}
-              </span>
-              <span className="music-popup__nav-count">{recommendItems.length}</span>
-            </button>
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'community' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('community') }}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              <Headphones size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('audio.island.music.segment.hot', { defaultValue: '全网热门' })}
-              </span>
-              <span className="music-popup__nav-count">{communityShares.length}</span>
-            </button>
-            <button
-              type="button"
               className={`music-popup__nav-item${activeSection === 'favorites' ? ' is-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); setActiveSection('favorites') }}
               onMouseDown={(e) => e.stopPropagation()}
-              title={t('audio.island.music.favSection.title', { defaultValue: '收藏（在线音乐 + 社区音乐）' })}
+              title={t('audio.island.music.favSection.title', { defaultValue: '收藏' })}
             >
               <Heart size={14} className="music-popup__nav-icon" />
               <span className="music-popup__nav-label">
                 {t('audio.island.music.favSection.title', { defaultValue: '收藏' })}
               </span>
-              <span className="music-popup__nav-count">{favorites.length + profile.likedIds.length}</span>
+              <span className="music-popup__nav-count">{favorites.length}</span>
             </button>
             <div className="music-popup__nav-divider" role="separator" />
             <button
@@ -1350,91 +1264,18 @@ export const MusicWindowPage: React.FC = () => {
                 <span className="music-popup__nav-indicator" />
               )}
             </button>
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'compose' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('compose') }}
-              onMouseDown={(e) => e.stopPropagation()}
-              title={t('acestep.openCreator', { defaultValue: '创作（AI 音乐生成工作台）' })}
-            >
-              <Wand2 size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('acestep.tab.compose', { defaultValue: '创作' })}
-              </span>
-            </button>
-            {/* 做种管理：nav 隐藏（P2P 做种后台自动进行；seeding section
-                保留，activeSection 状态仍可达，仅无入口） */}
           </nav>
 
           {/* ---- Right content: section body ---- */}
           <div className="music-popup__content">
-          {/* ---- 创作分区（AceStep 工作台，Step 4 迁入） ---- */}
-          {activeSection === 'compose' && <ComposeSection />}
-          {/* ---- 电台组 ---- */}
-          {activeSection === 'radio' && (
-            <section className="music-popup__section">
-            <h3 className="music-popup__section-title">
-              <Radio size={12} />
-              <span>{t('audio.mode.radio', { defaultValue: '电台' })}</span>
-            </h3>
-            <div className="music-popup__radio-grid">
-              {RADIO_PRESETS.map((preset) => {
-                const isActive = radioActive && radioStyle === preset.id
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`music-popup__radio-card${isActive ? ' is-active' : ''}`}
-                    onClick={(e) => { e.stopPropagation(); void handleRadioSelect(preset.id) }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    style={{ '--radio-color': preset.color } as React.CSSProperties}
-                    title={preset.nameEn}
-                  >
-                    <span className="music-popup__radio-cover">
-                      <span className="music-popup__radio-icon">{preset.icon}</span>
-                      {isActive ? (
-                        <span className="music-popup__radio-wave">
-                          {Array.from({ length: 4 }).map((_, i) => (
-                            <span
-                              key={i}
-                              className="music-popup__radio-wave-bar"
-                              style={{ animationDelay: `${i * 0.15}s` }}
-                            />
-                          ))}
-                        </span>
-                      ) : (
-                        <span className="music-popup__radio-play">
-                          <Play size={12} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="music-popup__radio-name">
-                      {t(`audio.radio.${preset.id}`, { defaultValue: preset.name })}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            </section>
-          )}
 
           {/* ---- 本地作品组 ---- */}
-          {activeSection === 'local' && (
+          {MUSIC_SHARING_ENABLED && activeSection === 'local' && (
           <section className="music-popup__section">
             <h3 className="music-popup__section-title">
               <Music size={12} />
               <span>{t('acestep.library', { defaultValue: '我的作品' })}</span>
               <span className="music-popup__section-count">{acestepSongs.length}</span>
-              <button
-                type="button"
-                className="music-popup__create-btn"
-                onClick={(e) => { e.stopPropagation(); setActiveSection('compose') }}
-                onMouseDown={(e) => e.stopPropagation()}
-                title={t('acestep.openCreator', { defaultValue: '打开音乐创作' })}
-              >
-                <Sparkles size={12} />
-                <span>{t('acestep.openCreator', { defaultValue: '打开音乐创作' })}</span>
-              </button>
             </h3>
             <div className="music-popup__song-list">
               {acestepSongsLoading ? (
@@ -1543,7 +1384,7 @@ export const MusicWindowPage: React.FC = () => {
           )}
 
           {/* ---- v1.3.0+: 为你推荐组 ---- */}
-          {activeSection === 'recommend' && (
+          {MUSIC_SHARING_ENABLED && activeSection === 'recommend' && (
           <section className="music-popup__section music-popup__section--recommend">
             <h3 className="music-popup__section-title">
               <Sparkles size={12} />
@@ -1611,7 +1452,7 @@ export const MusicWindowPage: React.FC = () => {
           )}
 
           {/* ---- 全网热门组 ---- */}
-          {activeSection === 'community' && (
+          {MUSIC_SHARING_ENABLED && activeSection === 'community' && (
           <section className="music-popup__section">
             <h3 className="music-popup__section-title">
               <Headphones size={12} />
@@ -1833,7 +1674,7 @@ export const MusicWindowPage: React.FC = () => {
             <h3 className="music-popup__section-title">
               <Heart size={12} />
               <span>{t('audio.island.music.favSection.title', { defaultValue: '收藏' })}</span>
-              <span className="music-popup__section-count">{favorites.length + profile.likedIds.length}</span>
+              <span className="music-popup__section-count">{favorites.length}</span>
             </h3>
 
             {/* ---- 分组：在线音乐（收藏含音频，整组入列连播） ---- */}
@@ -1922,12 +1763,14 @@ export const MusicWindowPage: React.FC = () => {
                 })
               )}
             </div>
+            {MUSIC_SHARING_ENABLED && (<>
 
             {/* ---- 分组：社区音乐（画像喜欢，getMeta 拉元数据） ---- */}
             <div className="music-popup__favorites-group">
               {t('audio.island.music.favSection.community', { defaultValue: '社区音乐' })}
               <span className="music-popup__section-count">{profile.likedIds.length}</span>
             </div>
+            </>)}
             <div className="music-popup__community-list music-popup__online-list">
               {profile.likedIds.length === 0 ? (
                 <div className="music-popup__list-empty">
@@ -2009,7 +1852,7 @@ export const MusicWindowPage: React.FC = () => {
           )}
 
           {/* ---- 做种 / 缓存管理组 ---- */}
-          {activeSection === 'seeding' && (
+          {MUSIC_SHARING_ENABLED && activeSection === 'seeding' && (
           <section className="music-popup__section">
             <h3 className="music-popup__section-title">
               <HardDrive size={12} />
@@ -2193,7 +2036,7 @@ export const MusicWindowPage: React.FC = () => {
               </button>
             )}
             {/* v1.3.0+: Like/Dislike buttons (only for share playback) */}
-            {activeSource === 'acestep' && acestepState?.source === 'share' && currentShareId && (
+            {MUSIC_SHARING_ENABLED && activeSource === 'acestep' && acestepState?.source === 'share' && currentShareId && (
               <>
                 <button
                   className={`music-popup__footer-btn${isCurrentShareLiked ? ' is-active' : ''}`}
@@ -2329,7 +2172,7 @@ export const MusicWindowPage: React.FC = () => {
                 )}
               </button>
             )}
-            {renderP2PStatus()}
+            {MUSIC_SHARING_ENABLED && renderP2PStatus()}
           </div>
         </div>
         )}
