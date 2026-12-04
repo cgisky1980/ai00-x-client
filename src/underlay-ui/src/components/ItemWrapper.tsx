@@ -186,11 +186,11 @@ export function ItemWrapper({
         <div
           ref={paletteBtnRef}
           className={cn(
-            "p-1 rounded-md bg-zinc-800/80 border border-white/10 text-white shadow-md cursor-pointer",
+            "item-wrapper-palette p-1 rounded-md bg-zinc-800/80 border border-white/10 text-white shadow-md cursor-pointer",
             "opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto",
             paletteOpen && "opacity-100"
           )}
-          style={{ zIndex: 9999, position: "absolute", top: "8px", left: "8px" }}
+          style={{ zIndex: 9999, position: "absolute", top: "8px", insetInlineStart: "var(--item-palette-start, var(--spacing-2))", insetInlineEnd: "var(--item-palette-end, auto)" }}
           title="改变颜色"
           onClick={(e) => {
             e.stopPropagation()

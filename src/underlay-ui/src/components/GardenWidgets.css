@@ -2,6 +2,11 @@
   background-color: var(--color-bg-card);
 }
 
+.garden-widget-surface > .item-wrapper-palette {
+  --item-palette-start: auto;
+  --item-palette-end: var(--spacing-2);
+}
+
 :root:not([data-theme-type='light']) .garden-widget-surface[data-ink-on-dark='dark'],
 [data-theme-type='light'] .garden-widget-surface[data-ink-on-light='dark'] {
   --garden-widget-polarity: black;
@@ -53,7 +58,6 @@
   font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: 1.2;
-  padding-inline-start: var(--spacing-6);
 }
 
 .garden-widget svg,
