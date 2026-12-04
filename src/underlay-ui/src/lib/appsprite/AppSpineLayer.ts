@@ -41,7 +41,7 @@ export interface AppSpirit {
     readonly spine: Spine;
     readonly root: PIXI.Container;
     setIcon(iconBase64: string | undefined): void;
-    setAction(action: string, loop?: boolean): void;
+    setAction(action: string, loop?: boolean, durationSeconds?: number): void;
     /** 朝向：1=右，-1=左。只翻转身体，图标头保持正向 */
     setFacing(direction: 1 | -1): void;
     /** 每帧调用：让图标头跟随 Head 骨骼位置与轻微摆动 */
@@ -361,10 +361,13 @@ export class AppSpineLayer {
                     spirit.updateIconFollow();
                 }).catch(() => {});
             },
-            setAction(next, loop = true) {
+            setAction(next, loop = true, durationSeconds) {
                 if (destroyed) return;
                 if (spine.skeleton.data.findAnimation(next)) {
-                    spine.state.setAnimation(0, next, loop);
+                    const track = spine.state.setAnimation(0, next, loop);
+                    if (durationSeconds !== undefined && durationSeconds > 0) {
+                        track.timeScale = (track.animationEnd - track.animationStart) / durationSeconds;
+                    }
                 }
             },
             setFacing(direction) {

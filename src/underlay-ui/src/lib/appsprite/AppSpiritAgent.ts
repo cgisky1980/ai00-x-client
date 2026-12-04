@@ -164,7 +164,7 @@ export class AppSpiritAgent {
     private launch(platforms: readonly Platform[], ground: number): void {
         const d = this.departure;
         if (d?.kind === 'hop' && platforms.includes(d.hop.target)) {
-            this.startFlight(d.hop.vx, d.hop.vy, false);
+            this.startFlight(d.hop.vx, d.hop.vy, false, d.hop.durationSeconds);
         } else if (d?.kind === 'leave') {
             this.startFlight(d.direction * 140, -220, ground - this.y > 130);
         } else {
@@ -173,14 +173,14 @@ export class AppSpiritAgent {
         }
     }
 
-    private startFlight(vx: number, vy: number, useChute: boolean): void {
+    private startFlight(vx: number, vy: number, useChute: boolean, rollSeconds?: number): void {
         this.departure = undefined;
         this.support = undefined;
         this.phase = 'air';
         this.vx = vx;
         this.vy = vy;
         this.useChute = useChute;
-        this.spirit.setAction('Jump', false);
+        this.spirit.setAction(rollSeconds === undefined ? 'Jump' : 'Roll', false, rollSeconds);
     }
 
     private fly(dt: number, platforms: readonly Platform[], width: number, ground: number): void {

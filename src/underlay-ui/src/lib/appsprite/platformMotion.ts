@@ -23,6 +23,7 @@ export interface Hop {
     takeoff: number;
     vx: number;
     vy: number;
+    durationSeconds: number;
     target: Platform;
 }
 
@@ -53,7 +54,7 @@ export function findHop(x: number, y: number, width: number, platforms: readonly
         const vx = (landing - takeoff) / duration;
         const distance = approach + Math.abs(landing - takeoff) + Math.abs(rise);
         if (Math.abs(vx) <= MAX_SPEED && distance < bestDistance) {
-            best = { takeoff, vx, vy, target };
+            best = { takeoff, vx, vy, durationSeconds: duration, target };
             bestDistance = distance;
         }
     }
