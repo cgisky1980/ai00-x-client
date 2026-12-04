@@ -148,42 +148,55 @@
     filter: drop-shadow(0 0 var(--spacing-2) var(--border-subtle));
 }
 
-.garden-weather-glyph i {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle, var(--border-subtle), transparent 70%);
+.garden-weather-orb {
+    fill: var(--color-feedback-star);
+}
+
+[data-night='true'] .garden-weather-orb {
+    fill: var(--garden-pearl);
+}
+
+.garden-weather-rays,
+.garden-weather-stars,
+.garden-weather-mist {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
     animation: garden-weather-glimmer 3.6s ease-in-out infinite alternate;
 }
 
-.garden-weather-glyph[data-weather='rain'] i,
-.garden-weather-glyph[data-weather='snow'] i,
-.garden-weather-glyph[data-weather='storm'] i {
-    inset: 52% 4% 0;
-    background: radial-gradient(ellipse at 20% 45%, currentColor 0 3%, transparent 5%),
-        radial-gradient(ellipse at 75% 63%, currentColor 0 3%, transparent 5%),
-        radial-gradient(ellipse at 48% 94%, currentColor 0 3%, transparent 5%);
-    animation-duration: 1.2s;
+.garden-weather-cloud {
+    fill: color-mix(in oklab, var(--garden-pearl) 76%, var(--skin-info));
 }
 
-.garden-weather-glyph[data-weather='rain'] i {
-    transform: skewX(-15deg);
+.garden-weather-cloud path + path {
+    fill: var(--skin-info);
 }
 
-.garden-weather-glyph[data-weather='snow'] i {
-    animation-duration: 2.8s;
+.garden-weather-fall {
+    fill: var(--garden-pearl);
+    stroke: var(--skin-info);
+    stroke-linecap: round;
 }
 
-.garden-weather-glyph[data-weather='storm'] i {
-    inset: 0;
-    background: radial-gradient(circle, var(--skin-info), transparent 72%);
+.garden-weather-fall > * {
+    animation: garden-weather-glimmer 1.2s ease-in-out infinite alternate;
+}
+
+.garden-weather-fall > :nth-child(2) { animation-delay: -.4s; }
+.garden-weather-fall > :nth-child(3) { animation-delay: -.8s; }
+.garden-weather-flakes > * { animation-duration: 2.8s; }
+
+.garden-weather-bolt {
+    fill: var(--color-feedback-star);
     animation: garden-weather-flash 4.8s ease-out infinite;
 }
 
 @keyframes garden-weather-flash {
-    0%, 88%, 100% { opacity: 0; }
-    91%, 95% { opacity: .38; }
-    93% { opacity: .08; }
+    0%, 88%, 100% { opacity: .4; }
+    91%, 95% { opacity: 1; }
+    93% { opacity: .4; }
 }
 
 .garden-weather-current strong {
@@ -220,8 +233,8 @@
 }
 
 .garden-weather-glyph svg {
-    width: var(--spacing-10);
-    height: var(--spacing-10);
+    width: 100%;
+    height: 100%;
 }
 
 @keyframes garden-weather-glimmer {
@@ -236,10 +249,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .garden-weather,
-    .garden-weather-glyph i { animation: none; }
+    .garden-weather-glyph svg * { animation: none; }
 }
 
 [data-motion='reduced'] .garden-weather,
-[data-motion='reduced'] .garden-weather-glyph i {
+[data-motion='reduced'] .garden-weather-glyph svg * {
     animation: none;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Droplets, MapPin, Moon, Settings, Sun, Thermometer, Wind, X } from 'lucide-react';
+import { Check, Droplets, MapPin, Settings, Thermometer, Wind, X } from 'lucide-react';
 import { Button, Input } from '@ai00-x/design-system/react';
 import { storage } from '../../lib/storage';
 
@@ -16,18 +16,18 @@ interface WeatherReading {
     nearest_area?: { areaName?: { value: string }[] }[];
 }
 
-function weatherGlyph(code: string | undefined, isDay: boolean) {
+function weatherKind(code: string | undefined) {
     switch (Number(code)) {
-        case 113: return isDay ? Sun : Moon;
-        case 116: return isDay ? CloudSun : CloudMoon;
-        case 119: case 122: return Cloud;
-        case 143: case 248: case 260: return CloudFog;
-        case 200: case 386: case 389: case 392: case 395: return CloudLightning;
+        case 113: return 'clear';
+        case 116: return 'partly';
+        case 119: case 122: return 'cloud';
+        case 143: case 248: case 260: return 'fog';
+        case 200: case 386: case 389: case 392: case 395: return 'storm';
         case 179: case 182: case 185: case 227: case 230: case 281: case 284:
         case 317: case 320: case 323: case 326: case 329: case 332: case 335:
         case 338: case 350: case 362: case 365: case 368: case 371: case 374:
-        case 377: return CloudSnow;
-        default: return Number(code) >= 176 ? CloudRain : Cloud;
+        case 377: return 'snow';
+        default: return Number(code) >= 176 ? 'rain' : 'cloud';
     }
 }
 
@@ -140,7 +140,7 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
 
     const current = reading?.current_condition?.[0];
     const city = reading?.nearest_area?.[0]?.areaName?.[0]?.value;
-    const Glyph = weatherGlyph(current?.weatherCode, isDay);
+    const kind = weatherKind(current?.weatherCode);
 
     return (
         <div className="garden-weather" role="region" aria-label={t.title}>
@@ -149,10 +149,35 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
                     <div className="garden-weather-location"><MapPin />{city || t.title}</div>
                     <div className="garden-weather-current" data-night={!isDay}>
                         <span className="garden-weather-glyph" role="img"
-                            data-weather={Glyph === CloudLightning ? 'storm' : Glyph === CloudSnow ? 'snow' : Glyph === CloudRain ? 'rain' : 'calm'}
                             aria-label={(!english && current['lang_zh-cn']?.[0]?.value) || current.weatherDesc?.[0]?.value || t.title}>
-                            <Glyph strokeWidth={1.35} aria-hidden="true" />
-                            <i aria-hidden="true" />
+                            <svg viewBox="0 0 96 96" aria-hidden="true">
+                                {(kind === 'clear' || kind === 'partly') && (
+                                    <g className="garden-weather-orb" transform={kind === 'partly' ? 'translate(13 -12)' : undefined}>
+                                        {isDay ? <>
+                                            <circle cx="48" cy="43" r="26" opacity=".16" />
+                                            <circle cx="48" cy="43" r="16" />
+                                            <path className="garden-weather-rays" d="M48 13v7m0 46v7M18 43h7m46 0h7M27 22l5 5m32 32 5 5m0-42-5 5M32 59l-5 5" />
+                                        </> : <>
+                                            <path d="M56 22a22 22 0 1 0 13 32A22 22 0 0 1 56 22Z" />
+                                            <path className="garden-weather-stars" d="M69 18v10m-5-5h10m5 11v6m-3-3h6" />
+                                        </>}
+                                    </g>
+                                )}
+                                {kind !== 'clear' && (
+                                    <g className="garden-weather-cloud">
+                                        <path d="M26 59a12 12 0 0 1-1-24 19 19 0 0 1 36 1 12 12 0 1 1 9 23Z" />
+                                        <path d="M24 52h43a12 12 0 0 0 12-9 12 12 0 0 1-9 16H26a12 12 0 0 1-11-8Z" opacity=".22" />
+                                    </g>
+                                )}
+                                {kind === 'rain' && <g className="garden-weather-fall" strokeWidth="3">
+                                    <path d="m33 65-4 8" /><path d="m49 65-4 8" /><path d="m65 65-4 8" />
+                                </g>}
+                                {kind === 'snow' && <g className="garden-weather-fall garden-weather-flakes">
+                                    <circle cx="31" cy="67" r="2.5" /><circle cx="48" cy="66" r="2.5" /><circle cx="65" cy="68" r="2.5" />
+                                </g>}
+                                {kind === 'fog' && <path className="garden-weather-mist" d="M24 68h44m-35 9h38" />}
+                                {kind === 'storm' && <path className="garden-weather-bolt" d="m49 57-13 17h10l-4 13 17-19H48l7-11Z" />}
+                            </svg>
                         </span>
                         <div>
                             <strong>{current.temp_C}°<span>C</span></strong>
