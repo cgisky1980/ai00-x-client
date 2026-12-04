@@ -1,0 +1,2 @@
+# Clip and metadata digests are computed over the original bytes.
+*.json -text

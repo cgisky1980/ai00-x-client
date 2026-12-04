@@ -15,7 +15,7 @@ export function foothold(p: Platform, width: number) {
     return {
         left: Math.max(FOOT_MARGIN, p.x - p.width / 2 + FOOT_MARGIN),
         right: Math.min(width - FOOT_MARGIN, p.x + p.width / 2 - FOOT_MARGIN),
-        y: p.y + GRASS_ROOT,
+        y: p.y + (p.type === 'bench' ? 0 : GRASS_ROOT),
     };
 }
 

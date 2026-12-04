@@ -75,3 +75,18 @@ body {
 }
 
 .app-spirit-grip.is-held { cursor: grabbing; }
+
+.garden-bench-target {
+  position: fixed;
+  left: clamp(calc(var(--size-gap-12) * 2), 28%, calc(100% - var(--size-gap-12) * 2));
+  bottom: calc(var(--size-gap-16) * 2 + var(--size-gap-12));
+  width: calc(var(--size-gap-12) * 4);
+  height: var(--size-gap-12);
+  transform: translateX(-50%);
+  z-index: var(--z-floating);
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: var(--size-radius-base);
+}
+
+.garden-bench-target:focus-visible { outline: solid var(--style-focus-ring); }

@@ -1,0 +1,36 @@
+{
+  "assets": [],
+  "compatibility": {
+    "action": "SitMoveInACW",
+    "rig": "paper-doll-v1"
+  },
+  "dependencies": [
+    {
+      "packageId": "aa:team-lsw/core-rig/paper-doll-v1-688086c96cd4",
+      "range": "1.0.0"
+    }
+  ],
+  "externalBlobs": {
+    "metadata/8857ef37aacfa0fca2ef070a92ea1fdd482f0ca594093665a1296f06ff18e9b9.json": "sha256:8857ef37aacfa0fca2ef070a92ea1fdd482f0ca594093665a1296f06ff18e9b9",
+    "shared-clips/5f7ff1e371ba99a17e3ce620d64ea51bab68f5e852c6702699c62d5997538cc8.clip.json": "sha256:5f7ff1e371ba99a17e3ce620d64ea51bab68f5e852c6702699c62d5997538cc8",
+    "shared-clips/780aab3d9b46138450c4d83d0b09d9b9ef92dfb14bb9d983d1636fbf37921187.clip.json": "sha256:780aab3d9b46138450c4d83d0b09d9b9ef92dfb14bb9d983d1636fbf37921187",
+    "shared-clips/ab2f1aebd77954764cd729631536ffac514f0224a995392e1bcb8d363504a7ef.clip.json": "sha256:ab2f1aebd77954764cd729631536ffac514f0224a995392e1bcb8d363504a7ef"
+  },
+  "links": [],
+  "package": {
+    "packageId": "aa:team-lsw/action-family/sitmoveinacw-531c3ba8ed6a",
+    "revision": "sha256:b7aa6b76064807293056564868d8aab63adb37f0e0f5ff491facefa498250691",
+    "version": "1.0.0"
+  },
+  "publisher": {
+    "id": "team-lsw",
+    "name": "Little Sim World Team"
+  },
+  "schemaVersion": 1,
+  "signature": {
+    "algorithm": "ed25519",
+    "keyId": "local-unsigned",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+  },
+  "type": "action-family"
+}

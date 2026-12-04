@@ -25,11 +25,11 @@ interface PlacedSpirit {
 
 export function AppSpiritGrid() {
     const layer = useAppSpineLayer();
-    const { physicsSystem, platformManager } = useGarden();
+    const { physicsSystem, platformManager, bench } = useGarden();
     const apps = useTodayAppSpirits(MAX_SPIRITS);
     // 用 ref 持有最新数据，避免数据变化重建小人
-    const stateRef = useRef({ layer, physicsSystem, platformManager, apps });
-    stateRef.current = { layer, physicsSystem, platformManager, apps };
+    const stateRef = useRef({ layer, physicsSystem, platformManager, bench, apps });
+    stateRef.current = { layer, physicsSystem, platformManager, bench, apps };
     const spiritsRef = useRef<Map<string, PlacedSpirit>>(new Map());
     const gripsRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +76,11 @@ export function AppSpiritGrid() {
                         spirit.setRank(rankIndex + 1);
                         const agent = new AppSpiritAgent(spirit, {
                             getGroundY: groundY,
-                            getPlatforms: () => stateRef.current.platformManager?.getGrassPlatforms() ?? [],
+                                getPlatforms: () => {
+                                    const { platformManager, bench } = stateRef.current;
+                                    const grass = platformManager?.getGrassPlatforms() ?? [];
+                                    return bench ? [bench.perch, ...grass] : grass;
+                                },
                             intensity: app.intensity,
                         });
                         map.set(app.key, { spirit, agent, grip: createSpiritGrip(grips, spirit, agent) });

@@ -19,7 +19,7 @@ export interface Platform {
     y: number
     width: number
     height: number
-    type: 'category' | 'shortcut' | 'widget'
+    type: 'category' | 'shortcut' | 'widget' | 'bench'
     body?: Matter.Body
 }
 

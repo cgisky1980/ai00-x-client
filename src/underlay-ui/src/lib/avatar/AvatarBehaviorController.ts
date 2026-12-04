@@ -118,19 +118,29 @@ export class AvatarBehaviorController {
     }
     for (const timer of this.transitionTimers) clearTimeout(timer)
     this.transitionTimers.clear()
+    this.retryPending = false
     this.stopMoving()
     this.bubble.hide()
   }
 
-  update(): void {
-    if (!this.isRunning) return
+  resumeAfterBench(): void {
+    this.isRunning = true
+    this.currentState = 'Idle'
+    this.directionDirty = true
+    this.setPlaybackSpeed(1)
+    this.playIdle()
+    this.scheduleNextDecision()
+  }
 
+  update(): void {
     if (this.nameTag) {
+      const bounds = this.isRunning ? null : this.target.view.getLocalBounds()
       this.nameTag.setAnchor(
-        this.target.view.x,
-        this.target.view.y - (this.target.height + AVATAR_HEAD_ROOM),
+        this.target.view.x + (bounds ? (bounds.minX + bounds.maxX) / 2 : 0),
+        this.target.view.y + (bounds?.minY ?? -this.target.height) - AVATAR_HEAD_ROOM,
       )
     }
+    if (!this.isRunning) return
     this.bubble.setAnchor(this.target.view.x, this.target.view.y)
 
     this.updatePhysics()

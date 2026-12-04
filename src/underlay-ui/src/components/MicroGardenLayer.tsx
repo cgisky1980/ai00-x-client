@@ -3,6 +3,7 @@ import * as PIXI from 'pixi.js';
 import { useUnderlayDesktop } from '@underlay/desktop/UnderlayDesktopContext';
 import { listen } from '@tauri-apps/api/event';
 import { GroundSystem, LAWN_FOOT_INSET } from './landscape/GroundSystem';
+import { benchLayout, ParkBench } from './landscape/ParkBench';
 import { GrassSystem } from './landscape/GrassSystem';
 import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
@@ -17,11 +18,13 @@ import { storage } from '../lib/storage';
 import { getGardenApi } from '../lib/api/gardenApi';
 import { openUnderlayProfileAvatar } from '../lib/avatar/avatarHostService';
 import { AVATAR_GROUND_SINK, InstalledAvatarView } from '../lib/avatar/InstalledAvatarView';
+import { withBenchActions } from '../lib/avatar/benchActions';
 
 interface GardenContextType {
     app: PIXI.Application | null;
     physicsSystem: PhysicsSystem | null;
     platformManager: PlatformManager | null;
+    bench: ParkBench | null;
     userAvatar: UserAvatar | null;
     gardenManager: GardenManager | null;
     visitorManager: VisitorManager | null;
@@ -70,6 +73,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     const [app, setApp] = useState<PIXI.Application | null>(null);
     const [physicsSystem, setPhysicsSystem] = useState<PhysicsSystem | null>(null);
     const [platformManager, setPlatformManager] = useState<PlatformManager | null>(null);
+    const [bench, setBench] = useState<ParkBench | null>(null);
     const [userAvatar, setUserAvatar] = useState<UserAvatar | null>(null);
     const [gardenManager, setGardenManager] = useState<GardenManager | null>(null);
     const [visitorManager, setVisitorManager] = useState<VisitorManager | null>(null);
@@ -181,6 +185,10 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             const groundSystem = new GroundSystem();
             await groundSystem.setup(app);
             groundSystemRef.current = groundSystem;
+            const bench = new ParkBench();
+            bench.resize(app.screen.width, app.screen.height);
+            app.stage.addChild(bench.view);
+            setBench(bench);
 
             const grassSystem = new GrassSystem(groundSystem);
             await grassSystem.setup(app);
@@ -290,6 +298,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             // Resize handler
             app.renderer.on('resize', () => {
                 groundSystem.resize(app.screen.width, app.screen.height);
+                bench.resize(app.screen.width, app.screen.height);
                 grassSystem.resize(app.screen.width, app.screen.height);
                 flowerSystem.resize(app);
                 updatePhysicsGround();
@@ -299,13 +308,19 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             try {
                 const profile = await getGardenApi().getMyProfile(abortController.signal);
                 if (!mounted) return;
-                const source = await openUnderlayProfileAvatar(profile, abortController.signal);
-                if (!mounted) return;
-                const view = await InstalledAvatarView.open(app, source.source, source.selection, {
+                const profileAvatar = await openUnderlayProfileAvatar(profile, abortController.signal);
+                const openView = ({ source, selection }: Pick<typeof profileAvatar, 'source' | 'selection'>) =>
+                  InstalledAvatarView.open(app, source, selection, {
                     signal: abortController.signal,
                     direction: 'R',
                     onError: error => console.error('[MicroGardenLayer] installed avatar update failed:', error),
-                });
+                  });
+                const view = await withBenchActions(profileAvatar.source, profileAvatar.selection, abortController.signal)
+                    .then(openView).catch(error => {
+                        abortController.signal.throwIfAborted();
+                        console.warn('[underlay] Bench clips unavailable', error);
+                        return openView(profileAvatar);
+                    });
                 if (!mounted) {
                     view.destroy();
                     return;
@@ -378,8 +393,14 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     }, [gridItems, categories, physicsReady]);
 
     return (
-        <GardenContext.Provider value={{ app, physicsSystem, platformManager, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
+        <GardenContext.Provider value={{ app, physicsSystem, platformManager, bench, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
             {children}
+            {bench && userAvatar?.getAnimations().includes('SitIdle') && (
+                <button type="button" className="garden-bench-target"
+                    aria-label={document.documentElement.lang.startsWith('en') ? 'Sit on the bench or stand up' : '在长椅坐下或起身'}
+                    onClick={() => userAvatar.toggleBench(() => benchLayout(window.innerWidth, window.innerHeight))}
+                />
+            )}
             <SeasonButton season={season} onChange={setSeason} />
             <div
                 ref={containerRef}
