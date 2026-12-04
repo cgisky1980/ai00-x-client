@@ -5,6 +5,7 @@ import './CelestialLayer.css';
 const clockFormat = new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
+    second: '2-digit',
     hour12: true,
 });
 
@@ -15,7 +16,7 @@ export function CelestialLayer() {
 
     useEffect(() => {
         const refresh = () => setNow(new Date());
-        const timer = window.setInterval(refresh, 60_000);
+        const timer = window.setInterval(refresh, 1_000);
         document.addEventListener('visibilitychange', refresh);
         window.addEventListener('focus', refresh);
         return () => {
