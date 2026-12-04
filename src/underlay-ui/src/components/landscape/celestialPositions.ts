@@ -11,7 +11,7 @@ export function celestialPosition(now: Date) {
 
     return {
         isDay,
-        x: 8 + 84 * progress,
+        x: 25 + 50 * progress,
         elevation: progress === 1 ? 0 : Math.sin(Math.PI * progress),
     };
 }
