@@ -1,3 +1,7 @@
+.garden-widget-surface {
+  background-color: var(--color-bg-card);
+}
+
 .garden-widget {
   --garden-leaf: color-mix(in oklab, var(--skin-success) 55%, var(--color-text-primary));
   --garden-track: color-mix(in oklab, var(--garden-leaf) 12%, var(--color-bg-card));
@@ -8,7 +12,6 @@
   gap: var(--spacing-3);
   padding: var(--spacing-4);
   overflow: auto;
-  background: var(--color-bg-card);
   color: var(--color-text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);

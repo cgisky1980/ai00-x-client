@@ -520,6 +520,7 @@ export function GridDesktop() {
           } else if (gi.kind === "widget" && gi.path === "system-monitor") {
             root.render(
               <ItemWrapper
+                className="garden-widget-surface"
                 color={gi.color}
                 opacity={gi.opacity}
                 onColorChange={(c) => updateGridItem(gi.path, { color: c })}
@@ -531,6 +532,7 @@ export function GridDesktop() {
           } else if (gi.kind === "widget" && gi.path === "clock-widget") {
             root.render(
               <ItemWrapper
+                className="garden-widget-surface"
                 color={gi.color}
                 opacity={gi.opacity}
                 onColorChange={(c) => updateGridItem(gi.path, { color: c })}
