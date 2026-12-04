@@ -3,20 +3,20 @@ import { createPortal } from "react-dom"
 import { cn } from "@underlay/lib/utils"
 import { Palette, X } from "lucide-react"
 
-// 预设颜色（不含透明，透明度由滑块单独控制）
+// 桌面背景预设，选中后以 hex 保存为用户自定义颜色。
 const PRESET_COLORS: { value: string, label: string }[] = [
-  { value: "#3b82f6", label: "蓝" },
-  { value: "#10b981", label: "绿" },
-  { value: "#f59e0b", label: "橙" },
-  { value: "#ef4444", label: "红" },
-  { value: "#8b5cf6", label: "紫" },
-  { value: "#ec4899", label: "粉" },
-  { value: "#06b6d4", label: "青" },
-  { value: "#facc15", label: "黄" },
-  { value: "#374151", label: "深灰" },
-  { value: "#1f2937", label: "夜色" },
-  { value: "#ffffff", label: "白" },
-  { value: "#000000", label: "黑" },
+  { value: "#f3ead7", label: "燕麦奶" },
+  { value: "#e8d19d", label: "麦穗金" },
+  { value: "#dfb69e", label: "杏陶" },
+  { value: "#d7b5bd", label: "海棠粉" },
+  { value: "#bdcba9", label: "嫩芽绿" },
+  { value: "#a5c4bf", label: "雨后青" },
+  { value: "#adc4d4", label: "晨雾蓝" },
+  { value: "#c7bfd5", label: "暮云紫" },
+  { value: "#777463", label: "岩灰" },
+  { value: "#596c52", label: "苔石绿" },
+  { value: "#596a80", label: "暮空蓝" },
+  { value: "#735d51", label: "湿陶土" },
 ]
 
 // 透明度范围
