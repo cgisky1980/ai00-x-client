@@ -74,6 +74,10 @@
     gap: var(--spacing-2);
 }
 
+.garden-weather-settings {
+    justify-self: end;
+}
+
 [data-weather-align='left'] > .garden-weather {
     left: 0;
     translate: none;

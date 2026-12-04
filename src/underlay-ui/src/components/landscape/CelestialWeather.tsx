@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Droplets, MapPin, Moon, Sun, Wind } from 'lucide-react';
+import { Check, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Droplets, MapPin, Moon, Settings, Sun, Thermometer, Wind, X } from 'lucide-react';
 import { Button, Input } from '@ai00-x/design-system/react';
 import { storage } from '../../lib/storage';
 
@@ -148,16 +148,20 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
                 <>
                     <div className="garden-weather-location"><MapPin />{city || t.title}</div>
                     <div className="garden-weather-current">
-                        <span className="garden-weather-glyph" aria-hidden="true"><Glyph strokeWidth={1.35} /></span>
+                        <span className="garden-weather-glyph" role="img"
+                            aria-label={(!english && current['lang_zh-cn']?.[0]?.value) || current.weatherDesc?.[0]?.value || t.title}>
+                            <Glyph strokeWidth={1.35} aria-hidden="true" />
+                        </span>
                         <div>
-                            <div>{(!english && current['lang_zh-cn']?.[0]?.value) || current.weatherDesc?.[0]?.value}</div>
                             <strong>{current.temp_C}°<span>C</span></strong>
-                            <small>{t.feels} {current.FeelsLikeC}°C</small>
+                            <small className="garden-weather-location" title={t.feels}>
+                                <Thermometer aria-label={t.feels} />{current.FeelsLikeC}°C
+                            </small>
                         </div>
                     </div>
                     <div className="garden-weather-details">
-                        <span><Droplets /> {t.humidity} {current.humidity}%</span>
-                        <span><Wind /> {t.wind} {current.windspeedKmph} km/h</span>
+                        <span title={t.humidity}><Droplets aria-label={t.humidity} /> {current.humidity}%</span>
+                        <span title={t.wind}><Wind aria-label={t.wind} /> {current.windspeedKmph} km/h</span>
                     </div>
                 </>
             ) : (
@@ -171,18 +175,20 @@ export function CelestialWeather({ editing, onEditingChange, isDay }: {
                     <Input autoFocus aria-label={t.city} placeholder={t.placeholder}
                         maxLength={100} value={draft} onChange={event => setDraft(event.target.value)} />
                     <div className="garden-weather-details">
-                        <Button type="button" variant="ghost" disabled={saving}
-                            onClick={() => onEditingChange(false)}>{t.cancel}</Button>
-                        <Button type="button" disabled={saving} onClick={() => void save()}>{t.save}</Button>
+                        <Button type="button" size="icon" variant="ghost" disabled={saving}
+                            aria-label={t.cancel} title={t.cancel} onClick={() => onEditingChange(false)}><X /></Button>
+                        <Button type="button" size="icon" disabled={saving} aria-label={t.save}
+                            title={t.save} onClick={() => void save()}><Check /></Button>
                     </div>
                     {saveFailed && <span role="alert">{t.saveFailed}</span>}
                 </form>
             ) : (
-                <Button type="button" variant="ghost" disabled={selectedCity === undefined} onClick={() => {
+                <Button type="button" size="icon" variant="ghost" className="garden-weather-settings"
+                    aria-label={t.settings} title={t.settings} disabled={selectedCity === undefined} onClick={() => {
                     setDraft(selectedCity ?? '');
                     setSaveFailed(false);
                     onEditingChange(true);
-                }}>{t.settings}</Button>
+                }}><Settings /></Button>
             )}
         </div>
     );
