@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Sprout } from "lucide-react";
+import { useGardenWidgetLanguage } from "./useGardenWidgetLanguage";
 import "./GardenWidgets.css";
 import {
   usageStatsApi,
@@ -44,7 +45,7 @@ export function ClockWidget() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  const zh = document.documentElement.lang.startsWith("zh");
+  const zh = useGardenWidgetLanguage();
   const total = daySummary?.total_active_secs ?? 0;
   const longest = daySummary?.longest_segment_secs ?? 0;
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { Activity, ArrowDown, ArrowUp } from "lucide-react";
+import { useGardenWidgetLanguage } from "./useGardenWidgetLanguage";
 import "./GardenWidgets.css";
 
 interface SystemStats {
@@ -25,7 +26,7 @@ function formatBytes(bytes: number, decimals = 2) {
 
 export function SystemMonitorWidget() {
   const [stats, setStats] = useState<SystemStats | null>(null);
-  const zh = document.documentElement.lang.startsWith("zh");
+  const zh = useGardenWidgetLanguage();
 
   useEffect(() => {
     const unlisten = listen<SystemStats>("system-stats", ({ payload }) => setStats(payload));
