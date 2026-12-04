@@ -197,41 +197,56 @@ export class VineSystem {
         const halfW = w / 2;
         const rng = createRng(platform.id);
 
-        const soilColor = config.soilColor;
         const soilTopY = SOIL_TOP;
-        
         const soil = new PIXI.Graphics();
-        soil.beginPath();
-        
-        const cornerRadius = 10;
-        soil.moveTo(-halfW, soilTopY + cornerRadius);
-        soil.quadraticCurveTo(-halfW, soilTopY, -halfW + cornerRadius, soilTopY);
-        soil.lineTo(halfW - cornerRadius, soilTopY);
-        soil.quadraticCurveTo(halfW, soilTopY, halfW, soilTopY + cornerRadius);
-        
-        const segments = Math.ceil(w / 14);
-        const segmentWidth = w / segments;
-        
-        for (let i = 0; i <= segments; i++) {
-            const x = halfW - i * segmentWidth;
-            const noise = rng() * 8;
-            const y = 6 + noise * Math.sin(Math.PI * i / segments);
-            
-            soil.lineTo(x, y);
-        }
-        
-        soil.closePath();
-        soil.fill({ color: soilColor });
-        
         const palette = meadow[this.currentSeason];
-        for (let x = -halfW + 10; x < halfW - 8; x += 13 + rng() * 14) {
-            soil.moveTo(x, 4).quadraticCurveTo(x + 2, 7, x + 1, 9 + rng() * 3);
-            soil.stroke({ color: palette.mineral, width: 1, alpha: 0.65 });
+        const winter = this.currentSeason === 'winter';
+        // Keep both tips inside the card corners. All three layers meet at the same tip.
+        const tip = halfW - Math.min(4, w * 0.04);
+        const shoulder = Math.min(14, tip * 0.4);
+        const span = tip - shoulder;
+        const tipY = soilTopY + 5;
+        const knots = Math.max(2, Math.ceil(2 * span / 29));
+        const surface = Array.from({ length: knots + 1 }, (_, i) => ({
+            x: -span + 2 * span * i / knots,
+            top: soilTopY - rng() * (winter ? 3.6 : 1.4),
+            cap: soilTopY + 3 + rng() * (winter ? 3.8 : 2),
+            base: soilTopY + (winter ? 8 : 10) + rng() * 3,
+        }));
+        type Edge = 'top' | 'cap' | 'base';
+        const last = surface[surface.length - 1];
+        const band = (upper: Edge, lower: Edge, color: string) => {
+            const first = surface[0];
+            soil.moveTo(-tip, tipY);
+            soil.bezierCurveTo(-tip, tipY - 1, -span - shoulder / 2, first[upper], -span, first[upper]);
+            for (let i = 1; i < surface.length; i++) {
+                const a = surface[i - 1], b = surface[i], mid = (a.x + b.x) / 2;
+                soil.bezierCurveTo(mid, a[upper], mid, b[upper], b.x, b[upper]);
+            }
+            soil.bezierCurveTo(span + shoulder / 2, last[upper], tip, tipY - 1, tip, tipY);
+            soil.bezierCurveTo(tip, tipY + 1, span + shoulder / 2, last[lower], span, last[lower]);
+            for (let i = surface.length - 1; i > 0; i--) {
+                const a = surface[i], b = surface[i - 1], mid = (a.x + b.x) / 2;
+                soil.bezierCurveTo(mid, a[lower], mid, b[lower], b.x, b[lower]);
+            }
+            soil.bezierCurveTo(-span - shoulder / 2, first[lower], -tip, tipY + 1, -tip, tipY);
+            soil.closePath().fill(color);
+        };
+        band('top', 'base', winter ? palette.shade : palette.earth);
+        band('top', 'cap', palette.turf);
+
+        // Little patches of crust or moss follow the ridge, away from the taper.
+        for (const p of surface.slice(1, -1)) {
+            const length = 2 + rng() * 4;
+            soil.ellipse(p.x, p.top + 2, length, 0.7)
+                .fill({ color: winter ? palette.blades[0] : palette.blades[2], alpha: 0.45 });
         }
-        soil.roundRect(-halfW, soilTopY, w, 9, 4).fill(palette.shade);
-        soil.roundRect(-halfW + 1, soilTopY, w - 2, 6, 3).fill(palette.turf);
-        for (let x = -halfW + 5; x < halfW - 10; x += 13 + rng() * 13) {
-            soil.ellipse(x, soilTopY + 2, 2 + rng() * 5, 1).fill({ color: palette.blades[2], alpha: 0.55 });
+        if (winter && w > 72) {
+            // A few blades showing through the snow give the cap a visible scale.
+            const x = -span + Math.min(18, span / 2);
+            soil.moveTo(x, soilTopY).quadraticCurveTo(x - 1, soilTopY - 4, x - 4, soilTopY - 6);
+            soil.moveTo(x + 1, soilTopY).quadraticCurveTo(x + 2, soilTopY - 6, x + 4, soilTopY - 8);
+            soil.stroke({ color: palette.mineral, width: 1, cap: 'round' });
         }
         container.addChild(soil);
 
@@ -241,11 +256,11 @@ export class VineSystem {
             
             const grass = new PIXI.TilingSprite({
                 texture: this.grassTexture,
-                width: w,
+                width: 2 * span,
                 height: grassHeight
             });
             grass.label = 'grass';
-            grass.pivot.set(w / 2, grassHeight);
+            grass.pivot.set(span, grassHeight);
             grass.position.set(0, grassY);
             
             container.addChild(grass);
