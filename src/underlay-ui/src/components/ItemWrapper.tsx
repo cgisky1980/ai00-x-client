@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react"
 import { createPortal } from "react-dom"
 import { cn } from "@underlay/lib/utils"
-import { Palette, X } from "lucide-react"
+import { Palette } from "lucide-react"
 
 // 桌面背景预设，选中后以 hex 保存为用户自定义颜色。
 const PRESET_COLORS: { value: string, label: string }[] = [
@@ -25,7 +25,7 @@ const OPACITY_MAX = 80
 const OPACITY_DEFAULT = 60
 
 const PANEL_WIDTH = 200
-const PANEL_HEIGHT_ESTIMATE = 130 // 12 色面板 + 滑块 + 清除按钮
+const PANEL_HEIGHT_ESTIMATE = 110 // 12 色面板 + 滑块
 
 /** hex (#rrggbb) → rgba(r,g,b,a) */
 function hexToRgb(hex: string) {
@@ -148,12 +148,6 @@ export function ItemWrapper({
     }
   }
 
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    onColorChange?.("")
-    setPaletteOpen(false)
-  }
-
   const handleOpacityInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = parseInt(e.target.value)
     if (!isNaN(v)) onOpacityChange?.(Math.max(OPACITY_MIN, Math.min(OPACITY_MAX, v)))
@@ -206,12 +200,13 @@ export function ItemWrapper({
       {paletteOpen && panelPos && createPortal(
         <div
           ref={panelRef}
-          className="fixed bg-zinc-900/95 backdrop-blur-md border border-white/10 rounded-lg shadow-2xl p-2.5 flex flex-col gap-2"
+          className="ds-popover fixed flex flex-col gap-2"
           style={{
             top: `${panelPos.top}px`,
             left: `${panelPos.left}px`,
             width: `${PANEL_WIDTH}px`,
-            zIndex: 100000,
+            padding: "var(--spacing-3)",
+            zIndex: "var(--z-popover)",
           }}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
@@ -227,8 +222,10 @@ export function ItemWrapper({
                   title={c.label}
                   onClick={() => handlePick(c.value)}
                   className={cn(
-                    "w-6 h-6 rounded-md border transition-transform hover:scale-110",
-                    isActive ? "border-white ring-1 ring-white" : "border-white/15 hover:border-white/60"
+                    "w-6 h-6 rounded-md border",
+                    isActive
+                      ? "border-[var(--color-accent-500)] ring-1 ring-[var(--color-accent-500)]"
+                      : "border-[var(--border-medium)] hover:border-[var(--color-accent-500)]"
                   )}
                   style={{ backgroundColor: c.value }}
                 />
@@ -238,7 +235,7 @@ export function ItemWrapper({
 
           {/* 透明度滑块（40-80%） */}
           <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-[10px] text-white/70">
+            <div className="flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
               <span>透明度</span>
               <span className="font-mono">{sliderValue}%</span>
             </div>
@@ -248,20 +245,10 @@ export function ItemWrapper({
               max={OPACITY_MAX}
               value={sliderValue}
               onChange={handleOpacityInput}
-              className="w-full h-1 accent-white cursor-pointer"
+              className="w-full h-1 accent-[var(--color-accent-500)] cursor-pointer"
               style={{ pointerEvents: "auto" }}
             />
           </div>
-
-          {/* 清除按钮 */}
-          <button
-            type="button"
-            title="清除颜色"
-            onClick={handleClear}
-            className="px-2 py-1 text-[10px] text-white/80 bg-white/5 hover:bg-white/15 rounded border border-white/10 flex items-center justify-center gap-1"
-          >
-            <X className="w-3 h-3" /> 清除颜色
-          </button>
         </div>,
         document.body
       )}
