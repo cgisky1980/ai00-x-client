@@ -4,20 +4,23 @@ import { cn } from "@underlay/lib/utils"
 import { Palette } from "lucide-react"
 
 // 桌面背景预设，选中后以 hex 保存为用户自定义颜色。
-const PRESET_COLORS: { value: string, label: string }[] = [
+const LIGHT_COLORS = [
   { value: "#f3ead7", label: "燕麦奶" },
   { value: "#e8d19d", label: "麦穗金" },
   { value: "#dfb69e", label: "杏陶" },
   { value: "#d7b5bd", label: "海棠粉" },
   { value: "#bdcba9", label: "嫩芽绿" },
   { value: "#a5c4bf", label: "雨后青" },
-  { value: "#adc4d4", label: "晨雾蓝" },
-  { value: "#c7bfd5", label: "暮云紫" },
+]
+const DARK_COLORS = [
   { value: "#777463", label: "岩灰" },
   { value: "#596c52", label: "苔石绿" },
   { value: "#596a80", label: "暮空蓝" },
   { value: "#735d51", label: "湿陶土" },
+  { value: "#45464c", label: "炭灰" },
+  { value: "#594958", label: "暮紫" },
 ]
+const PALETTE_ROWS = [LIGHT_COLORS, DARK_COLORS]
 
 // 透明度范围
 const OPACITY_MIN = 40
@@ -38,9 +41,9 @@ function hexToRgb(hex: string) {
   return [r, g, b]
 }
 
-function readableInk(rgb: number[], opacity: number, backdrop: number) {
+function readableInk(rgb: number[]) {
   const [r, g, b] = rgb.map(channel => {
-    const value = (channel * opacity + backdrop * (1 - opacity)) / 255
+    const value = channel / 255
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > Math.sqrt(0.0525) - 0.05 ? "dark" : "light"
@@ -156,13 +159,13 @@ export function ItemWrapper({
   // 当前用于滑块显示的 opacity 值
   const sliderValue = opacity ?? OPACITY_DEFAULT
   const customRgb = color ? hexToRgb(color) : undefined
-  const alpha = opacity !== undefined && opacity >= 0 && opacity <= 100 ? opacity / 100 : 1
+  const ink = DARK_COLORS.some(swatch => swatch.value === color)
+    ? "light"
+    : customRgb && readableInk(customRgb)
 
   return (
     <div
-      data-widget-color={customRgb ? color : undefined}
-      data-ink-on-light={customRgb && readableInk(customRgb, alpha, 255)}
-      data-ink-on-dark={customRgb && readableInk(customRgb, alpha, 0)}
+      data-widget-ink={ink}
       className={cn(
         "w-full h-full relative group overflow-hidden rounded-xl",
         className
@@ -212,26 +215,29 @@ export function ItemWrapper({
           onClick={(e) => e.stopPropagation()}
         >
           {/* 预设颜色网格 */}
-          <div className="grid grid-cols-6 gap-1.5">
-            {PRESET_COLORS.map((c) => {
-              const isActive = color === c.value
-              return (
-                <button
-                  key={c.label}
-                  type="button"
-                  title={c.label}
-                  onClick={() => handlePick(c.value)}
-                  className={cn(
-                    "w-6 h-6 rounded-md border",
-                    isActive
-                      ? "border-[var(--color-accent-500)] ring-1 ring-[var(--color-accent-500)]"
-                      : "border-[var(--border-medium)] hover:border-[var(--color-accent-500)]"
-                  )}
-                  style={{ backgroundColor: c.value }}
-                />
-              )
-            })}
-          </div>
+          {PALETTE_ROWS.map((row) => (
+            <div key={row[0].value} className="grid grid-cols-6 gap-1.5">
+              {row.map((c) => {
+                const isActive = color === c.value
+                return (
+                  <button
+                    key={c.label}
+                    type="button"
+                    title={c.label}
+                    aria-pressed={isActive}
+                    onClick={() => handlePick(c.value)}
+                    className={cn(
+                      "w-6 h-6 rounded-md border",
+                      isActive
+                        ? "border-[var(--color-accent-500)] ring-1 ring-[var(--color-accent-500)]"
+                        : "border-[var(--border-medium)] hover:border-[var(--color-accent-500)]"
+                    )}
+                    style={{ backgroundColor: c.value }}
+                  />
+                )
+              })}
+            </div>
+          ))}
 
           {/* 透明度滑块（40-80%） */}
           <div className="flex flex-col gap-1">
