@@ -69,9 +69,8 @@ function useRawMouseInjection() {
       const els = document.elementsFromPoint(x, y);
 
       // Forward mouse events to wallpaper iframe (for interactive wallpapers)
-      const bgFrame = els.find(
-        (e) => e.tagName === "IFRAME" && (e as HTMLIFrameElement).title === "background"
-      ) as HTMLIFrameElement | undefined;
+      const el = els.find(e => getComputedStyle(e).pointerEvents !== "none");
+      const bgFrame = el instanceof HTMLIFrameElement && el.title === "background" ? el : undefined;
       if (bgFrame) {
         const rect = bgFrame.getBoundingClientRect();
         bgFrame.contentWindow?.postMessage({
@@ -89,9 +88,6 @@ function useRawMouseInjection() {
         return;
       }
 
-      const el = els.find(
-        (e) => getComputedStyle(e).pointerEvents !== "none"
-      );
       if (!el || el.tagName === "HTML" || el.tagName === "BODY" || el.id === "root") {
         // 点击的是桌面空白区域（所有元素 pointerEvents:none 或仅 HTML/BODY/root）
         // 派发所有鼠标事件到 window，以触发 window 级 capture 监听器（如花盆拖动/点击）

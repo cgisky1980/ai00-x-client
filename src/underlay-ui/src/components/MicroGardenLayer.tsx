@@ -4,6 +4,7 @@ import { useUnderlayDesktop } from '@underlay/desktop/UnderlayDesktopContext';
 import { listen } from '@tauri-apps/api/event';
 import { GroundSystem } from './landscape/GroundSystem';
 import { GrassSystem } from './landscape/GrassSystem';
+import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
 import { SkySystem } from './landscape/SkySystem';
 import { VineSystem } from './landscape/VineSystem';
@@ -74,6 +75,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     const [visitorManager, setVisitorManager] = useState<VisitorManager | null>(null);
 
     const [physicsReady, setPhysicsReady] = useState(false);
+    const seasonUpdates = useRef(Promise.resolve());
     const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('summer');
     const [weather, setWeather] = useState<'sunny' | 'rainy' | 'snowy'>('sunny');
 
@@ -129,17 +131,19 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
 
     // React to season changes
     useEffect(() => {
-        const updateSeason = async () => {
-            if (vineSystemRef.current) {
-                await vineSystemRef.current.setSeason(season);
-                vineSystemRef.current.refresh();
-            }
-            if (grassSystemRef.current) await grassSystemRef.current.setSeason(season);
-            if (flowerSystemRef.current) await flowerSystemRef.current.setSeason(season);
-            if (groundSystemRef.current) await groundSystemRef.current.setSeason(season);
-        };
-        updateSeason();
-    }, [season]);
+        if (!physicsReady) return;
+        let active = true;
+        seasonUpdates.current = seasonUpdates.current.then(async () => {
+            if (!active) return;
+            await Promise.all([
+                vineSystemRef.current?.setSeason(season),
+                grassSystemRef.current?.setSeason(season),
+                flowerSystemRef.current?.setSeason(season),
+                groundSystemRef.current?.setSeason(season),
+            ]);
+        }).catch(error => console.warn('[underlay] Season update failed', error));
+        return () => { active = false; };
+    }, [season, physicsReady]);
 
     // React to weather changes
     useEffect(() => {
@@ -196,10 +200,6 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
             vineSystemRef.current = vineSystem;
 
             // Initial season and weather
-            vineSystem.setSeason(season);
-            grassSystem.setSeason(season);
-            flowerSystem.setSeason(season);
-            groundSystem.setSeason(season);
             skySystem.setWeather(weather);
 
             app.stage.sortableChildren = true;
@@ -379,6 +379,7 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
     return (
         <GardenContext.Provider value={{ app, physicsSystem, platformManager, userAvatar, gardenManager, visitorManager, season, setSeason, weather, setWeather }}>
             {children}
+            <SeasonButton season={season} onChange={setSeason} />
             <div
                 ref={containerRef}
                 style={{

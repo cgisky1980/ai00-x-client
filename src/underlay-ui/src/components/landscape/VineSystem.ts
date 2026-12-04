@@ -1,4 +1,5 @@
 import * as PIXI from 'pixi.js';
+import { meadow } from './seasons';
 import { Platform } from '../../lib/physics/PhysicsSystem';
 import { GRASS_ROOT, hasGrassPlatform, SOIL_TOP } from '../../lib/physics/grassPlatform';
 import { generateGrassSvg } from './GrassSystem';
@@ -55,37 +56,9 @@ export class VineSystem {
     }
 
     private getSeasonColors() {
-        const seasonConfig = {
-            spring: {
-                grassColors: ['#a5d6a7', '#81c784', '#c8e6c9'],
-                soilColor: 0x7cb342,
-                flowerColors: ['#ffc0cb', '#ffb6c1', '#fff0f5', '#ffe4e1', '#ff69b4', '#ffffff', '#ffccd5'],
-                hasGrass: true,
-                hasFlowers: true
-            },
-            summer: {
-                grassColors: ['#4ade80', '#22c55e', '#86efac'],
-                soilColor: 0x5d7c3d,
-                flowerColors: ['#fca5a5', '#fde047', '#e9d5ff', '#ffffff', '#93c5fd', '#ff6b6b', '#4ecdc4'],
-                hasGrass: true,
-                hasFlowers: true
-            },
-            autumn: {
-                grassColors: ['#d4a574', '#c9956c', '#b8860b'],
-                soilColor: 0x8b6914,
-                flowerColors: ['#d2691e', '#cd853f', '#b8860b', '#daa520', '#8b4513', '#a0522d', '#d4a574'],
-                hasGrass: true,
-                hasFlowers: true
-            },
-            winter: {
-                grassColors: [],
-                soilColor: 0xffffff,
-                flowerColors: [],
-                hasGrass: false,
-                hasFlowers: false
-            }
-        };
-        return seasonConfig[this.currentSeason];
+        const palette = meadow[this.currentSeason];
+        return { grassColors: palette.blades, soilColor: palette.earth, flowerColors: palette.flowers,
+            hasGrass: this.currentSeason !== 'winter', hasFlowers: palette.flowers.length > 0 };
     }
 
     public async setup(app: PIXI.Application) {
@@ -148,6 +121,9 @@ export class VineSystem {
         if (this.currentSeason === season) return;
         this.currentSeason = season;
         await this.rebuildTextures();
+        for (const graphic of this.platformGraphics.values()) graphic.destroy({ children: true });
+        this.platformGraphics.clear();
+        this.refresh();
     }
     
     public updatePlatforms(platforms: Platform[]) {
@@ -173,7 +149,7 @@ export class VineSystem {
                 const userData = (existing as any).userData;
                 if (userData?.width !== platform.width || userData?.season !== this.currentSeason) {
                     this.container.removeChild(existing);
-                    existing.destroy();
+                    existing.destroy({ children: true });
                     const graphic = this.createGrassForPlatform(platform);
                     if (graphic) {
                         this.platformGraphics.set(platform.id, graphic);
@@ -189,7 +165,7 @@ export class VineSystem {
         for (const [id, graphic] of this.platformGraphics.entries()) {
             if (!currentIds.has(id)) {
                 this.container.removeChild(graphic);
-                graphic.destroy();
+                graphic.destroy({ children: true });
                 this.platformGraphics.delete(id);
             }
         }
@@ -233,13 +209,13 @@ export class VineSystem {
         soil.lineTo(halfW - cornerRadius, soilTopY);
         soil.quadraticCurveTo(halfW, soilTopY, halfW, soilTopY + cornerRadius);
         
-        const segments = Math.ceil(w / 15); 
+        const segments = Math.ceil(w / 14);
         const segmentWidth = w / segments;
         
         for (let i = 0; i <= segments; i++) {
             const x = halfW - i * segmentWidth;
             const noise = rng() * 8;
-            const y = 8 + noise; 
+            const y = 6 + noise * Math.sin(Math.PI * i / segments);
             
             soil.lineTo(x, y);
         }
@@ -247,6 +223,16 @@ export class VineSystem {
         soil.closePath();
         soil.fill({ color: soilColor });
         
+        const palette = meadow[this.currentSeason];
+        for (let x = -halfW + 10; x < halfW - 8; x += 13 + rng() * 14) {
+            soil.moveTo(x, 4).quadraticCurveTo(x + 2, 7, x + 1, 9 + rng() * 3);
+            soil.stroke({ color: palette.mineral, width: 1, alpha: 0.65 });
+        }
+        soil.roundRect(-halfW, soilTopY, w, 9, 4).fill(palette.shade);
+        soil.roundRect(-halfW + 1, soilTopY, w - 2, 6, 3).fill(palette.turf);
+        for (let x = -halfW + 5; x < halfW - 10; x += 13 + rng() * 13) {
+            soil.ellipse(x, soilTopY + 2, 2 + rng() * 5, 1).fill({ color: palette.blades[2], alpha: 0.55 });
+        }
         container.addChild(soil);
 
         if (config.hasGrass && this.grassTexture) {
@@ -266,7 +252,7 @@ export class VineSystem {
         }
 
         if (config.hasFlowers && this.flowerTextures.length > 0) {
-            const numFlowers = Math.floor(w / 60);
+            const numFlowers = Math.floor(w / 78);
             
             for (let i = 0; i < numFlowers; i++) {
                 const flowerX = -halfW + (w / (numFlowers + 1)) * (i + 1) + (rng() * 20 - 10);
@@ -277,7 +263,7 @@ export class VineSystem {
                 const sprite = new PIXI.Sprite(texture);
                 sprite.anchor.set(0.5, 1);
                 
-                const scale = 0.6 + rng() * 0.4;
+                const scale = 0.48 + rng() * 0.3;
                 sprite.scale.set(scale);
                 
                 sprite.x = flowerX;

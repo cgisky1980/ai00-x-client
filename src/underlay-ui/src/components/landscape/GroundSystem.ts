@@ -1,5 +1,7 @@
 import * as PIXI from 'pixi.js';
 
+import { meadow, meadowRandom } from './seasons';
+
 export interface GroundGeometry {
     surfacePoints: { x: number, y: number }[];
     physicsPoints: { x: number, y: number }[];
@@ -39,18 +41,19 @@ export const generateGroundGeometry = (width: number, height: number): GroundGeo
     const turfBottomPoints: { x: number, y: number }[] = [];
     for (let i = surfacePoints.length - 1; i >= 0; i--) {
         const topPt = surfacePoints[i];
-        const thickness = 22 + Math.sin(topPt.x * 0.01) * 5;
+        const thickness = 10 + Math.sin(topPt.x * 0.014) * 2;
         turfBottomPoints.push({ x: topPt.x, y: topPt.y + thickness });
     }
 
+    const random = meadowRandom(width);
     const stones = [];
     const numStones = Math.floor(width / 40);
     for (let i = 0; i < numStones; i++) {
-        const sx = 20 + Math.random() * (width - 40);
-        const sy = 55 + Math.random() * (height - 75);
-        const r = 2 + Math.random() * 3;
-        const opacity = 0.15 + Math.random() * 0.3;
-        const colorIndex = Math.random() > 0.5 ? 0 : 1;
+        const sx = 20 + random() * (width - 40);
+        const sy = 55 + random() * (height - 75);
+        const r = 2 + random() * 3;
+        const opacity = 0.15 + random() * 0.3;
+        const colorIndex = random() > 0.5 ? 0 : 1;
         stones.push({ x: sx, y: sy, r, opacity, colorIndex });
     }
 
@@ -66,32 +69,7 @@ export const renderGroundSvg = (width: number, height: number, geo: GroundGeomet
     const { surfacePoints, turfBottomPoints, stoneConfig } = geo;
     const startY = 25;
 
-    const seasonColors = {
-        spring: {
-            dirtColor: '#6d4c41',
-            turfColor: '#7cb342',
-            stoneColors: ['#5d4037', '#8d6e63']
-        },
-        summer: {
-            dirtColor: '#5d4037',
-            turfColor: '#3f6212',
-            stoneColors: ['#3e2723', '#795548']
-        },
-        autumn: {
-            dirtColor: '#5d4037',
-            turfColor: '#bf6c35',
-            stoneColors: ['#4e342e', '#6d4c41']
-        },
-        winter: {
-            dirtColor: '#4e342e',
-            turfColor: '#ffffff',
-            stoneColors: ['#cfd8dc', '#b0bec5']
-        }
-    };
-
-    const colors = seasonColors[season];
-    const { dirtColor, turfColor, stoneColors } = colors;
-
+    const colors = meadow[season];
     let dirtPath = `M 0 ${height} L 0 ${startY}`;
     for (let i = 0; i < surfacePoints.length - 1; i++) {
         const p0 = surfacePoints[i];
@@ -112,8 +90,7 @@ export const renderGroundSvg = (width: number, height: number, geo: GroundGeomet
     }
 
     const lastSurface = surfacePoints[surfacePoints.length - 1];
-    const turfThickness = 25;
-    turfPath += ` L ${lastSurface.x} ${lastSurface.y + turfThickness}`;
+    turfPath += ` L ${lastSurface.x} ${turfBottomPoints[0].y}`;
 
     for (let i = 0; i < turfBottomPoints.length - 1; i++) {
         const p0 = turfBottomPoints[i];
@@ -127,14 +104,28 @@ export const renderGroundSvg = (width: number, height: number, geo: GroundGeomet
 
     let stones = '';
     for (const s of stoneConfig) {
-        stones += `<circle cx='${s.x}' cy='${s.y}' r='${s.r}' fill='${stoneColors[s.colorIndex]}' opacity='${s.opacity}'/>`;
+        stones += `<g transform='translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})' opacity='${s.opacity}'>
+            <path d='M-${s.r} 1 l2 -3 l${s.r} -1 l3 3 l-2 2z' fill='${colors.mineral}'/>
+            <path d='M-${s.r} 1 l2 -3 h${s.r}' fill='none' stroke='${colors.mineral}'/></g>`;
     }
 
+    let roots = '';
+    const random = meadowRandom(width);
+    for (let x = 8; x < width; x += 18 + random() * 34) {
+        const depth = 5 + random() * 14;
+        roots += `<path d='M${x} 32 q-3 7 1 ${depth} l-3 4 m3 -4 l4 -4'/>`;
+    }
     return encodeURIComponent(`
         <svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'>
-            <path d='${dirtPath}' fill='${dirtColor}'/>
+            <defs><linearGradient id='earth' x2='0' y2='1' gradientUnits='objectBoundingBox'>
+                <stop stop-color='${colors.earth}'/><stop offset='1' stop-color='${colors.deep}'/>
+            </linearGradient><linearGradient id='moss' x2='0' y2='1'>
+                <stop stop-color='${colors.blades[2]}'/><stop offset='.3' stop-color='${colors.turf}'/>
+                <stop offset='1' stop-color='${colors.shade}'/></linearGradient></defs>
+            <path d='${dirtPath}' fill='url(#earth)'/>
             ${stones}
-            <path d='${turfPath}' fill='${turfColor}'/>
+            <g fill='none' stroke='${colors.mineral}' stroke-linecap='round' opacity='.55'>${roots}</g>
+            <path d='${turfPath}' fill='url(#moss)'/>
         </svg>
     `.trim().replace(/\n/g, '').replace(/\s+/g, ' '));
 };
@@ -188,7 +179,7 @@ export class GroundSystem {
         const svg = renderGroundSvg(GroundSystem.STRIP_WIDTH, GroundSystem.GROUND_TEXTURE_HEIGHT, this.geometry, season);
         const newTexture = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${svg}`);
 
-        this.groundSprite.texture = newTexture;
+        if (this.currentSeason === season && !this.groundSprite.destroyed) this.groundSprite.texture = newTexture;
     }
 
     public resize(width: number, height: number) {

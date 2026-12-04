@@ -2,18 +2,21 @@ import * as PIXI from 'pixi.js';
 import { GroundSystem } from './GroundSystem';
 
 // Generate Flower SVG (White/Grayscale for tinting)
+import { meadow, meadowRandom } from './seasons';
+
 export const generateFlowerSvg = () => {
     return (color: string, typeIdx: number) => {
+         const random = meadowRandom(typeIdx * 419 + color.charCodeAt(2));
          let p = '';
          const endX = 20; // Center
          const endY = 80; // Bottom
          
          // We need a stem.
-         const stemH = 15 + Math.random() * 40; // 15-55px stem
+         const stemH = 17 + random() * 23; // 15-55px stem
          const topY = endY - stemH;
          
          // Curve
-         const curve = (Math.random() * 10 - 5);
+         const curve = (random() * 10 - 5);
          p += `<path d='M${endX} ${endY} Q ${endX + curve * 0.5} ${endY - stemH * 0.5} ${endX + curve} ${topY}' stroke='#166534' stroke-width='2' fill='none' />`;
          
          const flowerX = endX + curve;
@@ -22,7 +25,7 @@ export const generateFlowerSvg = () => {
          // Flower Head
          switch (typeIdx % 8) {
             case 0: // Sunflower / Daisy
-                p += `<circle cx='${flowerX}' cy='${flowerY}' r='${6 + Math.random() * 3}' fill='${color}'/>`;
+                p += `<circle cx='${flowerX}' cy='${flowerY}' r='${5 + random() * 2}' fill='${color}'/>`;
                 p += `<circle cx='${flowerX}' cy='${flowerY}' r='3' fill='#fffacd'/>`;
                 break;
             case 1: // Lavender (Stack)
@@ -91,15 +94,7 @@ export class FlowerSystem {
         this.frontContainer.zIndex = 15;
     }
 
-    private getFlowerColorsForSeason(season: string): string[] {
-        const seasonColors = {
-            spring: ['#ffc0cb', '#ffb6c1', '#fff0f5', '#ffe4e1', '#ff69b4', '#ffffff', '#ffccd5'],
-            summer: ['#fca5a5', '#fde047', '#e9d5ff', '#ffffff', '#93c5fd', '#ff6b6b', '#4ecdc4'],
-            autumn: ['#d2691e', '#cd853f', '#b8860b', '#daa520', '#8b4513', '#a0522d', '#d4a574'],
-            winter: []
-        };
-        return seasonColors[season as keyof typeof seasonColors] || seasonColors.summer;
-    }
+    private spawnVersion = 0;
 
     public async setSeason(season: 'spring' | 'summer' | 'autumn' | 'winter') {
         if (this.currentSeason === season) return;
@@ -118,18 +113,18 @@ export class FlowerSystem {
     }
 
     public async spawnFlowers(app: PIXI.Application) {
-        this.container.removeChildren();
-        this.frontContainer.removeChildren();
+        const version = ++this.spawnVersion;
+        for (const flower of this.flowers) flower.sprite.destroy();
         this.flowers = [];
 
-        const flowerColors = this.getFlowerColorsForSeason(this.currentSeason);
+        const flowerColors = meadow[this.currentSeason].flowers;
         
         if (flowerColors.length === 0) {
             return;
         }
 
         const screenW = app.screen.width;
-        const numFlowers = Math.floor(screenW / 40); 
+        const numFlowers = Math.floor(screenW / 70);
         
         const flowerGen = generateFlowerSvg(); 
 
@@ -148,6 +143,7 @@ export class FlowerSystem {
         const texturePromises = flowerData.map(d => PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${d.svg}`));
         const textures = await Promise.all(texturePromises);
 
+        if (version !== this.spawnVersion || this.container.destroyed) return;
         const groundSurfacePoints = this.groundSystem.surfacePoints;
 
         // Create Sprites
@@ -170,11 +166,11 @@ export class FlowerSystem {
             }
             
             // Random scale/size variation
-            const scale = 0.8 + Math.random() * 0.4;
+            const scale = 0.68 + Math.random() * 0.25;
             sprite.scale.set(scale);
 
             sprite.x = data.x;
-            const y = this.groundSystem.getGroundY(app.screen.height) + groundY + 10;
+            const y = this.groundSystem.getGroundY(app.screen.height) + groundY + 17 * scale;
             sprite.y = y;
 
             // 随机分配到角色前面或后面

@@ -1,34 +1,22 @@
 import * as PIXI from 'pixi.js';
 import { GroundSystem } from './GroundSystem';
 
+import { meadow, meadowRandom } from './seasons';
+
 export const generateGrassSvg = (width: number, height: number, colors: string[], density: number = 1) => {
     let paths = '';
-    // Increase base density from width/3 to width/2.5
-    const numBlades = Math.floor(width / 2.5 * density); 
-    
-    for (let i = 0; i < numBlades; i++) {
-        const x = (i * 2.5) + (Math.random() * 4 - 2); 
-        
-        let h;
-        if (height > 35) { // Front layer (approx 55)
-                h = 10 + Math.random() * 20; // 10-30px grass
-        } else { // Back layer (approx 22)
-                h = height * (0.4 + Math.random() * 0.5);
+    const random = meadowRandom(width * 31 + height);
+    const groups = Math.max(1, Math.round(width / 13 * density));
+    for (let i = 0; i < groups; i++) {
+        const root = (i + random() * 0.7) * width / groups;
+        const tuft = (0.22 + random() * 0.44) * height;
+        for (let leaf = -1; leaf <= 1; leaf++) {
+            const x = Math.round(root + leaf * 2);
+            const h = Math.round(tuft * (0.5 + random() * 0.5));
+            const lean = Math.round(leaf * h * 0.38 + h * 0.15);
+            const color = colors[Math.floor(random() * colors.length)];
+            paths += `<path d='M${x-2} ${height} q1 ${-h/2} ${lean} ${-h} q1 ${h/2} ${4-lean} ${h}z' fill='${color}'/>`;
         }
-        
-        // Curve scales with height for natural look
-        const curveMax = h * 0.3; 
-        const curve = (Math.random() * curveMax * 2 - curveMax); 
-        const color = colors[Math.floor(Math.random() * colors.length)];
-        
-        // Dynamic startY based on height
-        const startY = height; 
-        const endX = x + curve;
-        const endY = height - h;
-        const ctrlX = x + curve * 0.3;
-        const ctrlY = height - h * 0.5;
-
-        paths += `<path d='M${x} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}' stroke='${color}' stroke-width='${1 + Math.random()}' fill='none' stroke-linecap='round' />`;
     }
     return encodeURIComponent(`
         <svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'>
@@ -58,38 +46,18 @@ export class GrassSystem {
         }
     }
 
-    private getGrassColorsForSeason(season: string) {
-        const seasonColors = {
-            spring: {
-                front: ['#a5d6a7', '#81c784', '#c8e6c9'],
-                back: ['#4caf50', '#66bb6a', '#43a047']
-            },
-            summer: {
-                front: ['#4ade80', '#22c55e', '#86efac'],
-                back: ['#166534', '#15803d', '#14532d']
-            },
-            autumn: {
-                front: ['#d4a574', '#c9956c', '#b8860b'],
-                back: ['#8b6914', '#a0522d', '#cd853f']
-            },
-            winter: {
-                front: ['#e8e8e8', '#d4d4d4', '#f0f0f0'],
-                back: ['#b0b0b0', '#a0a0a0', '#c0c0c0']
-            }
-        };
-        return seasonColors[season as keyof typeof seasonColors] || seasonColors.summer;
-    }
-
     private async rebuildGrass(app: PIXI.Application) {
-        const colors = this.getGrassColorsForSeason(this.currentSeason);
+        const season = this.currentSeason;
+        const colors = meadow[season];
         const isWinter = this.currentSeason === 'winter';
         
-        const grassSvgFront = generateGrassSvg(512, 55, colors.front, isWinter ? 0.6 : 1.5);
-        const grassSvgBack = generateGrassSvg(512, 22, colors.back, isWinter ? 0.5 : 1.0);
+        const grassSvgFront = generateGrassSvg(512, 55, colors.blades, isWinter ? 0.26 : 1.15);
+        const grassSvgBack = generateGrassSvg(512, 22, [colors.shade, colors.turf], isWinter ? 0.3 : 1.3);
 
         const grassTextureFront = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${grassSvgFront}`);
         const grassTextureBack = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${grassSvgBack}`);
 
+        if (season !== this.currentSeason || app.stage.destroyed) return;
         grassTextureFront.source.style.addressModeU = 'repeat';
         grassTextureFront.source.style.addressModeV = 'clamp-to-edge';
         grassTextureBack.source.style.addressModeU = 'repeat';
