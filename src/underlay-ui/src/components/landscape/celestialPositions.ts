@@ -6,12 +6,12 @@ export const CLOUD_BAND_TOP_FROM_BOTTOM = 470;
 function positionOnArc(minutesSinceRise: number) {
     const progress = ((minutesSinceRise % MINUTES_PER_DAY + MINUTES_PER_DAY) % MINUTES_PER_DAY)
         / (MINUTES_PER_DAY / 2);
-    if (progress >= 1) return null;
+    const arcProgress = Math.min(progress, 1);
 
     return {
-        x: 8 + 84 * progress,
-        elevation: Math.sin(Math.PI * progress),
-        opacity: Math.min(1, 24 * progress, 24 * (1 - progress)),
+        x: 8 + 84 * arcProgress,
+        elevation: arcProgress === 1 ? 0 : Math.sin(Math.PI * arcProgress),
+        parked: progress >= 1,
     };
 }
 

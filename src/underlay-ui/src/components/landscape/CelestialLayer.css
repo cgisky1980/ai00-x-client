@@ -1,6 +1,7 @@
 .garden-celestial-layer {
     position: absolute;
-    inset-inline: 0;
+    left: 0;
+    width: 100%;
     --garden-pearl: var(--skin-ink);
     --garden-sky-light: color-mix(in oklab, var(--garden-pearl) 84%, var(--skin-warning));
     --garden-sun-edge: color-mix(in oklab, var(--skin-warning) 76%, var(--skin-ink));
@@ -14,7 +15,11 @@
 
 .garden-celestial-body {
     position: absolute;
-    transform: translate(-50%, 50%);
+    transform: translateX(-50%);
+}
+
+.garden-celestial-body[data-parked='true'] {
+    margin-left: calc(0px - var(--spacing-16) - var(--spacing-8));
 }
 
 .garden-celestial-body > svg {
@@ -25,7 +30,7 @@
 
 .garden-celestial-body > time {
     position: absolute;
-    top: 100%;
+    bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
     color: var(--color-text-primary);
