@@ -181,6 +181,7 @@ struct InferenceTask {
 }
 
 struct InferenceTaskParams {
+    queued_at: std::time::Instant,
     prompt: String,
     max_tokens: usize,
     top_p: f32,
@@ -1652,7 +1653,7 @@ fn prepare_task(
         ended_by_stop: false,
         hit_stop: None,
         finish_pending: false,
-        queued_at: std::time::Instant::now(),
+        queued_at: params.queued_at,
         cancel_epoch: params.cancel_epoch,
     })
 }
@@ -1735,7 +1736,7 @@ fn prefill_step(task: &mut InferenceTask, engine: &mut PoolEngine) -> Result<boo
                     if !head.is_empty() {
                         engine
                             .model
-                            .forward_seq_with_state(&mut engine.prefill_state, head)
+                            .advance_seq_with_state(&mut engine.prefill_state, head)
                             .map_err(|e| format!("prefill failed: {}", e))?;
                     }
                     log::debug!(
@@ -1766,6 +1767,12 @@ fn prefill_step(task: &mut InferenceTask, engine: &mut PoolEngine) -> Result<boo
         }
     }
 
+    if end < task.input_tokens.len() {
+        engine.model.advance_seq_with_state(&mut engine.prefill_state, &chunk)
+            .map_err(|e| format!("prefill failed: {e}"))?;
+        task.prefill_cursor = end;
+        return Ok(false);
+    }
     let t_fwd = std::time::Instant::now();
     let logits = engine
         .model
@@ -1778,9 +1785,6 @@ fn prefill_step(task: &mut InferenceTask, engine: &mut PoolEngine) -> Result<boo
         t_step.elapsed().as_millis()
     );
     task.prefill_cursor = end;
-    if end < task.input_tokens.len() {
-        return Ok(false);
-    }
     task.prefill_logits = Some(logits);
     Ok(true)
 }
@@ -2291,6 +2295,9 @@ fn match_stop(buffer: &str, stops: &[String]) -> Option<String> {
 
 /// 采样后处理：stop 串判定 + 流式增量发射 + 结束判定。
 fn post_sample(engine: &PoolEngine, task: &mut InferenceTask) {
+    if task.acc_ids.len() == 1 && std::env::var("PREFILL_TRACE").as_deref() == Ok("1") {
+        log::info!("prefill_ttft input={} ms={:.2}", task.input_tokens.len(), task.queued_at.elapsed().as_secs_f64() * 1000.0);
+    }
     let last_id = task.acc_ids.last().copied().unwrap_or(0);
     let decoded = engine.tokenizer.decode(&[last_id]).unwrap_or_default();
     let token_str = String::from_utf8_lossy(&decoded).to_string();
@@ -2636,6 +2643,7 @@ pub async fn pool_infer(
     let pool = get_inference_pool().ok_or("inference pool not started")?;
     let (tx, rx) = mpsc::unbounded_channel::<InferenceEvent>();
     let params = InferenceTaskParams {
+        queued_at: std::time::Instant::now(),
         prompt,
         max_tokens,
         top_p,
