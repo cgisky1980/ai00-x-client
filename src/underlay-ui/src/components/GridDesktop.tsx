@@ -17,6 +17,7 @@ import { PluginWidget } from "@underlay/components/PluginWidget"
 import { isIframeHook } from "@ai00-x/shared"
 import { ItemWrapper } from "@underlay/components/ItemWrapper"
 import { storage } from "@underlay/lib/storage"
+import { PLATFORM_DRAG_EVENT, type PlatformDrag } from "@underlay/lib/physics/PlatformManager"
 
 export function GridDesktop() {
   const { gridItems, updateGridItem, openPath, save, addToGrid, allItems, removeFromGrid, categories, deleteCategory, plugins } = useUnderlayDesktop()
@@ -118,6 +119,17 @@ export function GridDesktop() {
       } catch {}
 
       const grid = gridRef.current
+
+      grid.on("drag", (_event, item: HTMLElement) => {
+        const id = item.dataset.path
+        const content = item.querySelector('.grid-stack-item-content')
+        if (id && content) {
+          window.dispatchEvent(new CustomEvent<PlatformDrag>(PLATFORM_DRAG_EVENT, {
+            detail: { id, bounds: content.getBoundingClientRect() },
+          }))
+        }
+      })
+      grid.on("dragstop", () => window.dispatchEvent(new CustomEvent(PLATFORM_DRAG_EVENT, { detail: null })))
 
       // Keep initial column constant to avoid position drift on resize
       grid.cellHeight(CELL_PX)

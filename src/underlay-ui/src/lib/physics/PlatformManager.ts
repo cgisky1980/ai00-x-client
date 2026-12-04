@@ -1,5 +1,9 @@
 import type { PhysicsSystem, Platform } from './PhysicsSystem'
 import type { GridItem, Category } from '@underlay/desktop/types'
+import { hasGrassPlatform } from './grassPlatform'
+
+export const PLATFORM_DRAG_EVENT = 'underlay-platform-drag'
+export type PlatformDrag = { id: string, bounds: DOMRect } | null
 
 /**
  * 平台数据管理器
@@ -8,6 +12,8 @@ import type { GridItem, Category } from '@underlay/desktop/types'
 export class PlatformManager {
     private physicsSystem: PhysicsSystem
     private platforms: Map<string, Platform> = new Map()
+    private grassPlatforms: Platform[] = []
+    private dragPreview: Platform | null = null
 
     // GridStack单元格尺寸（像素）
     private cellWidth: number = 0
@@ -25,15 +31,6 @@ export class PlatformManager {
     constructor(physicsSystem: PhysicsSystem) {
         this.physicsSystem = physicsSystem
         this.updateCellSize()
-
-        // 监听窗口大小变化
-        window.addEventListener('resize', () => {
-            this.updateCellSize()
-            // 注意：这里我们无法自动重新计算平台，因为没有gridItems数据
-            // 必须等待下一次updatePlatforms调用
-            // 但我们可以清空现有平台，避免位置错误
-            this.clear()
-        })
     }
 
     /**
@@ -124,7 +121,7 @@ export class PlatformManager {
 
         // 从GridItems提取平台（包含category/shortcut）
         for (const item of gridItems) {
-            const platform = this.gridItemToPlatform(item)
+            const platform = this.dragPreview?.id === item.path ? this.dragPreview : this.gridItemToPlatform(item)
             if (platform) newPlatforms.set(platform.id, platform)
         }
 
@@ -143,6 +140,7 @@ export class PlatformManager {
 
             // 检查是否需要更新
             const needsUpdate = !existingPlatform ||
+                existingPlatform.type !== platform.type ||
                 existingPlatform.x !== platform.x ||
                 existingPlatform.y !== platform.y ||
                 existingPlatform.width !== platform.width ||
@@ -154,7 +152,29 @@ export class PlatformManager {
             }
         }
 
+        this.grassPlatforms = this.getPlatforms().filter(hasGrassPlatform)
         this.physicsSystem.wakePets()
+    }
+
+    /** While GridStack is dragging, the visible tile can be between grid cells. */
+    previewDrag(id: string, bounds: DOMRect): void {
+        const current = this.getPlatform(id)
+        if (!current || !hasGrassPlatform(current)) return
+        this.dragPreview = {
+            ...current,
+            x: bounds.left + bounds.width / 2,
+            y: bounds.top,
+            width: bounds.width,
+            height: bounds.height,
+        }
+    }
+
+    endDrag(): void {
+        this.dragPreview = null
+    }
+
+    getGrassPlatforms(): readonly Platform[] {
+        return this.grassPlatforms
     }
 
     /**
@@ -184,5 +204,6 @@ export class PlatformManager {
             this.physicsSystem.removePlatform(id)
         }
         this.platforms.clear()
+        this.grassPlatforms = []
     }
 }

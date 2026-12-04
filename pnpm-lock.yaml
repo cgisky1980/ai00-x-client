@@ -534,6 +534,9 @@ importers:
       '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator':
         specifier: ^3.2.9
         version: 3.2.16(react@19.2.0)
+      '@esotericsoftware/spine-pixi-v8':
+        specifier: ~4.2.120
+        version: 4.2.120(pixi.js@8.23.0)
       '@radix-ui/react-accordion':
         specifier: ^1.2.12
         version: 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -2211,6 +2214,17 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@esotericsoftware/spine-canvas@4.2.120':
+    resolution: {integrity: sha512-9a3QmIwNqBJSxEwoR0DYp7mkDqgbvuJlaR246ArpmslsBxVcku2t/3tFyO+fS0IN2pYOxeeBhqEjX4Tt0JDW3g==}
+
+  '@esotericsoftware/spine-core@4.2.120':
+    resolution: {integrity: sha512-X62MPnfiZTWok4Wk5Q5DqaAUBUFypKpb94IVd1W/j4eLHhg0HH3tve4HvIlkgxDpls2NokHaAtzjxX12rJknOA==}
+
+  '@esotericsoftware/spine-pixi-v8@4.2.120':
+    resolution: {integrity: sha512-5Upjk0mlqEMWGpJgJ2aEM7R4Uy8ODmYi2MYKyiqYNNLngH0korvVSZ8+Y7WiWqM5uMRQ6fo8Q0rtjoWfJt28Fg==}
+    peerDependencies:
+      pixi.js: ^8.16.0
 
   '@exodus/bytes@1.15.0':
     resolution: {integrity: sha512-UY0nlA+feH81UGSHv92sLEPLCeZFjXOuHhrIo0HQydScuQc8s0A7kL/UdgwgDq8g8ilksmuoF35YVTNphV2aBQ==}
@@ -9490,6 +9504,17 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@esotericsoftware/spine-canvas@4.2.120':
+    dependencies:
+      '@esotericsoftware/spine-core': 4.2.120
+
+  '@esotericsoftware/spine-core@4.2.120': {}
+
+  '@esotericsoftware/spine-pixi-v8@4.2.120(pixi.js@8.23.0)':
+    dependencies:
+      '@esotericsoftware/spine-canvas': 4.2.120
+      pixi.js: 8.23.0
 
   '@exodus/bytes@1.15.0(@noble/hashes@2.0.1)':
     optionalDependencies:

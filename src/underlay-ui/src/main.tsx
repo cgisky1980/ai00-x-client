@@ -11,6 +11,7 @@ import { listen } from "@tauri-apps/api/event";
 import { BackgroundProvider, DynamicBackground } from "@underlay/components/DynamicBackground";
 import { useTodoGardenBridge } from "@underlay/lib/bridges/todoGardenBridge";
 import { useTheaterGardenBridge } from '@underlay/lib/bridges/theaterGardenBridge';
+import { AppSpiritGrid } from '@underlay/components/AppSpiritGrid';
 /**
  * 派发鼠标事件到 window，触发 window 级 capture 监听器。
  * 用于 Tauri raw mouse 注入：当点击落在背景 iframe 或桌面空白区域时，
@@ -171,6 +172,8 @@ function UnderlayApp() {
       <DynamicBackground />
       <UnderlayDesktopProvider>
         <MicroGardenLayer>
+          {/* 应用精灵：按桌面格子坐标渲染图标头小人（共用 PIXI canvas） */}
+          <AppSpiritGrid />
           <div className="h-full w-full relative bg-transparent" style={{ pointerEvents: 'none' }}>
             <GridDesktop />
           </div>

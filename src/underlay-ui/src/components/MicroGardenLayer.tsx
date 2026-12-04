@@ -8,7 +8,7 @@ import { FlowerSystem } from './landscape/FlowerSystem';
 import { SkySystem } from './landscape/SkySystem';
 import { VineSystem } from './landscape/VineSystem';
 import { PhysicsSystem } from '../lib/physics/PhysicsSystem';
-import { PlatformManager } from '../lib/physics/PlatformManager';
+import { PLATFORM_DRAG_EVENT, PlatformManager, type PlatformDrag } from '../lib/physics/PlatformManager';
 import { UserAvatar } from '../lib/avatar/UserAvatar';
 import { GardenManager, getGardenManager } from '../lib/world/GardenManager';
 import { VisitorManager } from '../lib/world/VisitorManager';
@@ -342,24 +342,38 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
 
     // Sync platforms from desktop grid
     useEffect(() => {
-        if (!platformManagerRef.current) return;
+        const manager = platformManagerRef.current;
+        if (!manager) return;
         const CELL_PX = 64;
         const TASKBAR_OFFSET = 60;
         const TOP_OFFSET = 60;
-        const cols = Math.max(1, Math.floor(window.innerWidth / CELL_PX));
-        const rows = Math.max(1, Math.floor((window.innerHeight - TASKBAR_OFFSET - TOP_OFFSET) / CELL_PX));
-        platformManagerRef.current.setGridDimensions(cols, rows);
-        platformManagerRef.current.setOffsets(0, 0, TASKBAR_OFFSET + 30);
-        platformManagerRef.current.setFixedCellHeight(CELL_PX);
-        platformManagerRef.current.setInset(6, 6, 4);
-        platformManagerRef.current.updatePlatforms(gridItems, categories);
-
-        if (vineSystemRef.current) {
-            vineSystemRef.current.updatePlatforms(platformManagerRef.current.getPlatforms());
-        }
-        if (skySystemRef.current) {
-            skySystemRef.current.updatePlatforms(platformManagerRef.current.getPlatforms());
-        }
+        const sync = () => {
+            const cols = Math.max(1, Math.floor(window.innerWidth / CELL_PX));
+            const rows = Math.max(1, Math.floor((window.innerHeight - TASKBAR_OFFSET - TOP_OFFSET) / CELL_PX));
+            manager.setGridDimensions(cols, rows);
+            manager.setOffsets(0, 0, TASKBAR_OFFSET + 30);
+            manager.setFixedCellHeight(CELL_PX);
+            manager.setInset(6, 6, 4);
+            manager.updatePlatforms(gridItems, categories);
+            const platforms = manager.getPlatforms();
+            vineSystemRef.current?.updatePlatforms(platforms);
+            skySystemRef.current?.updatePlatforms(platforms);
+        };
+        let frame = 0;
+        const onDrag = (event: Event) => {
+            const drag = (event as CustomEvent<PlatformDrag>).detail;
+            if (drag) manager.previewDrag(drag.id, drag.bounds);
+            else manager.endDrag();
+            if (!frame) frame = requestAnimationFrame(() => { frame = 0; sync(); });
+        };
+        sync();
+        window.addEventListener('resize', sync);
+        window.addEventListener(PLATFORM_DRAG_EVENT, onDrag);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('resize', sync);
+            window.removeEventListener(PLATFORM_DRAG_EVENT, onDrag);
+        };
     }, [gridItems, categories, physicsReady]);
 
     return (

@@ -1,5 +1,6 @@
 import * as PIXI from 'pixi.js';
 import { Platform } from '../../lib/physics/PhysicsSystem';
+import { GRASS_ROOT, hasGrassPlatform, SOIL_TOP } from '../../lib/physics/grassPlatform';
 import { generateGrassSvg } from './GrassSystem';
 import { generateFlowerSvg } from './FlowerSystem';
 
@@ -155,7 +156,7 @@ export class VineSystem {
 
         platforms.forEach(platform => {
             // Filter out icons (shortcuts) per user request
-            if (platform.type === 'shortcut') return;
+            if (!hasGrassPlatform(platform)) return;
 
             currentIds.add(platform.id);
             
@@ -221,7 +222,7 @@ export class VineSystem {
         const rng = createRng(platform.id);
 
         const soilColor = config.soilColor;
-        const soilTopY = -5; 
+        const soilTopY = SOIL_TOP;
         
         const soil = new PIXI.Graphics();
         soil.beginPath();
@@ -250,7 +251,7 @@ export class VineSystem {
 
         if (config.hasGrass && this.grassTexture) {
             const grassHeight = 20;
-            const grassY = soilTopY + 3; 
+            const grassY = GRASS_ROOT;
             
             const grass = new PIXI.TilingSprite({
                 texture: this.grassTexture,
