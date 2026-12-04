@@ -82,6 +82,60 @@
     stroke-width: 4;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced']) .garden-character-eyes {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: garden-character-blink 5s ease-in-out infinite;
+    }
+
+    :root:not([data-motion='reduced']) .garden-character-rays {
+        transform-origin: 50% 50%;
+        animation: garden-character-rays 3s ease-in-out infinite alternate;
+    }
+
+    :root:not([data-motion='reduced']) .garden-character-star {
+        animation: garden-character-twinkle 1.7s ease-in-out infinite alternate;
+    }
+
+    :root:not([data-motion='reduced']) circle.garden-character-star {
+        animation-delay: -.85s;
+    }
+
+    :root:not([data-motion='reduced']) .garden-character-sleep {
+        animation: garden-character-doze 3.6s ease-in-out infinite backwards;
+    }
+
+    :root:not([data-motion='reduced']) .garden-character-sleep:nth-child(2) {
+        animation-delay: .35s;
+    }
+
+    :root:not([data-motion='reduced']) .garden-character-sleep:nth-child(3) {
+        animation-delay: .7s;
+    }
+}
+
+@keyframes garden-character-doze {
+    0%, 75%, 100% { opacity: 0; }
+    25%, 45% { opacity: .8; }
+    75%, 100% { transform: translateY(-6px); }
+}
+
+@keyframes garden-character-blink {
+    0%, 32%, 36%, 100% { transform: scaleY(1); }
+    34% { transform: scaleY(.14); }
+}
+
+@keyframes garden-character-rays {
+    from { transform: scale(.89); }
+    to { transform: scale(1); }
+}
+
+@keyframes garden-character-twinkle {
+    from { opacity: .35; }
+    to { opacity: 1; }
+}
+
 .garden-weather {
     pointer-events: auto;
     position: absolute;

@@ -116,14 +116,16 @@ export function CelestialLayer() {
                 {isDay ? (
                     <svg viewBox="0 0 100 100" aria-hidden="true">
                         <g className="garden-character-outline">
-                            <path className="garden-character-shadow" d="M50 3 61 19 79 13 81 32 97 41 88 55 95 72 76 76 70 94 53 86 37 96 29 79 10 78 15 60 3 47 19 36 19 17 38 21Z" />
+                            <path className="garden-character-shadow garden-character-rays" d="M50 3 61 19 79 13 81 32 97 41 88 55 95 72 76 76 70 94 53 86 37 96 29 79 10 78 15 60 3 47 19 36 19 17 38 21Z" />
                             <circle className="garden-character-face" cx="50" cy="50" r="32" />
                         </g>
                         <path className="garden-character-shadow" d="M22 60c14 16 43 20 58-5a31 31 0 0 1-58 5Z" />
                         <path className="garden-character-glint" d="M28 39q5-10 15-13m4-1h3" />
-                        <ellipse className="garden-character-ink" cx="39" cy="48" rx="5" ry="7" />
-                        <ellipse className="garden-character-ink" cx="62" cy="48" rx="5" ry="7" />
-                        <path className="garden-character-glint" d="M38 46h.1m23 0h.1" />
+                        <g className="garden-character-eyes">
+                            <ellipse className="garden-character-ink" cx="39" cy="48" rx="5" ry="7" />
+                            <ellipse className="garden-character-ink" cx="62" cy="48" rx="5" ry="7" />
+                            <path className="garden-character-glint" d="M38 46h.1m23 0h.1" />
+                        </g>
                         <path className="garden-character-blush" d="M29 58h7m29 0h7" />
                         <path className="garden-character-outline garden-character-ink" d="M43 57q7 4 14 0-2 10-7 10t-7-10Z" />
                     </svg>
@@ -134,8 +136,13 @@ export function CelestialLayer() {
                         <path className="garden-character-glint" d="M20 39q6-15 19-20m5-2 4-1" />
                         <path className="garden-character-outline" fill="none" d="M20 48q4 5 8 0m5 1q4 5 8 0m-13 10q5 5 10 0" />
                         <path className="garden-character-blush" d="M18 56h5m16 0h4" />
-                        <path className="garden-character-outline garden-character-face" d="M76 21q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" />
-                        <circle className="garden-character-ink" cx="89" cy="48" r="2" />
+                        <path className="garden-character-outline garden-character-face garden-character-star" d="M76 21q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" />
+                        <circle className="garden-character-ink garden-character-star" cx="89" cy="48" r="2" />
+                        <g className="garden-character-outline" fill="none">
+                            <path className="garden-character-sleep" d="M51 53h6l-6 6h6" />
+                            <path className="garden-character-sleep" d="M58 40h7l-7 7h7" />
+                            <path className="garden-character-sleep" d="M66 13h9l-9 9h9" />
+                        </g>
                     </svg>
                 )}
                 <time>{localTime}</time>
