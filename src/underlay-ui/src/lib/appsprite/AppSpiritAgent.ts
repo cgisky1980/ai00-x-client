@@ -9,7 +9,7 @@ interface AgentOptions {
 }
 
 type Departure = { kind: 'hop'; hop: Hop } | { kind: 'leave'; direction: 1 | -1 };
-type Phase = 'idle' | 'walk' | 'prepare' | 'air' | 'act';
+type Phase = 'idle' | 'walk' | 'prepare' | 'air' | 'act' | 'held';
 
 const groundActions = ['Confused', 'Throwing', 'Roll'] as const;
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
@@ -52,8 +52,36 @@ export class AppSpiritAgent {
         this.destroyed = true;
     }
 
+    grab(): void {
+        this.phase = 'held';
+        this.departure = undefined;
+        this.support = undefined;
+        this.leavingPlatform = undefined;
+        this.visited.clear();
+        if (this.chuteOpen) this.spirit.setParachute(false);
+        this.chuteOpen = false;
+        this.spirit.setAction('Confused', true);
+    }
+
+    dragTo(x: number, y: number): void {
+        if (this.phase !== 'held') return;
+        const margin = Math.min(12, window.innerWidth / 2);
+        this.x = clamp(x, margin, window.innerWidth - margin);
+        const ground = this.options.getGroundY();
+        this.y = clamp(y, Math.min(78, ground), ground);
+        this.spirit.root.position.set(this.x, this.y);
+    }
+
+    release(): void {
+        if (this.phase === 'held') this.startFlight(0, 0, this.options.getGroundY() - this.y > 130);
+    }
+
     update(dtMS: number): void {
         if (this.destroyed) return;
+        if (this.phase === 'held') {
+            this.spirit.updateIconFollow();
+            return;
+        }
         const platforms = this.options.getPlatforms();
         const width = window.innerWidth;
         const ground = this.options.getGroundY();

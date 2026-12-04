@@ -3,6 +3,7 @@ import { useAppSpineLayer } from '@underlay/lib/appsprite/useAppSpineLayer';
 import { useGarden } from '@underlay/components/MicroGardenLayer';
 import { useTodayAppSpirits } from '@underlay/lib/appsprite/usageSpiritBridge';
 import { AppSpiritAgent } from '@underlay/lib/appsprite/AppSpiritAgent';
+import { createSpiritGrip } from '@underlay/lib/appsprite/spiritDrag';
 import type { AppSpirit } from '@underlay/lib/appsprite/AppSpineLayer';
 
 /**
@@ -18,6 +19,7 @@ const GROUND_SINK = 2;
 interface PlacedSpirit {
     spirit: AppSpirit;
     agent: AppSpiritAgent;
+    grip: ReturnType<typeof createSpiritGrip>;
 }
 
 export function AppSpiritGrid() {
@@ -28,8 +30,11 @@ export function AppSpiritGrid() {
     const stateRef = useRef({ layer, physicsSystem, platformManager, apps });
     stateRef.current = { layer, physicsSystem, platformManager, apps };
     const spiritsRef = useRef<Map<string, PlacedSpirit>>(new Map());
+    const gripsRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        const grips = gripsRef.current;
+        if (!grips) return;
         let raf = 0;
         let lastSync = 0;
         let lastScan = 0;
@@ -67,14 +72,12 @@ export function AppSpiritGrid() {
                         spirit.randomizeOutfit();
                         spirit.setIntensity(app.intensity);
                         spirit.setRank(rankIndex + 1);
-                        map.set(app.key, {
-                            spirit,
-                            agent: new AppSpiritAgent(spirit, {
-                                getGroundY: groundY,
-                                getPlatforms: () => stateRef.current.platformManager?.getGrassPlatforms() ?? [],
-                                intensity: app.intensity,
-                            }),
+                        const agent = new AppSpiritAgent(spirit, {
+                            getGroundY: groundY,
+                            getPlatforms: () => stateRef.current.platformManager?.getGrassPlatforms() ?? [],
+                            intensity: app.intensity,
                         });
+                        map.set(app.key, { spirit, agent, grip: createSpiritGrip(grips, spirit, agent) });
                     } catch (err) {
                         console.warn('[AppSpiritGrid] create spirit failed:', err);
                         break;
@@ -83,6 +86,7 @@ export function AppSpiritGrid() {
 
                 for (const [key, entry] of map) {
                     if (keep.has(key)) continue;
+                    entry.grip.destroy();
                     entry.agent.destroy();
                     entry.spirit.destroy();
                     map.delete(key);
@@ -101,7 +105,10 @@ export function AppSpiritGrid() {
             }
             if (dt > 0) {
                 lastSync = t;
-                for (const { agent } of spiritsRef.current.values()) agent.update(dt);
+                for (const { agent, grip } of spiritsRef.current.values()) {
+                    agent.update(dt);
+                    grip.update();
+                }
             }
             raf = requestAnimationFrame(tick);
         };
@@ -110,7 +117,8 @@ export function AppSpiritGrid() {
         return () => {
             cancelled = true;
             cancelAnimationFrame(raf);
-            for (const { agent, spirit } of spiritsRef.current.values()) {
+            for (const { agent, spirit, grip } of spiritsRef.current.values()) {
+                grip.destroy();
                 agent.destroy();
                 spirit.destroy();
             }
@@ -118,5 +126,5 @@ export function AppSpiritGrid() {
         };
     }, []);
 
-    return null;
+    return <div ref={gripsRef} className="app-spirit-grips" aria-hidden="true" />;
 }

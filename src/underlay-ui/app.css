@@ -56,3 +56,22 @@ body {
 
 .garden-season-button svg:first-child { color: var(--color-accent-500); }
 .garden-season-button svg:last-child { width: var(--size-gap-3); }
+
+.app-spirit-grips {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-floating);
+  pointer-events: none;
+}
+
+.app-spirit-grip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-radius: var(--size-radius-full);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.app-spirit-grip.is-held { cursor: grabbing; }
