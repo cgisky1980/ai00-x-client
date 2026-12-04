@@ -5,6 +5,9 @@ import { GRASS_ROOT, hasGrassPlatform, SOIL_TOP } from '../../lib/physics/grassP
 import { generateGrassSvg } from './GrassSystem';
 import { createFlowerSprite, loadFlowerTextures } from './FlowerSystem';
 
+const PLATFORM_GRASS_HEIGHT = 24;
+const PLATFORM_GRASS_DENSITY = 1.9;
+
 // Simple seeded random number generator
 function sfc32(a: number, b: number, c: number, d: number) {
     return function() {
@@ -69,7 +72,7 @@ export class VineSystem {
         const config = this.getSeasonColors();
         
         if (config.hasGrass && config.grassColors.length > 0) {
-            const svg = generateGrassSvg(512, 20, config.grassColors, 1.2);
+            const svg = generateGrassSvg(512, PLATFORM_GRASS_HEIGHT, config.grassColors, PLATFORM_GRASS_DENSITY);
             this.grassTexture = await PIXI.Assets.load(`data:image/svg+xml;charset=utf-8,${svg}`);
             if (this.grassTexture) {
                 this.grassTexture.source.style.addressModeU = 'repeat';
@@ -227,25 +230,25 @@ export class VineSystem {
                 .fill({ color: winter ? palette.blades[0] : palette.blades[2], alpha: 0.45 });
         }
         if (winter && w > 72) {
-            // A few blades showing through the snow give the cap a visible scale.
-            const x = -span + Math.min(18, span / 2);
-            soil.moveTo(x, soilTopY).quadraticCurveTo(x - 1, soilTopY - 4, x - 4, soilTopY - 6);
-            soil.moveTo(x + 1, soilTopY).quadraticCurveTo(x + 2, soilTopY - 6, x + 4, soilTopY - 8);
+            // Leave stretches of snow between the exposed tufts.
+            for (let x = -span + Math.min(18, span / 2); x < span - 8; x += 47 + rng() * 22) {
+                soil.moveTo(x, soilTopY).quadraticCurveTo(x - 1, soilTopY - 4, x - 4, soilTopY - 6);
+                soil.moveTo(x + 1, soilTopY).quadraticCurveTo(x + 2, soilTopY - 6, x + 4, soilTopY - 8);
+            }
             soil.stroke({ color: palette.mineral, width: 1, cap: 'round' });
         }
         container.addChild(soil);
 
         if (config.hasGrass && this.grassTexture) {
-            const grassHeight = 20;
             const grassY = GRASS_ROOT;
             
             const grass = new PIXI.TilingSprite({
                 texture: this.grassTexture,
                 width: 2 * span,
-                height: grassHeight
+                height: PLATFORM_GRASS_HEIGHT
             });
             grass.label = 'grass';
-            grass.pivot.set(span, grassHeight);
+            grass.pivot.set(span, PLATFORM_GRASS_HEIGHT);
             grass.position.set(0, grassY);
             
             container.addChild(grass);

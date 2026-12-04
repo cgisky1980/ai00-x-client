@@ -4,8 +4,8 @@ import { GroundSystem } from './GroundSystem';
 import { meadow, meadowRandom, type Season } from './seasons';
 
 const FLOWER_WIDTH = 30;
-const FLOWER_HEIGHT = 48;
-const ROOT_Y = 46;
+const ROOT_Y = 56;
+const FLOWER_HEIGHT = ROOT_Y + 2;
 const FLOWER_ROOT_X = FLOWER_WIDTH / 2;
 
 const blossoms = [
@@ -38,7 +38,7 @@ export function generateFlowerSvg(season: Season, variant: number): string {
     return encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" width="${FLOWER_WIDTH}" height="${FLOWER_HEIGHT}" viewBox="0 0 ${FLOWER_WIDTH} ${FLOWER_HEIGHT}">
             <path d="M${FLOWER_ROOT_X} ${ROOT_Y} Q${FLOWER_ROOT_X} ${(y + ROOT_Y) / 2} ${x} ${y}" fill="none" stroke="${stem}" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M15 40Q6 39 5 32Q13 32 15 40ZM15 36Q18 29 24 29Q23 35 15 36Z" fill="${stem}"/>
+            <path d="M15 50Q6 49 5 42Q13 42 15 50ZM15 44Q18 37 24 37Q23 43 15 44Z" fill="${stem}"/>
             <g transform="translate(${x} ${y})" fill="${color}" color="${stem}">${blossoms[shape]}</g>
         </svg>`);
 }
