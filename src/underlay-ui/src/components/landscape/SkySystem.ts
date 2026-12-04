@@ -1,6 +1,7 @@
 import * as PIXI from 'pixi.js';
 import { Platform } from '../../lib/physics/PhysicsSystem';
 import { GroundSystem } from './GroundSystem';
+import { CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
 
 // --- CLOUD RENDERING START ---
 const generateCloudSvg = () => {
@@ -188,7 +189,7 @@ export class SkySystem {
         sprite.scale.set(scale);
         
         // Position
-        const minY = app.screen.height - 470;
+        const minY = app.screen.height - CLOUD_BAND_TOP_FROM_BOTTOM;
         const maxY = app.screen.height - 270;
         sprite.y = minY + Math.random() * (maxY - minY);
         

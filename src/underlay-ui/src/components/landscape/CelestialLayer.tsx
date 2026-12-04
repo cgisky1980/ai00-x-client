@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
-import { celestialPositions } from './celestialPositions';
+import { celestialPositions, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
 import './CelestialLayer.css';
 
 export function CelestialLayer() {
@@ -19,20 +18,56 @@ export function CelestialLayer() {
     }, []);
 
     return (
-        <div className="garden-celestial-layer" aria-hidden="true">
+        <div className="garden-celestial-layer" aria-hidden="true" style={{
+            bottom: `min(${CLOUD_BAND_TOP_FROM_BOTTOM}px, 76%)`,
+        }}>
             {positions.sun && (
-                <Sun className="garden-sun" style={{
+                <svg viewBox="0 0 100 100" className="garden-sun" style={{
                     left: `${positions.sun.x}%`,
-                    top: `${positions.sun.y}%`,
+                    bottom: `${positions.sun.elevation * 100}%`,
                     opacity: positions.sun.opacity,
-                }} />
+                }}>
+                    <defs>
+                        <radialGradient id="garden-sun-disc" cx="35%" cy="30%" r="74%">
+                            <stop stopColor="var(--garden-sky-light)" />
+                            <stop offset=".58" stopColor="var(--color-feedback-star)" />
+                            <stop offset="1" stopColor="var(--garden-sun-edge)" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="46" fill="currentColor" opacity=".09" />
+                    {Array.from({ length: 12 }, (_, i) => (
+                        <path key={i} d="M48 16 Q50 1 52 16 Q50 22 48 16Z"
+                            transform={`rotate(${i * 30} 50 50)`} fill="currentColor" />
+                    ))}
+                    <circle cx="50" cy="50" r="28" fill="url(#garden-sun-disc)" />
+                    <path d="M30 46 Q32 34 43 30" fill="none" stroke="var(--garden-sky-light)"
+                        strokeWidth="2" strokeLinecap="round" opacity=".8" />
+                </svg>
             )}
             {positions.moon && (
-                <Moon className="garden-moon" style={{
+                <svg viewBox="0 0 100 100" className="garden-moon" style={{
                     left: `${positions.moon.x}%`,
-                    top: `${positions.moon.y}%`,
+                    bottom: `${positions.moon.elevation * 100}%`,
                     opacity: positions.moon.opacity,
-                }} />
+                }}>
+                    <defs>
+                        <linearGradient id="garden-moon-silver" x2=".75" y2="1">
+                            <stop stopColor="var(--garden-sky-light)" />
+                            <stop offset=".68" stopColor="currentColor" />
+                            <stop offset="1" stopColor="var(--garden-moon-edge)" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M56 10 C30 12 13 32 15 55 C17 81 43 94 66 84
+                        Q80 78 87 63 C69 73 49 66 41 51 C33 35 39 19 56 10Z"
+                        fill="url(#garden-moon-silver)" />
+                    <g fill="var(--garden-moon-edge)" opacity=".45">
+                        <ellipse cx="27" cy="53" rx="3" ry="4" />
+                        <circle cx="37" cy="67" r="4" />
+                        <circle cx="47" cy="74" r="2" />
+                    </g>
+                    <path d="M71 20 Q72 28 79 29 Q72 30 71 38 Q70 30 63 29 Q70 28 71 20Z"
+                        fill="var(--garden-sky-light)" />
+                </svg>
             )}
         </div>
     );

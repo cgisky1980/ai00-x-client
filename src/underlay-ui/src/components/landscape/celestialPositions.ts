@@ -2,6 +2,9 @@ const MINUTES_PER_DAY = 24 * 60;
 const SYNODIC_MONTH_DAYS = 29.53059;
 const FULL_MOON_EPOCH = Date.UTC(2000, 0, 21, 4, 40);
 
+// Cloud sprites include transparent padding above their visible crowns.
+export const CLOUD_BAND_TOP_FROM_BOTTOM = 470;
+
 function positionOnArc(minutesSinceRise: number) {
     const progress = ((minutesSinceRise % MINUTES_PER_DAY + MINUTES_PER_DAY) % MINUTES_PER_DAY)
         / (MINUTES_PER_DAY / 2);
@@ -9,7 +12,7 @@ function positionOnArc(minutesSinceRise: number) {
 
     return {
         x: 8 + 84 * progress,
-        y: 87 - 68 * Math.sin(Math.PI * progress),
+        elevation: Math.sin(Math.PI * progress),
         opacity: Math.min(1, 24 * progress, 24 * (1 - progress)),
     };
 }

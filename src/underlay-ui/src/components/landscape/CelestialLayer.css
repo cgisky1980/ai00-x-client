@@ -1,23 +1,32 @@
 .garden-celestial-layer {
     position: absolute;
-    inset: 0;
+    inset-inline: 0;
+    height: min(var(--spacing-8), 5%);
+    --garden-pearl: var(--skin-ink);
+    --garden-sky-light: color-mix(in oklab, var(--garden-pearl) 84%, var(--skin-warning));
+    --garden-sun-edge: color-mix(in oklab, var(--skin-warning) 76%, var(--skin-ink));
+    --garden-moon-edge: color-mix(in oklab, var(--skin-info) 55%, var(--skin-ink));
     pointer-events: none;
+}
+
+[data-theme-type='light'] .garden-celestial-layer {
+    --garden-pearl: var(--skin-bg);
 }
 
 .garden-celestial-layer > svg {
     position: absolute;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, 50%);
     filter: drop-shadow(0 0 var(--spacing-1) var(--color-bg-base));
 }
 
 .garden-sun {
-    width: var(--spacing-10);
-    height: var(--spacing-10);
+    width: calc(var(--spacing-16) + var(--spacing-6));
+    height: auto;
     color: var(--color-feedback-star);
 }
 
 .garden-moon {
-    width: var(--spacing-8);
-    height: var(--spacing-8);
-    color: var(--color-text-primary);
+    width: calc(var(--spacing-16) + var(--spacing-4));
+    height: auto;
+    color: color-mix(in oklab, var(--garden-pearl) 75%, var(--skin-info));
 }
