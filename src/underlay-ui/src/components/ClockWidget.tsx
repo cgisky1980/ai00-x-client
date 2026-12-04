@@ -53,22 +53,35 @@ export function ClockWidget() {
       <header><Sprout aria-hidden="true" />{zh ? "今日专注" : "Today’s focus"}</header>
       <div className="garden-widget-focus-summary">
         <strong>{formatDuration(total)}</strong>
-        <span>{zh ? "最长连续" : "Longest stretch"} <b>{formatDuration(longest)}</b></span>
+        <div className="garden-widget-focus-longest">
+          <span>{zh ? "最长连续" : "Longest stretch"}</span>
+          <b>{daySummary ? formatDuration(longest) : "—"}</b>
+        </div>
       </div>
-      <div className="garden-widget-apps">
-        {total > 0 && topApps.slice(0, 3).map(app => (
-          <span key={app.process_name} title={app.display_name || app.process_name}>
-            {app.icon ? <img src={app.icon} alt="" /> : <i aria-hidden="true" />}
+      {total > 0 && topApps.length > 0 && <div className="garden-widget-focus-section">
+        <div className="garden-widget-focus-label">{zh ? "应用占比" : "App share"}</div>
+        <div className="garden-widget-apps">
+        {topApps.slice(0, 3).map((app, index) => (
+          <span key={index} title={app.display_name || app.process_name}>
+            {app.icon && <img src={app.icon} alt="" />}
+            <span className="garden-widget-app-name">{app.display_name || app.process_name}</span>
             {Math.round(100 * app.total_secs / total)}%
           </span>
         ))}
-      </div>
-      <footer className="garden-widget-hours" aria-label={zh ? "今日每小时活跃时长" : "Activity by hour"}>
+        </div>
+      </div>}
+      <footer className="garden-widget-focus-section">
+        <div className="garden-widget-focus-label">{zh ? "每小时活跃" : "Activity by hour"}</div>
+        <div className="garden-widget-hours">
         {hourlyActivity.map((seconds, hour) => (
           <span key={hour} title={`${String(hour).padStart(2, "0")}:00 · ${formatDuration(seconds)}`}>
             <i style={{ height: `${Math.min(100, 100 * seconds / 3600)}%` }} />
           </span>
         ))}
+        </div>
+        <div className="garden-widget-hour-labels" aria-hidden="true">
+          <span>00:00</span><span>12:00</span><span>24:00</span>
+        </div>
       </footer>
     </section>
   );

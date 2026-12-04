@@ -44,7 +44,7 @@
 .garden-widget-network,
 .garden-widget-network span,
 .garden-widget-apps,
-.garden-widget-apps span {
+.garden-widget-apps > span {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -128,8 +128,11 @@
 }
 
 .garden-widget-focus-summary {
-  display: grid;
-  gap: var(--spacing-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--spacing-2);
   margin-block: auto;
   color: var(--garden-widget-secondary);
   font-size: var(--font-size-xs);
@@ -137,8 +140,26 @@
 
 .garden-widget-focus-summary strong {
   color: var(--garden-widget-text);
-  font-size: var(--font-size-2xl);
-  line-height: 1.15;
+  font-size: calc(var(--font-size-2xl) * 1.4);
+  letter-spacing: -.05em;
+  line-height: 1;
+}
+
+.garden-widget-focus-longest,
+.garden-widget-focus-section {
+  display: grid;
+  gap: var(--spacing-1);
+}
+
+.garden-widget-focus-longest b {
+  font-size: var(--font-size-base);
+}
+
+.garden-widget-focus-label,
+.garden-widget-hour-labels {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-xs);
+  color: var(--garden-widget-secondary);
 }
 
 .garden-widget-apps {
@@ -146,10 +167,26 @@
   font-size: var(--font-size-xs);
 }
 
-.garden-widget-apps span {
+.garden-widget-apps > span {
+  min-width: 0;
+  max-width: 100%;
   background: var(--garden-track);
   border-radius: var(--radius-full);
   padding: var(--spacing-1) var(--spacing-2);
+}
+
+.garden-widget-app-name {
+  max-width: 7ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-family-sans);
+}
+
+.garden-widget-hour-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-family-mono);
 }
 
 .garden-widget-hours {
