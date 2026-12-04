@@ -1,7 +1,6 @@
 .garden-celestial-layer {
     position: absolute;
     inset-inline: 0;
-    height: min(var(--spacing-8), 5%);
     --garden-pearl: var(--skin-ink);
     --garden-sky-light: color-mix(in oklab, var(--garden-pearl) 84%, var(--skin-warning));
     --garden-sun-edge: color-mix(in oklab, var(--skin-warning) 76%, var(--skin-ink));

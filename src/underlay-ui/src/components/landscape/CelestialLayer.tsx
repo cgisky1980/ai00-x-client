@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { celestialPositions, CLOUD_BAND_TOP_FROM_BOTTOM } from './celestialPositions';
+import { GroundSystem } from './GroundSystem';
 import './CelestialLayer.css';
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
@@ -28,7 +29,8 @@ export function CelestialLayer() {
 
     return (
         <div className="garden-celestial-layer" style={{
-            bottom: `min(${CLOUD_BAND_TOP_FROM_BOTTOM}px, 76%)`,
+            bottom: `min(${GroundSystem.SURFACE_OFFSET_FROM_BOTTOM}px, 50%)`,
+            top: `max(19%, calc(100% - ${CLOUD_BAND_TOP_FROM_BOTTOM}px - var(--spacing-8)))`,
         }}>
             {positions.sun && (
                 <div className="garden-celestial-body garden-sun" style={{
