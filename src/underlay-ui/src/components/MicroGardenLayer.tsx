@@ -9,6 +9,7 @@ import { GrassSystem } from './landscape/GrassSystem';
 import { SeasonButton } from './SeasonButton';
 import { FlowerSystem } from './landscape/FlowerSystem';
 import { SkySystem } from './landscape/SkySystem';
+import { CelestialLayer } from './landscape/CelestialLayer';
 import { VineSystem } from './landscape/VineSystem';
 import { PhysicsSystem } from '../lib/physics/PhysicsSystem';
 import { PLATFORM_DRAG_EVENT, PlatformManager, type PlatformDrag } from '../lib/physics/PlatformManager';
@@ -419,7 +420,9 @@ export const MicroGardenLayer: React.FC<{ children?: React.ReactNode }> = ({ chi
                     zIndex: 10,
                     pointerEvents: 'none',
                 }}
-            />
+            >
+                <CelestialLayer />
+            </div>
         </GardenContext.Provider>
     );
 };

@@ -1,0 +1,23 @@
+.garden-celestial-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.garden-celestial-layer > svg {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 var(--spacing-1) var(--color-bg-base));
+}
+
+.garden-sun {
+    width: var(--spacing-10);
+    height: var(--spacing-10);
+    color: var(--color-feedback-star);
+}
+
+.garden-moon {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    color: var(--color-text-primary);
+}
