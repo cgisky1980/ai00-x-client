@@ -455,11 +455,18 @@
   }
   input[type='range'] { accent-color: var(--color-accent-400); }
 }
-.ds-popover.island-sound-panel {
-  width: min(28rem, calc(100vw - var(--size-gap-6)));
-  max-height: min(32rem, var(--radix-popover-content-available-height));
+.dynamic-island .island-sound-panel {
+  --color-bg-overlay: var(--color-bg-primary);
+  --color-bg-card: color-mix(in oklab, var(--color-text-primary) 12%, var(--color-bg-primary));
+  --border-subtle: color-mix(in oklab, var(--color-text-primary) 18%, transparent);
+  --element-bg-subtle: var(--color-bg-card);
+  --element-bg-base: var(--border-subtle);
+  --element-bg-medium: var(--border-subtle);
+  color: var(--color-text-primary);
+  border-color: var(--border-subtle);
+  flex: 1;
+  min-height: 0;
   padding: var(--size-gap-4);
-  z-index: var(--z-chrome-top);
   overflow-y: auto;
   background: var(--color-bg-overlay);
   border-radius: var(--size-radius-lg);

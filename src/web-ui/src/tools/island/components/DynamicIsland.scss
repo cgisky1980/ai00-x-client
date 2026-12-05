@@ -23,19 +23,6 @@
 }
 
 .dynamic-island {
-  position: fixed;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  // chrome 顶层：灵动岛永远在一切应用浮层（音乐/音效/策窗等）之上
-  z-index: var(--z-chrome-top);
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-
   // 灵动岛使用固定黑底与配套前景，覆盖其子组件读取的主题颜色。
   --color-bg-primary: black;
   --color-text-primary: #f4f7fa;
@@ -51,6 +38,22 @@
   --island-accent: var(--color-accent);
 
   color-scheme: dark;
+}
+
+.dynamic-island {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  // chrome 顶层：灵动岛永远在一切应用浮层（音乐/音效/策窗等）之上
+  z-index: var(--z-chrome-top);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+
   color: var(--color-text-primary);
   accent-color: var(--color-accent);
   background: var(--color-bg-primary);
@@ -150,6 +153,11 @@
   min-height: 0;
 }
 
+.dynamic-island[data-sounds-open='true'] {
+  height: min(36rem, calc(100dvh - var(--size-gap-6)));
+  .dynamic-island__row--music { flex: 0 0 auto; }
+}
+
 .dynamic-island__row {
   position: relative;
   min-height: 0;
@@ -196,8 +204,13 @@
 }
 
 .dynamic-island__shortcuts {
+  .dynamic-island__playing-sounds { display: flex; align-items: center; gap: var(--size-gap-3); min-width: 0; overflow-x: auto; color: var(--island-accent); }
+  .dynamic-island__playing-sounds span { flex: none; display: inline-flex; }
   .dynamic-island__sounds-button {
-    margin-inline-start: auto;
+    margin-inline-start: var(--size-gap-1);
+    width: var(--size-gap-12);
+    justify-content: center;
+    flex: none;
     display: inline-flex;
     align-items: center;
     gap: var(--size-gap-2);
