@@ -239,7 +239,7 @@
   .dynamic-island__playing-sounds { flex: 1; cursor: grab; scrollbar-width: none; user-select: none; }
   .dynamic-island__playing-sounds:active { cursor: grabbing; }
   .dynamic-island__sound-level { position: relative; flex: none; display: flex; align-items: center; }
-  .dynamic-island__sound-level button { display: grid; place-items: center; padding: var(--size-gap-1); }
+  .dynamic-island__sound-level button { display: grid; place-items: center; width: var(--size-gap-10); padding: var(--size-gap-1); }
   .dynamic-island__sound-level input {
     position: absolute;
     top: 100%;
@@ -263,17 +263,17 @@
   .dynamic-island__playing-sounds { display: flex; align-items: center; gap: var(--size-gap-3); min-width: 0; overflow-x: auto; color: var(--island-accent); }
   .dynamic-island__playing-sounds span { flex: none; display: inline-flex; }
   .dynamic-island__sounds-button {
-    margin-inline-start: var(--size-gap-1);
-    width: var(--size-gap-12);
+    width: var(--size-gap-10);
     justify-content: center;
     flex: none;
     display: inline-flex;
     align-items: center;
     gap: var(--size-gap-2);
-    padding: var(--size-gap-1) var(--size-gap-3);
+    padding: var(--size-gap-1) 0;
     border-radius: var(--size-radius-full);
-    background: color-mix(in oklab, var(--island-accent) 13%, transparent);
-    color: var(--island-accent);
+    background: transparent;
+    color: var(--color-text-secondary);
+    &[aria-expanded='true'] { background: color-mix(in oklab, var(--island-accent) 13%, transparent); color: var(--island-accent); }
   }
   display: flex;
   align-items: center;

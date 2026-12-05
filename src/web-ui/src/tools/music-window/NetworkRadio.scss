@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: var(--size-gap-3);
-  padding: var(--size-gap-4) var(--size-gap-5);
+  padding: var(--size-gap-4);
 
   button { border: 0; background: transparent; color: inherit; }
   &__station { display: flex; align-items: center; text-align: start; gap: var(--size-gap-3); flex: 1; min-width: 0; padding: 0; }
@@ -45,8 +45,10 @@
   &__copy strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-lg); }
   &__copy small { color: var(--color-text-muted); }
   &__art, &__play { display: grid; place-items: center; flex: none; }
-  &__art { padding: var(--size-gap-3); border-radius: var(--size-radius-base); background: color-mix(in oklab, var(--color-text-primary) 12%, transparent); }
-  button.island-radio__play { padding: var(--size-gap-3); background: var(--island-accent); color: var(--color-bg-primary); border-radius: var(--size-radius-full); }
+  &__art, button.island-radio__play { width: var(--size-gap-10); height: var(--size-gap-10); padding: 0; }
+  &__art { border-radius: var(--size-radius-base); background: color-mix(in oklab, var(--color-text-primary) 10%, transparent); }
+  button.island-radio__play { background: color-mix(in oklab, var(--island-accent) 15%, transparent); color: var(--island-accent); border-radius: var(--size-radius-full); }
+  button.island-radio__play:hover { background: color-mix(in oklab, var(--island-accent) 25%, transparent); }
 }
 .radio-footer {
   small { display: block; color: var(--color-text-secondary); }
