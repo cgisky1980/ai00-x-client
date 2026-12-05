@@ -253,13 +253,6 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
     set({ initializing: true })
 
     try {
-      if (!state.mixerInitialized) {
-        console.log('[AudioPlayback] Initializing AudioMixer...')
-        await audioPlaybackApi.initAudioMixer()
-        console.log('[AudioPlayback] AudioMixer initialized OK')
-        set({ mixerInitialized: true })
-      }
-
       if (!state.libraryInitialized) {
         console.log('[AudioPlayback] Initializing SoundLibrary...')
         const soundsDir = await audioPlaybackApi.initSoundLibrary(null)
@@ -267,8 +260,16 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
         set({ libraryInitialized: true, soundsDir })
       }
 
-      await get().refreshChannels()
       await get().refreshLibrary()
+
+      if (!state.mixerInitialized) {
+        console.log('[AudioPlayback] Initializing AudioMixer...')
+        await audioPlaybackApi.initAudioMixer()
+        console.log('[AudioPlayback] AudioMixer initialized OK')
+        set({ mixerInitialized: true })
+      }
+
+      await get().refreshChannels()
 
       // Fetch master volume once during init; subsequent updates are local
       // (see setMasterVolume).

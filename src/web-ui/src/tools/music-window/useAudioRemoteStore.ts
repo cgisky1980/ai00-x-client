@@ -119,9 +119,13 @@ export function ensureAudioRemoteInit(): void {
       radioGenerating: p.radioGenerating,
       mixerInitialized: p.mixerInitialized,
     })
+  }).then(() => {
+    // 监听注册完成后再请求快照，避免错过首帧。
+    return emit(EVENT_COMMAND, { action: 'get-state' } satisfies AudioCommand)
+  }).catch((error) => {
+    initStarted = false
+    console.error('[AudioRemote] Failed to connect:', error)
   })
-  // 请求 overlay 立即回一帧快照（无需等下一次状态变化）
-  void emit(EVENT_COMMAND, { action: 'get-state' } satisfies AudioCommand)
 }
 
 /** 主 hook：等价于 useAudioPlayback 的消费面（远程版） */

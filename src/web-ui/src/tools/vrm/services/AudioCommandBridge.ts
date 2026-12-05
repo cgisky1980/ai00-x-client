@@ -76,6 +76,9 @@ export async function startAudioCommandBridge(): Promise<() => void> {
     switch (cmd.action) {
       case 'get-state':
         broadcast()
+        if (s.categories.length === 0 && !s.initializing) {
+          void s.initialize()
+        }
         break
       case 'stop-radio':
         s.stopRadio()
