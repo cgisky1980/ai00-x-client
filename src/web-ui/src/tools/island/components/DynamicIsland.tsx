@@ -4,15 +4,17 @@ import { emit } from '@tauri-apps/api/event'
 import { useIslandStore } from '../store/islandStore'
 import { useAudioPlaybackStore } from '../../vrm/store/audioPlaybackStore'
 import { MusicActivity } from './activities/MusicActivity'
-import { RadioIslandCards, RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
+import { NetworkRadio, RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
 import { useI18n } from '@/infrastructure/i18n'
 import { ToolsActivity } from './activities/ToolsActivity'
-import { AudioLines, Volume2, VolumeX } from 'lucide-react'
+import { AudioLines, Radio, LayoutGrid, Volume2, VolumeX } from 'lucide-react'
 import { useHorizontalScroll } from '../hooks/useHorizontalScroll'
 import { SoundIcon, soundIdFromPath } from '../../music-window/SoundIcon'
 import { SfxSection } from '../../music-window/SfxSection'
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI'
 import { refreshRegions } from '../../../infrastructure/overlay'
+import { IslandEyes } from './activities/IslandEyes'
+import { IslandChat } from './IslandChat'
 import './DynamicIsland.scss'
 
 export const DynamicIsland: React.FC = () => {
@@ -64,11 +66,6 @@ export const DynamicIsland: React.FC = () => {
     if (state === 'expanded') expansionTimerRef.current = setTimeout(() => setState('compact'), 300)
   }
 
-  const onClick = () => {
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
-    setState(state === 'compact' ? 'expanded' : 'compact')
-  }
-
   const openMusicWindow = useCallback(() => {
     WindowAPI.open('music')
       .then(() => new Promise((resolve) => setTimeout(resolve, 800)))
@@ -76,11 +73,13 @@ export const DynamicIsland: React.FC = () => {
       console.error('[DynamicIsland] open music window failed:', e),
     )
   }, [])
-  const [panel, setPanel] = React.useState<'sounds' | 'radio' | null>(null)
+  const [panel, setPanel] = React.useState<'sounds' | 'radio' | 'tools' | 'chat' | null>(null)
   const soundsOpen = panel === 'sounds'
-  function togglePanel(next: 'sounds' | 'radio') {
+  function openPanel(next: NonNullable<typeof panel>) {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
+    setState('expanded')
     setSoundsTouched(true)
-    setPanel(current => current === next ? null : next)
+    setPanel(next)
   }
   const [soundsTouched, setSoundsTouched] = React.useState(false)
   useEffect(() => {
@@ -100,7 +99,9 @@ export const DynamicIsland: React.FC = () => {
         data-sounds-touched={soundsTouched}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        onClick={onClick}
+        data-level={state === 'compact' ? 1 : panel ? 3 : 2}
+        data-panel={panel}
+        onKeyDown={e => { if (e.key === 'Escape') { if (panel) setPanel(null); else setState('compact') } }}
       >
         {/* Single-page three-row layout: music / sfx / tools dock all
             rendered at once in the expanded panel. The Tools row hosts
@@ -109,19 +110,26 @@ export const DynamicIsland: React.FC = () => {
             at startup and must not lose it. */}
         <div className="dynamic-island__content">
           <div className="dynamic-island__rows">
-            <div className="dynamic-island__row dynamic-island__row--music">
-              {state === 'compact' || (hasOtherBgm && radio.status === 'idle') ? <MusicActivity onOpenWindow={openMusicWindow} /> : <RadioIslandRow expanded={panel === 'radio'} onOpen={() => togglePanel('radio')} />}
+            <div className="island-level-head">
+              <button type="button" className="island-eyes-action" aria-label={panel ? '返回功能组' : '开启 AI 对话'}
+                onFocus={() => { if (state === 'compact') setState('expanded') }}
+                onClick={() => panel ? setPanel(null) : openPanel('chat')}><IslandEyes playing={isPlaying} /></button>
+              {panel && <strong>{{radio:'音乐电台', sounds:'环境音效', tools:'工具', chat:'AI 对话'}[panel]}</strong>}
             </div>
+            {state === 'expanded' && !panel && <nav className="island-groups" aria-label="功能组">
+              <button onClick={() => openPanel('radio')}><Radio />音乐电台</button>
+              <button onClick={() => openPanel('sounds')}><AudioLines />环境音效</button>
+              <button onClick={() => openPanel('tools')}><LayoutGrid />工具</button>
+            </nav>}
+            {panel === 'radio' && <div className="dynamic-island__row dynamic-island__row--music">
+              {hasOtherBgm && radio.status === 'idle' ? <MusicActivity onOpenWindow={openMusicWindow} /> : <RadioIslandRow />}
+            </div>}
             {state === 'expanded' && panel === 'radio' && <section id="island-radio-cards" className="island-sound-panel" aria-label={t('networkRadio.title')} onClick={event => event.stopPropagation()}>
-              <RadioIslandCards />
+              <NetworkRadio island />
             </section>}
-            <div className="dynamic-island__row dynamic-island__row--sfx">
+            <div hidden={!soundsOpen} className="dynamic-island__row dynamic-island__row--sfx">
               {state === 'expanded' && <div className="dynamic-island__shortcuts" onClick={(event) => event.stopPropagation()}>
-                <button type="button" className="dynamic-island__sounds-button"
-                  aria-expanded={soundsOpen} aria-controls="island-sound-cards" aria-label={t('networkRadio.effects')}
-                  onClick={() => togglePanel('sounds')}>
-                  <AudioLines size={20} aria-hidden="true" />
-                </button>
+                <AudioLines size={20} aria-hidden="true" />
                 <div className="dynamic-island__playing-sounds" ref={scroll.ref} onMouseDown={scroll.onMouseDown}
                   onMouseMove={scroll.onMouseMove} onMouseUp={scroll.onMouseUp} onMouseLeave={scroll.onMouseLeave}
                   onWheel={scroll.onWheel}>{playingSounds.length === 0 && <small className="dynamic-island__sounds-empty">{t('networkRadio.noAmbient')}</small>}{playingSounds.map((channel) => (
@@ -144,7 +152,8 @@ export const DynamicIsland: React.FC = () => {
             {state === 'expanded' && soundsOpen && <section id="island-sound-cards" className="island-sound-panel" aria-label={t('networkRadio.effects')} onClick={(event) => event.stopPropagation()}>
               <SfxSection />
             </section>}
-            <div className="dynamic-island__row dynamic-island__row--tools">
+            <IslandChat visible={panel === 'chat'} />
+            <div hidden={panel !== 'tools'} className="dynamic-island__row dynamic-island__row--tools">
               <ToolsActivity />
             </div>
           </div>

@@ -1,5 +1,6 @@
 {
   "networkRadio": {
+    "noSaved": "暂无收藏的电台",
     "noAmbient": "暂无背景音效",
     "reconnecting": "断流，正在重连",
     "title": "全球电台", "featured": "精选电台", "saved": "收藏的电台",

@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useRef, useEffect, useState, type FormEvent } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { create } from 'zustand'
-import { Pause, Play, Radio, RotateCw } from 'lucide-react'
+import { Volume2, VolumeX, Bookmark, Pause, Play, Radio, RotateCw } from 'lucide-react'
 import { useI18n } from '@/infrastructure/i18n'
 import './NetworkRadio.scss'
 import { useAudioSpectrum, sampleSpectrum } from '../vrm/hooks/useAudioSpectrum'
@@ -69,38 +69,34 @@ export function toggleStation(station: Station) {
   })
 }
 
-export function RadioIslandCards() {
+export function RadioIslandRow() {
   const { t } = useI18n('vrm')
-  const { station, status } = useRadioState()
-  return <div className="island-station-grid">{featured.map(item => {
-    const active = station?.id === item.id && radioRunning(status)
-    return <button key={item.id} type="button" aria-pressed={active} onClick={() => toggleStation(item)}>
-      {active ? <Pause size={18} /> : <Radio size={18} />}
-      <strong>{item.name}</strong>
-      <small>{station?.id === item.id ? t(`networkRadio.${status}`) : item.genre}</small>
-    </button>
-  })}</div>
-}
-
-export function RadioIslandRow({ onOpen, expanded }: { onOpen: () => void; expanded?: boolean }) {
-  const { t } = useI18n('vrm')
-  const { station, status } = useRadioState()
+  const { station, status, volume } = useRadioState()
+  const lastVolume = useRef(1)
+  const adjust = (next: number) => void invoke('radio_volume', { volume: next }).catch(console.error)
   const selected = station ?? featured[0]
   const active = radioRunning(status)
   const label = t(`networkRadio.${status}`, { defaultValue: status })
   return (
     <div className="island-radio" onClick={(event) => event.stopPropagation()}>
-      <button type="button" className="island-radio__station" aria-expanded={expanded} aria-controls="island-radio-cards" onClick={onOpen}>
+      <div className="island-radio__station">
         <span className="island-radio__art"><Radio size={22} /></span>
         <span className="island-radio__copy" aria-live="polite">
           <small>{label}</small>
           <strong title={selected.name}>{selected.name}</strong>
         </span>
-      </button>
+      </div>
       {status === 'live' && <RadioWave playing />}
       <button type="button" className="island-radio__play" aria-label={t(active ? 'networkRadio.pause' : status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')} onClick={() => toggleStation(selected)}>
         {active ? <Pause size={18} /> : status === 'error' ? <RotateCw size={18} /> : <Play size={18} />}
       </button>
+      <div className="island-radio-volume">
+        <button type="button" aria-label={t('networkRadio.volume')} aria-pressed={!volume} onClick={() => {
+          if (volume) lastVolume.current = volume
+          adjust(volume ? 0 : lastVolume.current)
+        }}>{volume ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
+        <input type="range" min="0" max="1" step=".01" value={volume} aria-label={t('networkRadio.volume')} onChange={e => adjust(e.currentTarget.valueAsNumber)} />
+      </div>
     </div>
   )
 }
@@ -137,13 +133,32 @@ export function RadioFooter() {
   </div>
 }
 
-export function NetworkRadio() {
+export function NetworkRadio({ island = false }: { island?: boolean }) {
   const { t } = useI18n('vrm')
   const { station, status, volume } = useRadioState()
   const [directory, setDirectory] = useState<Station[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [browseDirectory, setBrowseDirectory] = useState(false)
+  const [page, setPage] = useState<'featured' | 'search' | 'saved'>('featured')
+  const savedKey = 'ai00-x:radio-favorites'
+  function readSaved(): Station[] {
+    try {
+      const items = JSON.parse(localStorage.getItem(savedKey) ?? '[]')
+      return Array.isArray(items) ? items.filter(item => item && typeof item.id === 'string' && typeof item.url === 'string') : []
+    } catch { return [] }
+  }
+  const [saved, setSaved] = useState(readSaved)
+  useEffect(() => {
+    const sync = (event: StorageEvent) => { if (event.key === savedKey) setSaved(readSaved()) }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+  function toggleSaved(item: Station) {
+    const items = readSaved()
+    const next = items.some(x => x.id === item.id) ? items.filter(x => x.id !== item.id) : [...items, item]
+    localStorage.setItem(savedKey, JSON.stringify(next))
+    setSaved(next)
+  }
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -171,15 +186,16 @@ export function NetworkRadio() {
           <strong>{item.name}</strong>
           <small>{[item.genre, item.country, current && t(`networkRadio.${status}`)].filter(Boolean).join(' · ')}</small>
         </div>
+        <button type="button" aria-label={t('networkRadio.save') + ' · ' + item.name} aria-pressed={saved.some(x => x.id === item.id)} onClick={() => toggleSaved(item)}><Bookmark size={16} /></button>
         <button type="button" onClick={() => toggleStation(item)}>{t(active ? 'networkRadio.pause' : current && status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')}</button>
       </div>
     })
   }
 
   return <section className="network-radio">
-    <h2>{t('networkRadio.title')}</h2>
-    {station && <label className="network-radio__search">
-      {station.name} · {t(`networkRadio.${status}`)}
+    {!island && <h2>{t('networkRadio.title')}</h2>}
+    {!island && <label className="network-radio__search">
+      {t('networkRadio.volume')}
       <input type="range" min="0" max="1" step="0.01" value={volume}
         aria-label={t('networkRadio.volume')}
         onChange={(event) => {
@@ -189,10 +205,9 @@ export function NetworkRadio() {
         }} />
     </label>}
     <div className="network-radio__browse">
-      <button aria-pressed={!browseDirectory} onClick={() => setBrowseDirectory(false)}>{t('networkRadio.featured')} · {featured.length}</button>
-      <button aria-pressed={browseDirectory} onClick={() => setBrowseDirectory(true)}>{t('networkRadio.directory')}</button>
+      {(['featured', 'search', 'saved'] as const).map(tab => <button key={tab} aria-pressed={page === tab} onClick={() => setPage(tab)}>{t('networkRadio.' + tab)}</button>)}
     </div>
-    {!browseDirectory ? <div className="network-radio__grid">{list(featured)}</div> : <>
+    {page !== 'search' ? <div className="network-radio__grid">{list(page === 'saved' ? saved : featured)}{page === 'saved' && !saved.length && <small>{t('networkRadio.noSaved')}</small>}</div> : <>
     <form className="network-radio__search" onSubmit={(event) => void search(event)}>
       {['name', 'country', 'genre'].map((field) => <input key={field} name={field} aria-label={t(`networkRadio.${field}`)} placeholder={t(`networkRadio.${field}`)} />)}
       <button type="submit" disabled={loading}>{t('networkRadio.search')}</button>
