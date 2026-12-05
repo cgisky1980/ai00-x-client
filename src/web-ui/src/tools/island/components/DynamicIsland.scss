@@ -258,22 +258,26 @@
 .island-chat { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: var(--size-gap-4); }
 .island-chat [role='log'] { flex: 1; overflow: auto; white-space: pre-wrap; }
 .dynamic-island[data-panel='radio'] .dynamic-island__row--music { z-index: var(--z-raised, 1); }
-.island-radio-volume {
+.island-radio-volume, .dynamic-island__sound-level {
   position: relative;
   input {
     display: none;
     position: absolute;
-    top: 100%;
+    bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
     writing-mode: vertical-lr;
     direction: rtl;
     width: var(--size-gap-6);
-    height: 5rem;
+    height: var(--size-gap-12);
+    box-sizing: border-box;
+    padding: var(--size-gap-1);
+    border-radius: var(--size-radius-full);
+    cursor: pointer;
     margin: 0;
     background: var(--color-bg-primary);
   }
-  &:hover input, &:focus-within input, input:active { display: block; }
+  &:hover input, &:has(:focus-visible) input, input:active { display: block; }
 }
 .island-chat form { display: flex; gap: var(--size-gap-2); }
 .island-chat input { min-width: 0; flex: 1; }
@@ -314,26 +318,6 @@
   .dynamic-island__playing-sounds:active { cursor: grabbing; }
   .dynamic-island__sound-level { position: relative; flex: none; display: flex; align-items: center; }
   .dynamic-island__sound-level button { display: grid; place-items: center; width: var(--size-gap-10); padding: var(--size-gap-1); }
-  .dynamic-island__sound-level input {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    display: none;
-    writing-mode: vertical-lr;
-    direction: rtl;
-    box-sizing: border-box;
-    width: var(--size-gap-6);
-    height: var(--size-gap-12);
-    margin: 0;
-    padding: var(--size-gap-2);
-    border-radius: var(--size-radius-full);
-    background-color: var(--color-bg-primary);
-    cursor: pointer;
-  }
-  .dynamic-island__sound-level:hover input,
-  .dynamic-island__sound-level:has(:focus-visible) input,
-  .dynamic-island__sound-level input:active { display: block; }
   .dynamic-island__playing-sounds { display: flex; align-items: center; gap: var(--size-gap-3); min-width: 0; overflow-x: auto; color: var(--island-accent); }
   .dynamic-island__playing-sounds span { flex: none; display: inline-flex; }
   .dynamic-island__sounds-button {
