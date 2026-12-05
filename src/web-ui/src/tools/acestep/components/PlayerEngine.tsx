@@ -48,7 +48,7 @@ export const PlayerEngine: React.FC = () => {
         const ch = channels.find((c: ChannelInfo) => c.id === channelId);
         if (!ch) {
           const player = usePlayerStore.getState();
-          if (player.channelId === channelId && player.isPlaying && channels.some((channel) => channel.kind === 'Bgm' && channel.id !== channelId)) {
+          if (player.channelId === channelId && channels.some((channel) => channel.kind === 'Bgm' && channel.id !== channelId)) {
             wasPlayingRef.current = false;
             usePlayerStore.setState({ isPlaying: false, playbackState: 'paused', channelId: null });
           }

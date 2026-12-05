@@ -26,6 +26,7 @@ import { songKey } from '../../../music-source/types'
 import type { OnlineSong } from '../../../music-source/types'
 import { publishWindowMessage, subscribeWindowMessage } from '../../../../infrastructure/windows/windowBus'
 import { IslandEyes } from './IslandEyes'
+import { useRadioState } from '../../../music-window/NetworkRadio'
 import './MusicActivity.scss'
 
 // ---- AceStep bridge types (mirrored from PlayerBridge.ts) ----
@@ -63,6 +64,7 @@ interface MusicActivityProps {
 export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) => {
   const { t } = useI18n('vrm')
   const audio = useAudioPlayback()
+  const networkRadioPlaying = useRadioState().status === 'live'
   const masterVolume = useAudioPlaybackStore((s) => s.masterVolume)
   const setMasterVolume = useAudioPlaybackStore((s) => s.setMasterVolume)
   const radioActive = useAudioPlaybackStore((s) => s.radioActive)
@@ -145,7 +147,7 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
   const prevVolumeRef = useRef(0.8)
 
   // ---- Real-time spectrum from Rust AudioMixer (covers both VRM + AceStep) ----
-  const spectrum = useAudioSpectrum(vrmIsPlaying || acestepIsPlaying)
+  const spectrum = useAudioSpectrum(networkRadioPlaying || vrmIsPlaying || acestepIsPlaying)
   const compactBands = useMemo(() => sampleSpectrum(spectrum, 8), [spectrum])
   const expandedBgBands = useMemo(() => sampleSpectrum(spectrum, 10), [spectrum])
   const expandedMirrored = useMemo(() => [...expandedBgBands].reverse(), [expandedBgBands])
@@ -320,10 +322,10 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
   // Compact layer — spectrum bg + icon + time
   // ========================================================================
   const renderCompact = () => {
-    const isPlaying = activeSource === 'acestep' ? acestepIsPlaying : vrmIsPlaying
+    const isPlaying = networkRadioPlaying || (activeSource === 'acestep' ? acestepIsPlaying : vrmIsPlaying)
     const currentTime = activeSource === 'acestep' ? (acestepState?.currentTime ?? 0) : (bgmChannel?.position_secs ?? 0)
     const mirrored = [...compactBands].reverse()
-    const empty = !activeSource
+    const empty = !activeSource && !networkRadioPlaying
     return (
       <div className={`music-activity music-activity--compact${empty ? ' music-activity--empty' : ''}`}>
         {!empty && (
@@ -350,7 +352,7 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
         )}
         {/* 机器人眼睛替换原音符图标（RoboEyes 风格 SVG，播放时笑眼） */}
         <IslandEyes playing={isPlaying} />
-        {isPlaying && (
+        {isPlaying && !networkRadioPlaying && (
           <span className="music-activity__mini-time">
             {formatTime(currentTime)}
           </span>

@@ -97,6 +97,7 @@ export function RadioIslandRow({ onOpen, expanded }: { onOpen: () => void; expan
           <strong title={selected.name}>{selected.name}</strong>
         </span>
       </button>
+      {status === 'live' && <RadioWave playing />}
       <button type="button" className="island-radio__play" aria-label={t(active ? 'networkRadio.pause' : status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')} onClick={() => toggleStation(selected)}>
         {active ? <Pause size={18} /> : status === 'error' ? <RotateCw size={18} /> : <Play size={18} />}
       </button>
@@ -108,10 +109,14 @@ function radioRunning(status: RadioState['status']) {
   return status === 'live' || status === 'connecting' || status === 'reconnecting'
 }
 
+function RadioWave({ playing }: { playing: boolean }) {
+  const bands = sampleSpectrum(useAudioSpectrum(playing), 16)
+  return <span className="radio-footer__wave" aria-hidden="true">{bands.map((v, i) => <i key={i} style={{ transform: `scaleY(${0.12 + v * 0.88})` }} />)}</span>
+}
+
 export function RadioFooter() {
   const { t } = useI18n('vrm')
   const { station, status, volume } = useRadioState()
-  const bands = sampleSpectrum(useAudioSpectrum(status === 'live'), 16)
   if (!station) return null
   const active = radioRunning(status)
   return <div className="music-popup__footer radio-footer">
@@ -123,7 +128,7 @@ export function RadioFooter() {
         aria-label={t(active ? 'networkRadio.pause' : status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')}>
         {active ? <Pause /> : <Play />}
       </button>
-      <span className="radio-footer__wave" aria-hidden="true">{bands.map((v, i) => <i key={i} style={{ transform: `scaleY(${0.12 + v * 0.88})` }} />)}</span>
+      <RadioWave playing={status === 'live'} />
     </div>
     <label className="music-popup__footer-right">{t('networkRadio.volume')}
       <input type="range" min="0" max="1" step="0.01" value={volume} aria-label={t('networkRadio.volume')}

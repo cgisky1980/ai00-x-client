@@ -662,9 +662,22 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
     }
   },
 
-  togglePlay: () => {
+  togglePlay: async () => {
     const { audioPath, channelId, playbackState } = get();
-    if (!audioPath || channelId === null) return;
+    if (!audioPath) return;
+    if (channelId === null) {
+      if (playbackState !== 'paused') return;
+      const { currentTime, volume } = get();
+      set({ playbackState: 'loading' });
+      try {
+        const id = await audioPlaybackApi.audioPlayBgm(audioPath, volume, 0, false);
+        set({ channelId: id, playbackState: 'playing', isPlaying: true, error: null });
+        if (currentTime > 0) await audioPlaybackApi.audioSeekChannel(id, currentTime);
+      } catch (error) {
+        set({ playbackState: 'paused', isPlaying: false, error: String(error) });
+      }
+      return;
+    }
 
     switch (playbackState) {
       case 'playing':
