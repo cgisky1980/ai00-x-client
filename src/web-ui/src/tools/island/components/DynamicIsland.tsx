@@ -37,9 +37,6 @@ export const DynamicIsland: React.FC = () => {
 
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const expansionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pointerInsideRef = useRef(false)
-  const hoverExpandedRef = useRef(false)
-  const hoverLockedRef = useRef(false)
 
   // Sync island expanded state with audioPlaybackStore for polling
   useEffect(() => {
@@ -52,102 +49,36 @@ export const DynamicIsland: React.FC = () => {
     return () => clearTimeout(timer)
   }, [state])
 
-  const collapseIfUnlocked = useCallback(() => {
-    if (hoverExpandedRef.current && !hoverLockedRef.current && !pointerInsideRef.current) {
-      hoverExpandedRef.current = false
-      setState('compact')
-    }
-  }, [setState])
+  useEffect(() => () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
+    if (expansionTimerRef.current) clearTimeout(expansionTimerRef.current)
+  }, [])
 
-  useEffect(() => {
-    if (state !== 'expanded') return
+  const onMouseEnter = () => {
+    if (expansionTimerRef.current) clearTimeout(expansionTimerRef.current)
+    if (state === 'compact') hoverTimerRef.current = setTimeout(() => setState('expanded'), 300)
+  }
 
-    expansionTimerRef.current = setTimeout(() => {
-      expansionTimerRef.current = null
-      collapseIfUnlocked()
-    }, 1000)
-    return () => {
-      if (expansionTimerRef.current !== null) clearTimeout(expansionTimerRef.current)
-      expansionTimerRef.current = null
-    }
-  }, [state, collapseIfUnlocked])
+  const onMouseLeave = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
+    if (state === 'expanded') expansionTimerRef.current = setTimeout(() => setState('compact'), 300)
+  }
 
-  // Hover to expand (compact -> expanded after 300ms)
-  const onMouseEnter = useCallback(() => {
-    pointerInsideRef.current = true
-    if (state !== 'compact') return
-    hoverTimerRef.current = setTimeout(() => {
-      hoverTimerRef.current = null
-      hoverExpandedRef.current = true
-      hoverLockedRef.current = false
-      setState('expanded')
-    }, 300)
-  }, [state, setState])
-
-  const onMouseLeave = useCallback(() => {
-    pointerInsideRef.current = false
-    if (hoverTimerRef.current) {
-      clearTimeout(hoverTimerRef.current)
-      hoverTimerRef.current = null
-    }
-    if (state === 'expanded' && expansionTimerRef.current === null) {
-      collapseIfUnlocked()
-    }
-  }, [state, collapseIfUnlocked])
-
-  // Click handler with hover-lock logic + collapse behavior
-  // - compact → click → expanded
-  // - expanded (hover, not locked) → click → lock (so user can interact
-  //   with controls without the island collapsing on mouseleave)
-  // - expanded (locked or click-expanded) → click → compact
-  // Opening popups is handled by each row's own expand button
-  // (Maximize2 icon) rather than by clicking the island body itself,
-  // so the island can be collapsed by clicking anywhere on it.
-  const onClick = useCallback(() => {
-    if (state === 'compact') {
-      if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current)
-      hoverTimerRef.current = null
-      hoverExpandedRef.current = false
-      hoverLockedRef.current = false
-      setState('expanded')
-    } else if (state === 'expanded') {
-      // If hover-expanded and not yet locked, first click just locks (don't collapse)
-      if (hoverExpandedRef.current && !hoverLockedRef.current) {
-        hoverLockedRef.current = true
-        return
-      }
-      // Locked (or click-expanded) — collapse back to compact
-      setState('compact')
-      hoverExpandedRef.current = false
-      hoverLockedRef.current = false
-    }
-  }, [state, setState])
-
-  // Per-row window openers（音乐独立窗口：弹层已退役，按钮直接开「乐」窗）。
-  // SFX 入口开窗后广播分区导航，音乐窗 listen `music://navigate` 定位音效分区。
-  //
-  // 点击音乐/音效块开窗时块内做了 stopPropagation（避免误折叠岛），
-  // 但这也跳过了 onClick 的 hover-lock 逻辑，导致岛停留在「点击展开」态、
-  // 鼠标移开不折叠。开窗时主动切回「hover 展开未锁」态，使 mouseleave 能缩回。
-  const openWindowAndReleaseLock = useCallback(() => {
-    if (state === 'expanded') {
-      hoverExpandedRef.current = true
-      hoverLockedRef.current = false
-    }
-  }, [state])
+  const onClick = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
+    setState(state === 'compact' ? 'expanded' : 'compact')
+  }
 
   const openMusicWindow = useCallback(() => {
-    openWindowAndReleaseLock()
     WindowAPI.open('music')
       .then(() => new Promise((resolve) => setTimeout(resolve, 800)))
       .then(() => emit('music://navigate', { section: 'online' })).catch((e) =>
       console.error('[DynamicIsland] open music window failed:', e),
     )
-  }, [openWindowAndReleaseLock])
+  }, [])
   const [panel, setPanel] = React.useState<'sounds' | 'radio' | null>(null)
   const soundsOpen = panel === 'sounds'
   function togglePanel(next: 'sounds' | 'radio') {
-    hoverLockedRef.current = true
     setSoundsTouched(true)
     setPanel(current => current === next ? null : next)
   }
@@ -181,6 +112,9 @@ export const DynamicIsland: React.FC = () => {
             <div className="dynamic-island__row dynamic-island__row--music">
               {state === 'compact' || (hasOtherBgm && radio.status === 'idle') ? <MusicActivity onOpenWindow={openMusicWindow} /> : <RadioIslandRow expanded={panel === 'radio'} onOpen={() => togglePanel('radio')} />}
             </div>
+            {state === 'expanded' && panel === 'radio' && <section id="island-radio-cards" className="island-sound-panel" aria-label={t('networkRadio.title')} onClick={event => event.stopPropagation()}>
+              <RadioIslandCards />
+            </section>}
             <div className="dynamic-island__row dynamic-island__row--sfx">
               {state === 'expanded' && <div className="dynamic-island__shortcuts" onClick={(event) => event.stopPropagation()}>
                 <button type="button" className="dynamic-island__sounds-button"
@@ -209,9 +143,6 @@ export const DynamicIsland: React.FC = () => {
             </div>
             {state === 'expanded' && soundsOpen && <section id="island-sound-cards" className="island-sound-panel" aria-label={t('networkRadio.effects')} onClick={(event) => event.stopPropagation()}>
               <SfxSection />
-            </section>}
-            {state === 'expanded' && panel === 'radio' && <section id="island-radio-cards" className="island-sound-panel" aria-label={t('networkRadio.title')} onClick={event => event.stopPropagation()}>
-              <RadioIslandCards />
             </section>}
             <div className="dynamic-island__row dynamic-island__row--tools">
               <ToolsActivity />

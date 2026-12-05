@@ -323,6 +323,11 @@ html[data-motion='full'] .dynamic-island--expanded[data-sounds-open='true'] .dyn
   animation: islandJellyIn 0.55s ease-out;
 }
 html[data-motion='full'] {
+  .dynamic-island .island-sound-panel {
+    transform-origin: top center;
+    animation: islandJellyIn 0.45s ease-out;
+    animation-duration: 0.45s !important;
+  }
   .dynamic-island,
   .dynamic-island .island-layer,
   .dynamic-island .dynamic-island__row--sfx,
