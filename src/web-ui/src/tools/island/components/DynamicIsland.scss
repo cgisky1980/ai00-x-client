@@ -38,19 +38,24 @@
 
   // 灵动岛使用固定黑底与配套前景，覆盖其子组件读取的主题颜色。
   --color-bg-primary: black;
-  --color-text-primary: white;
-  --color-text-secondary: color-mix(in oklab, white 86%, black);
-  --color-text-muted: color-mix(in oklab, white 72%, black);
-  --color-accent: color-mix(in oklab, var(--skin-accent) 45%, white);
+  --color-text-primary: #f4f7fa;
+  --color-text-secondary: #c9d1da;
+  --color-text-muted: #a2aebc;
+  --color-accent: #a9d7ef;
+  --color-error: #f4a5a8;
+  --color-overlay: rgb(0 0 0 / 48%);
+  --style-focus-ring: var(--color-accent);
   --color-accent-400: var(--color-accent);
   --color-primary: var(--color-accent);
   --island-wave: var(--color-text-secondary);
   --island-accent: var(--color-accent);
 
+  color-scheme: dark;
+  color: var(--color-text-primary);
+  accent-color: var(--color-accent);
   background: var(--color-bg-primary);
   border: var(--style-stroke-width, 1px) solid color-mix(in oklab, var(--color-text-primary) 18%, transparent);
   box-shadow:0 4px 24px var(--color-overlay),
-    0 0 16px color-mix(in oklch, var(--color-primary) 8%, transparent),
     inset 0 1px 0 color-mix(in oklch, var(--color-text-primary) 10%, transparent);
 
   transition:
