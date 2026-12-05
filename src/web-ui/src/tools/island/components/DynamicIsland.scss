@@ -282,6 +282,31 @@
 .dynamic-island .network-radio__row { flex-wrap: wrap; padding: var(--size-gap-2); }
 .dynamic-island .network-radio__dial { display: none; }
 
+.dynamic-island[data-level='2'] {
+  .island-radio__art, .dynamic-island__sounds-button {
+    display: grid;
+    place-items: center;
+    width: var(--size-gap-10);
+    height: var(--size-gap-10);
+    padding: 0;
+    border: 0;
+    border-radius: var(--size-radius-base);
+    background: color-mix(in oklab, var(--color-text-primary) 10%, transparent);
+    color: var(--color-text-primary);
+    svg { width: var(--size-gap-5); height: var(--size-gap-5); }
+  }
+  .island-radio__station:hover .island-radio__art, .dynamic-island__sounds-button:hover { color: var(--island-accent); }
+  .island-radio-volume button, .dynamic-island__sound-level button {
+    display: grid;
+    place-items: center;
+    width: var(--size-gap-10);
+    height: var(--size-gap-10);
+    padding: 0;
+    color: var(--color-text-secondary);
+    svg { width: var(--size-gap-4); height: var(--size-gap-4); }
+  }
+}
+
 .dynamic-island__shortcuts {
   .dynamic-island__sounds-empty { margin-inline: auto; color: var(--color-text-muted); white-space: nowrap; }
   .dynamic-island__playing-sounds button { display: grid; place-items: center; flex: none; padding: var(--size-gap-1); }
