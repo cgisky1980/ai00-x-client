@@ -53,7 +53,7 @@ import type { SongEntry } from '../acestep/types'
 import type { SharedSongListItem, ShareMeta } from '../acestep/services/ShareService'
 import type { P2pProgress } from '../acestep/services/P2PClient'
 import './MusicWindowPage.scss'
-import { NetworkRadio } from './NetworkRadio'
+import { NetworkRadio, RadioFooter, useRadioState } from './NetworkRadio'
 
 // 挂载音频命令桥监听（幂等单例）：快照 + 命令通道在本模块加载时即就绪
 ensureAudioRemoteInit()
@@ -316,6 +316,8 @@ export const MusicWindowPage: React.FC = () => {
   const { t } = useI18n('vrm')
   // 音频引擎远程版：SSOT 在 overlay（audioPlaybackStore），本窗通过命令桥驱动
   const audio = useAudioRemote()
+  const radioSession = useRadioState()
+  const showRadioFooter = !!radioSession.station && (radioSession.status !== 'paused' || !audio.bgmChannel?.duration_secs)
   const {
     masterVolume,
     setMasterVolume,
@@ -1070,7 +1072,7 @@ export const MusicWindowPage: React.FC = () => {
 
   return (
     <div
-      className={`music-popup${!hasSong ? ' music-popup--no-player' : ''}`}
+      className={`music-popup${!hasSong && !showRadioFooter ? ' music-popup--no-player' : ''}`}
     >
         {toastMsg && (
           <div className="music-popup__toast" role="status">
@@ -1654,7 +1656,7 @@ export const MusicWindowPage: React.FC = () => {
         )}
 
         {/* ===== Footer: NowPlayingBar 三栏定式（左信息/中传输/右工具）+ 封面氛围层 ===== */}
-        {hasSong && (
+        {showRadioFooter ? <RadioFooter /> : hasSong && (
         <div className="music-popup__footer">
           {/* 封面氛围层：封面即主题（Cider Simple Artwork 同构），色相沉入墨阶；
               无封面时用歌名哈希色相的柔光渐变兜底（磨砂玻璃透出的色彩来源） */}

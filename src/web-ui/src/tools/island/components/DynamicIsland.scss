@@ -196,6 +196,16 @@
 }
 
 .dynamic-island__shortcuts {
+  .dynamic-island__sounds-button {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-gap-2);
+    padding: var(--size-gap-1) var(--size-gap-3);
+    border-radius: var(--size-radius-full);
+    background: color-mix(in oklab, var(--island-accent) 13%, transparent);
+    color: var(--island-accent);
+  }
   display: flex;
   align-items: center;
   gap: var(--size-gap-3);

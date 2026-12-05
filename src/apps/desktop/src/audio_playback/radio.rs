@@ -242,6 +242,56 @@ async fn play(
     rate: u32,
     channels: u16,
 ) {
+    let mut failures = 0;
+    loop {
+        let started = std::time::Instant::now();
+        let result = listen_once(&app, url.clone(), &buffer, rate, channels).await;
+        if buffer.cancelled() {
+            break;
+        }
+        if started.elapsed() >= Duration::from_secs(60) {
+            failures = 0;
+        }
+        if failures == 4 {
+            break;
+        }
+        if let Err(error) = result {
+            log::warn!("Radio reconnect: {error:#}");
+        }
+        {
+            let mut session = SESSION.lock().unwrap();
+            if !session
+                .current
+                .as_ref()
+                .is_some_and(|(active, _)| Arc::ptr_eq(active, &buffer))
+            {
+                return;
+            }
+            set_status(&mut session, &app, "reconnecting");
+        }
+        let delay = Duration::from_secs(1 << failures);
+        failures += 1;
+        tokio::select! {
+            _ = tokio::time::sleep(delay) => {},
+            _ = cancelled(&buffer) => break,
+        }
+    }
+    finish(&app, &buffer);
+}
+
+async fn cancelled(buffer: &LiveBuffer) {
+    while !buffer.cancelled() {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
+async fn listen_once(
+    app: &AppHandle,
+    url: reqwest::Url,
+    buffer: &Arc<LiveBuffer>,
+    rate: u32,
+    channels: u16,
+) -> Result<()> {
     let (sender, receiver) = mpsc::channel(16);
     let decode_buffer = buffer.clone();
     let decode_app = app.clone();
@@ -250,13 +300,14 @@ async fn play(
     });
     let result = tokio::select! {
         result = receive(url, sender) => result,
-        result = &mut decode => result.map_err(anyhow::Error::from).and_then(|result| result),
-        _ = async {
-            while !buffer.cancelled() {
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        } => Ok(()),
+        result = &mut decode => return result?,
+        _ = cancelled(buffer) => Ok(()),
     };
+    let _ = decode.await;
+    result
+}
+
+fn finish(app: &AppHandle, buffer: &Arc<LiveBuffer>) {
     let mixer = AUDIO_MIXER.lock().unwrap();
     let mut session = SESSION.lock().unwrap();
     if session
@@ -269,9 +320,6 @@ async fn play(
             if let Some(mixer) = mixer.as_ref() {
                 mixer.stop_channel(channel.id, 0.0);
             }
-        }
-        if let Err(error) = result {
-            log::warn!("Radio stream ended: {error:#}");
         }
         if replaced {
             session.state.station = None;

@@ -467,6 +467,39 @@
   .island-sound-panel__header h2 { margin: 0; }
   .island-sound-panel__header button { border: 0; background: transparent; color: inherit; padding: var(--size-gap-2); }
   .sfx-popup__categories { flex-wrap: wrap; padding-block: var(--size-gap-3); }
-  .sfx-popup__grid { max-height: 15rem; overflow-y: auto; }
+  .sfx-popup__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--size-gap-2);
+    max-height: 18rem;
+    overflow-y: auto;
+  }
+  .sfx-popup__sound-row {
+    display: grid;
+    grid-template-rows: 1fr var(--size-gap-4);
+    gap: 0;
+    padding: var(--size-gap-2);
+    border: var(--style-stroke-width) solid var(--border-subtle);
+    border-radius: var(--size-radius-base);
+    background: var(--color-bg-card);
+    min-width: 0;
+  }
+  .sfx-popup__sound-row:has([aria-pressed='true']) {
+    background: color-mix(in oklab, var(--color-accent-400) 10%, var(--color-bg-card));
+  }
+  .sfx-popup__sound-row input { width: 100%; min-width: 0; margin: 0; align-self: center; }
+  .sfx-popup__card, .sfx-popup__card.is-active {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--size-gap-1);
+    min-height: var(--size-gap-12);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .sfx-popup__card-name { grid-column: 1 / -1; grid-row: 2; }
+  .sfx-popup__card-play, .sfx-popup__card-pause { grid-column: 2; grid-row: 1; }
+  .sfx-popup__card-indicator { display: none; }
   .sfx-popup__footer { flex-shrink: 0; }
 }

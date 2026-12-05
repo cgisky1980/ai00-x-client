@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { Pause, Play, Radio, RotateCw } from 'lucide-react'
 import { useI18n } from '@/infrastructure/i18n'
 import './NetworkRadio.scss'
+import { useAudioSpectrum, sampleSpectrum } from '../vrm/hooks/useAudioSpectrum'
 
 interface Station {
   id: string
@@ -16,7 +17,7 @@ interface Station {
 
 interface RadioState {
   station: Station | null
-  status: 'idle' | 'connecting' | 'live' | 'paused' | 'error'
+  status: 'idle' | 'connecting' | 'reconnecting' | 'live' | 'paused' | 'error'
   volume: number
 }
 
@@ -58,7 +59,7 @@ export function useRadioState() {
 
 export function toggleStation(station: Station) {
   const current = useRadio.getState()
-  const active = current.status === 'live' || current.status === 'connecting'
+  const active = radioRunning(current.status)
   const request = active && current.station?.id === station.id
     ? invoke('radio_pause')
     : invoke('radio_play', { station })
@@ -72,7 +73,7 @@ export function RadioIslandRow({ onOpen }: { onOpen: () => void }) {
   const { t } = useI18n('vrm')
   const { station, status } = useRadioState()
   const selected = station ?? featured[0]
-  const active = status === 'live' || status === 'connecting'
+  const active = radioRunning(status)
   const label = t(`networkRadio.${status}`, { defaultValue: status })
   return (
     <div className="island-radio" onClick={(event) => event.stopPropagation()}>
@@ -88,6 +89,34 @@ export function RadioIslandRow({ onOpen }: { onOpen: () => void }) {
       </button>
     </div>
   )
+}
+
+function radioRunning(status: RadioState['status']) {
+  return status === 'live' || status === 'connecting' || status === 'reconnecting'
+}
+
+export function RadioFooter() {
+  const { t } = useI18n('vrm')
+  const { station, status, volume } = useRadioState()
+  const bands = sampleSpectrum(useAudioSpectrum(status === 'live'), 16)
+  if (!station) return null
+  const active = radioRunning(status)
+  return <div className="music-popup__footer radio-footer">
+    <div className="music-popup__footer-left"><Radio size={24} /><div>
+      <strong>{station.name}</strong><small aria-live="polite">{t(`networkRadio.${status}`)}</small>
+    </div></div>
+    <div className="music-popup__footer-center">
+      <button type="button" className="island-radio__transport" onClick={() => toggleStation(station)}
+        aria-label={t(active ? 'networkRadio.pause' : status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')}>
+        {active ? <Pause /> : <Play />}
+      </button>
+      <span className="radio-footer__wave" aria-hidden="true">{bands.map((v, i) => <i key={i} style={{ transform: `scaleY(${0.12 + v * 0.88})` }} />)}</span>
+    </div>
+    <label className="music-popup__footer-right">{t('networkRadio.volume')}
+      <input type="range" min="0" max="1" step="0.01" value={volume} aria-label={t('networkRadio.volume')}
+        onChange={(event) => void invoke('radio_volume', { volume: event.currentTarget.valueAsNumber }).catch(console.error)} />
+    </label>
+  </div>
 }
 
 export function NetworkRadio() {
@@ -117,7 +146,7 @@ export function NetworkRadio() {
   function list(items: Station[]) {
     return items.map((item) => {
       const current = item.id === station?.id
-      const active = current && (status === 'live' || status === 'connecting')
+      const active = current && radioRunning(status)
       return <div className="network-radio__row" data-current={current || undefined} key={item.id}>
         <span className="network-radio__dial"><Radio size={18} /></span>
         <div className="network-radio__label">

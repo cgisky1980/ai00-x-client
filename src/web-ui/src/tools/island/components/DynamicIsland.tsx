@@ -8,6 +8,7 @@ import { RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
 import { useI18n } from '@/infrastructure/i18n'
 import { ToolsActivity } from './activities/ToolsActivity'
 import { Popover, PopoverTrigger, PopoverContent } from '@/component-library'
+import { AudioLines } from 'lucide-react'
 import { SfxSection } from '../../music-window/SfxSection'
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI'
 import { refreshRegions } from '../../../infrastructure/overlay'
@@ -137,10 +138,17 @@ export const DynamicIsland: React.FC = () => {
     )
   }, [openWindowAndReleaseLock])
   const [soundsOpen, setSoundsOpen] = React.useState(false)
+  const closeSoundsTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(closeSoundsTimer.current), [])
   const changeSoundsOpen = (open: boolean) => {
+    clearTimeout(closeSoundsTimer.current)
     hoverLockedRef.current = open
     setSoundsOpen(open)
     requestAnimationFrame(() => refreshRegions())
+  }
+  const leaveSounds = () => {
+    clearTimeout(closeSoundsTimer.current)
+    closeSoundsTimer.current = setTimeout(() => changeSoundsOpen(false), 360)
   }
 
   const stateClass = `dynamic-island--${state}`
@@ -168,8 +176,16 @@ export const DynamicIsland: React.FC = () => {
               {state === 'expanded' && <div className="dynamic-island__shortcuts" onClick={(event) => event.stopPropagation()}>
                 <button type="button" onClick={openMusicWindow}>{t('networkRadio.directory')} ↗</button>
                 <Popover open={soundsOpen} onOpenChange={changeSoundsOpen}>
-                  <PopoverTrigger asChild><button type="button">{t('networkRadio.effects')}{soundCount > 0 ? ` · ${soundCount}` : ''} ›</button></PopoverTrigger>
-                  <PopoverContent side="bottom" sideOffset={84} collisionPadding={12} className="island-sound-panel no-penetrate" aria-label={t('networkRadio.effects')}>
+                  <PopoverTrigger asChild><button type="button" className="dynamic-island__sounds-button"
+                    onPointerEnter={(event) => { if (event.pointerType !== 'touch') changeSoundsOpen(true) }}
+                    onPointerLeave={leaveSounds} aria-label={t('networkRadio.effects')}>
+                    <AudioLines size={18} />{t('networkRadio.effects')}{soundCount > 0 && <span>{soundCount}</span>}
+                  </button></PopoverTrigger>
+                  <PopoverContent side="right" align="start" sideOffset={24} collisionPadding={12}
+                    onOpenAutoFocus={(event) => event.preventDefault()}
+                    onPointerEnter={() => clearTimeout(closeSoundsTimer.current)}
+                    onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) leaveSounds() }}
+                    className="island-sound-panel no-penetrate" aria-label={t('networkRadio.effects')}>
                     <SfxSection onClose={() => changeSoundsOpen(false)} />
                   </PopoverContent>
                 </Popover>

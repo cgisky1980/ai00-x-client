@@ -48,3 +48,10 @@
   &__art { padding: var(--size-gap-3); border-radius: var(--size-radius-base); background: color-mix(in oklab, var(--color-text-primary) 12%, transparent); }
   button.island-radio__play { padding: var(--size-gap-3); background: var(--island-accent); color: var(--color-bg-primary); border-radius: var(--size-radius-full); }
 }
+.radio-footer {
+  small { display: block; color: var(--color-text-secondary); }
+  &__wave { display: flex; align-items: center; gap: var(--size-gap-0-5); height: var(--size-gap-6); }
+  &__wave i { background: var(--color-accent-400); width: var(--size-gap-1); height: 100%; border-radius: var(--size-radius-full); }
+  input { accent-color: var(--color-accent-400); }
+  .island-radio__transport { display: grid; place-items: center; border: 0; border-radius: var(--size-radius-full); background: var(--color-accent-400); color: var(--color-bg-base); width: var(--size-gap-12); height: var(--size-gap-12); }
+}
