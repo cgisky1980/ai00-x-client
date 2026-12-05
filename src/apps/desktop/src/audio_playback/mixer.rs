@@ -169,6 +169,7 @@ fn feeder_thread(
     channels: Arc<ArcSwap<Vec<Arc<MixerChannel>>>>,
     ring_buffer: Arc<AudioRingBuffer>,
     master_volume: Arc<AtomicU32>,
+    sfx_volume: Arc<AtomicU32>,
     needs_flush: Arc<AtomicBool>,
     output_sample_rate: u32,
     output_channels: u16,
@@ -211,14 +212,18 @@ fn feeder_thread(
 
             let snapshot = channels.load();
             let master_vol = master_volume.load(Ordering::Relaxed) as f32 / 1000.0;
+            let sfx_vol = sfx_volume.load(Ordering::Relaxed) as f32 / 1000.0;
 
             for channel in snapshot.iter() {
                 if !channel.is_playing() {
                     continue;
                 }
-                let vol = channel.effective_volume() * master_vol;
+                let mut vol = channel.effective_volume() * master_vol;
                 if vol < 0.001 {
                     continue;
+                }
+                if channel.kind == ChannelKind::Sfx {
+                    vol *= sfx_vol;
                 }
 
                 // Log volume info every 100 iterations (~5 seconds)
@@ -282,6 +287,7 @@ pub struct AudioMixer {
     stream: Option<Stream>,
     next_id: AtomicU64,
     master_volume: Arc<AtomicU32>,
+    sfx_volume: Arc<AtomicU32>,
     output_sample_rate: u32,
     output_channels: u16,
     #[allow(dead_code)]
@@ -312,6 +318,7 @@ impl AudioMixer {
 
         let channels = Arc::new(ArcSwap::from_pointee(Vec::<Arc<MixerChannel>>::new()));
         let master_volume = Arc::new(AtomicU32::new(1000));
+        let sfx_volume = Arc::new(AtomicU32::new(1000));
         let ring_buffer = Arc::new(AudioRingBuffer::new(
             RING_BUFFER_SECS,
             output_sample_rate,
@@ -357,6 +364,7 @@ impl AudioMixer {
                 let channels = channels.clone();
                 let ring_buffer = ring_buffer.clone();
                 let master_volume = master_volume.clone();
+                let sfx_volume = sfx_volume.clone();
                 let shutdown = shutdown.clone();
                 let needs_flush = needs_flush.clone();
                 move || {
@@ -364,6 +372,7 @@ impl AudioMixer {
                         channels,
                         ring_buffer,
                         master_volume,
+                        sfx_volume,
                         needs_flush,
                         output_sample_rate,
                         output_channels,
@@ -391,6 +400,7 @@ impl AudioMixer {
             output_sample_rate,
             output_channels,
             master_volume,
+            sfx_volume,
             initialized: AtomicBool::new(true),
             shutdown,
             ring_buffer,
@@ -762,6 +772,16 @@ impl AudioMixer {
         self.master_volume
             .store((clamped * 1000.0) as u32, Ordering::Relaxed);
         self.needs_flush.store(true, Ordering::Relaxed);
+    }
+
+    pub fn set_sfx_volume(&self, volume: f32) {
+        let clamped = volume.clamp(0.0, 1.0);
+        self.sfx_volume
+            .store((clamped * 1000.0).round() as u32, Ordering::Relaxed);
+    }
+
+    pub fn get_sfx_volume(&self) -> f32 {
+        self.sfx_volume.load(Ordering::Relaxed) as f32 / 1000.0
     }
 
     pub fn get_master_volume(&self) -> f32 {

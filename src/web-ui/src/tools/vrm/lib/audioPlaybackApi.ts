@@ -52,6 +52,7 @@ export const audioPlaybackApi = {
   audioSetChannelVolume: (id: number, volume: number) => invoke<void>('audio_set_channel_volume', { id, volume }),
   audioSetMasterVolume: (volume: number) => invoke<void>('audio_set_master_volume', { volume }),
   audioGetMasterVolume: () => invoke<number>('audio_get_master_volume'),
+  audioSetSfxVolume: (volume: number) => invoke<number>('audio_set_sfx_volume', { volume }),
   audioGetSpectrum: () => invoke<number[]>('audio_get_spectrum'),
   audioPauseChannel: (id: number) => invoke<void>('audio_pause_channel', { id }),
   audioResumeChannel: (id: number) => invoke<void>('audio_resume_channel', { id }),

@@ -162,6 +162,8 @@ interface AudioPlaybackState {
   // Channel state
   channels: ChannelInfo[]
   masterVolume: number
+  sfxVolume: number
+  previousSfxVolume: number
 
   // Sound library
   categories: SoundCategory[]
@@ -196,6 +198,8 @@ interface AudioPlaybackState {
   stopPreview: () => Promise<void>
   setChannelVolume: (id: number, volume: number) => Promise<void>
   setMasterVolume: (volume: number) => Promise<void>
+  setSfxVolume: (volume: number) => Promise<void>
+  toggleSfxMute: () => void
   pauseChannel: (id: number) => Promise<void>
   resumeChannel: (id: number) => Promise<void>
 
@@ -233,6 +237,8 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
   initializing: false,
   channels: [],
   masterVolume: 1.0,
+  sfxVolume: 1,
+  previousSfxVolume: 1,
   categories: [],
   soundsDir: '',
   overlayExpanded: false,
@@ -376,6 +382,23 @@ export const useAudioPlaybackStore = create<AudioPlaybackState>((set, get) => ({
     } catch (e) {
       console.error('[AudioPlayback] Failed to set channel volume:', e)
     }
+  },
+
+  setSfxVolume: async (volume) => {
+    try {
+      const sfxVolume = await audioPlaybackApi.audioSetSfxVolume(volume)
+      set((state) => ({
+        sfxVolume,
+        previousSfxVolume: sfxVolume > 0 ? sfxVolume : state.previousSfxVolume,
+      }))
+    } catch (e) {
+      console.error('[AudioPlayback] Failed to set SFX volume:', e)
+    }
+  },
+
+  toggleSfxMute: () => {
+    const { sfxVolume, previousSfxVolume, setSfxVolume } = get()
+    void setSfxVolume(sfxVolume > 0 ? 0 : previousSfxVolume)
   },
 
   setMasterVolume: async (volume) => {

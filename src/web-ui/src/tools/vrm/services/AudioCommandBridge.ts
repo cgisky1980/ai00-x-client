@@ -19,6 +19,8 @@ export type AudioCommand =
   | { action: 'skip-next' }
   | { action: 'set-play-mode'; mode: PlayMode }
   | { action: 'set-master-volume'; volume: number }
+  | { action: 'set-sfx-volume'; volume: number }
+  | { action: 'toggle-sfx-mute' }
   | { action: 'toggle-library-sound'; id: string }
   | { action: 'delete-from-library'; id: string }
   | { action: 'set-active-category'; category: string }
@@ -33,6 +35,7 @@ function buildSnapshot() {
   return {
     channels: s.channels,
     masterVolume: s.masterVolume,
+    sfxVolume: s.sfxVolume,
     categories: s.categories,
     playMode: s.playMode,
     activeCategory: s.activeCategory,
@@ -89,6 +92,12 @@ export async function startAudioCommandBridge(): Promise<() => void> {
       case 'set-play-mode':
         s.setPlayMode(cmd.mode)
         break
+      case 'set-sfx-volume':
+        void s.setSfxVolume(cmd.volume)
+        break
+      case 'toggle-sfx-mute':
+        s.toggleSfxMute()
+        break
       case 'set-master-volume':
         void s.setMasterVolume(cmd.volume)
         break
@@ -124,6 +133,7 @@ export async function startAudioCommandBridge(): Promise<() => void> {
     if (
       state.channels !== prev.channels ||
       state.masterVolume !== prev.masterVolume ||
+      state.sfxVolume !== prev.sfxVolume ||
       state.categories !== prev.categories ||
       state.playMode !== prev.playMode ||
       state.activeCategory !== prev.activeCategory ||

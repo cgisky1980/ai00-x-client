@@ -1,5 +1,5 @@
 // === SfxActivity — 灵动岛第 2 行：环境音效货架（单行） ===
-// [icon + count] [chips 横滑区（拖动/滚轮）] [volume] [expand]
+// [音效入口] [音效胶囊横滑区] [音效静音]
 // 两侧渐隐遮罩提示可滚（灵动岛 shelf 惯用细节）。
 
 .sfx-activity {
@@ -12,42 +12,6 @@
   position: relative;
   // 行已有 margin 0 16px（分隔线内缩），内容零水平 padding 保持三行对齐
 
-  // 整块可点击开窗：hover 感应高亮
-  &--clickable {
-    cursor: pointer;
-    border-radius: inherit;
-    transition: background 0.18s ease;
-    &:hover {
-      background: color-mix(in oklch, var(--color-text-primary) 6%, transparent);
-    }
-  }
-
-  // ===== Row head: icon + count badge =====
-  &__icon {
-    flex-shrink: 0;
-    color: var(--color-text-muted);
-  }
-
-  &__count {
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-xxs);
-    font-weight: 500;
-    color: var(--color-accent-400);
-    background: color-mix(in oklch, var(--color-accent-400) 18%, transparent);
-    padding: var(--size-gap-0-25) var(--size-gap-1);
-    border-radius: var(--size-radius-full);
-    line-height: 1.4;
-    flex-shrink: 0;
-  }
-
-  // ===== Empty state (row keeps its height — fixed 3-row layout) =====
-  &--empty {
-    .sfx-activity__empty-text {
-      color: var(--color-text-muted);
-      font-size: var(--font-size-xs);
-      flex: 1;
-    }
-  }
 
   // ===== Chips container (horizontal scroll: drag + wheel) =====
   &__chips {
@@ -63,14 +27,6 @@
     user-select: none;
     min-width: 0;
     min-height: 28px;
-    // 两侧渐隐遮罩：从面板底色到透明，提示可滚（不引入新色）
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black var(--size-gap-4),
-      black calc(100% - var(--size-gap-4)),
-      transparent 100%
-    );
 
     &::-webkit-scrollbar {
       display: none;
@@ -91,7 +47,7 @@
     border: none;
     border-radius: var(--size-radius-sm);
     background: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text-primary);
     cursor: pointer;
     transition: all 0.15s ease;
     flex-shrink: 0;
@@ -100,6 +56,10 @@
       background: color-mix(in oklch, var(--color-primary) 25%, transparent);
       color: var(--color-text-primary);
     }
+  }
+
+  &__mute {
+    margin-inline-start: auto;
   }
 
   // ===== Single chip (active sfx capsule) =====
@@ -117,14 +77,6 @@
     height: 24px;
   }
 
-  &__chip-name {
-    font-weight: 500;
-    white-space: nowrap;
-    max-width: 80px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   &__chip-volume {
     -webkit-appearance: none;
     appearance: none;
@@ -132,7 +84,9 @@
     height: 2px;
     background: color-mix(in oklch, var(--color-accent-400) 30%, transparent);
     border-radius: 1px;
-    outline: none;
+    &:focus-visible {
+      outline: var(--size-gap-0-5) solid var(--color-accent);
+    }
     cursor: pointer;
 
     &::-webkit-slider-thumb {

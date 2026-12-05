@@ -21,6 +21,7 @@ interface AudioRemoteState {
   connected: boolean
   channels: ChannelInfo[]
   masterVolume: number
+  sfxVolume: number
   categories: SoundCategory[]
   playMode: PlayMode
   activeCategory: string
@@ -34,6 +35,8 @@ interface AudioRemoteActions {
   /** 发送原始命令（一般用下方语义化方法） */
   send: (cmd: AudioCommand) => void
   setMasterVolume: (volume: number) => void
+  setSfxVolume: (volume: number) => void
+  toggleSfxMute: () => void
   setPlayMode: (mode: PlayMode) => void
   setActiveCategory: (category: string) => void
   stopRadio: () => void
@@ -61,6 +64,7 @@ const useAudioRemoteStoreBase = create<AudioRemoteBase>((set, get) => ({
   connected: false,
   channels: [],
   masterVolume: 1.0,
+  sfxVolume: 1,
   categories: [],
   playMode: 'radio',
   activeCategory: '',
@@ -72,6 +76,9 @@ const useAudioRemoteStoreBase = create<AudioRemoteBase>((set, get) => ({
   send: (cmd) => {
     void emit(EVENT_COMMAND, cmd)
   },
+
+  setSfxVolume: (volume) => get().send({ action: 'set-sfx-volume', volume }),
+  toggleSfxMute: () => get().send({ action: 'toggle-sfx-mute' }),
 
   setMasterVolume: (volume) => {
     set({ masterVolume: volume })
@@ -111,6 +118,7 @@ export function ensureAudioRemoteInit(): void {
       connected: true,
       channels: p.channels,
       masterVolume: p.masterVolume,
+      sfxVolume: p.sfxVolume,
       categories: p.categories,
       playMode: p.playMode,
       activeCategory: p.activeCategory,

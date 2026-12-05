@@ -119,8 +119,12 @@ function SoundGlyph({ path, size }: { path: string | undefined; size: number }) 
   )
 }
 
-export function SoundIcon({ soundId }: { soundId: string }) {
-  return <SoundGlyph path={soundPaths[soundId.slice(soundId.lastIndexOf('/') + 1)]} size={24} />
+export function soundIdFromPath(path: string | null): string {
+  return path?.split(/[\\/]/).pop()?.replace(/\.[^.]+$/, '') ?? ''
+}
+
+export function SoundIcon({ soundId, size = 24 }: { soundId: string; size?: number }) {
+  return <SoundGlyph path={soundPaths[soundId.slice(soundId.lastIndexOf('/') + 1)]} size={size} />
 }
 
 export function SoundCategoryIcon({ category }: { category: string }) {

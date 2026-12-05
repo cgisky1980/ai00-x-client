@@ -33,6 +33,7 @@ pub struct AudioMixer {
     preview_channel_id: Mutex<Option<u64>>,
     next_id: AtomicUsize,
     master_volume: Arc<AtomicU32>,
+    sfx_volume: Arc<AtomicU32>,
     output_sample_rate: u32,
     output_channels: u16,
     shutdown: Arc<AtomicBool>,
@@ -71,18 +72,21 @@ impl AudioMixer {
 
         let channels_arc = Arc::new(ArcSwap::from_pointee(Vec::<Arc<MixerChannel>>::new()));
         let master_volume = Arc::new(AtomicU32::new(1000));
+        let sfx_volume = Arc::new(AtomicU32::new(1000));
         let shutdown = Arc::new(AtomicBool::new(false));
 
         // Spawn feeder thread — creates WASAPI objects and runs the audio loop
         let shutdown_clone = shutdown.clone();
         let channels_clone = channels_arc.clone();
         let master_volume_clone = master_volume.clone();
+        let sfx_volume_clone = sfx_volume.clone();
         let feeder_thread = std::thread::Builder::new()
             .name("wasapi-feeder".to_string())
             .spawn(move || {
                 if let Err(e) = wasapi_feeder_loop(
                     channels_clone,
                     master_volume_clone,
+                    sfx_volume_clone,
                     output_sample_rate,
                     output_channels,
                     shutdown_clone,
@@ -103,6 +107,7 @@ impl AudioMixer {
             output_sample_rate,
             output_channels,
             master_volume,
+            sfx_volume,
             shutdown,
             _feeder_thread: Some(feeder_thread),
         })
@@ -338,6 +343,16 @@ impl AudioMixer {
             .store((clamped * 1000.0) as u32, Ordering::Relaxed);
     }
 
+    pub fn set_sfx_volume(&self, volume: f32) {
+        let clamped = volume.clamp(0.0, 1.0);
+        self.sfx_volume
+            .store((clamped * 1000.0).round() as u32, Ordering::Relaxed);
+    }
+
+    pub fn get_sfx_volume(&self) -> f32 {
+        self.sfx_volume.load(Ordering::Relaxed) as f32 / 1000.0
+    }
+
     pub fn get_master_volume(&self) -> f32 {
         self.master_volume.load(Ordering::Relaxed) as f32 / 1000.0
     }
@@ -395,6 +410,7 @@ impl Drop for AudioMixer {
 fn wasapi_feeder_loop(
     channels: Arc<ArcSwap<Vec<Arc<MixerChannel>>>>,
     master_volume: Arc<AtomicU32>,
+    sfx_volume: Arc<AtomicU32>,
     output_sample_rate: u32,
     output_channels: u16,
     shutdown: Arc<AtomicBool>,
@@ -524,14 +540,18 @@ fn wasapi_feeder_loop(
 
         let snapshot = channels.load();
         let master_vol = master_volume.load(Ordering::Relaxed) as f32 / 1000.0;
+        let sfx_vol = sfx_volume.load(Ordering::Relaxed) as f32 / 1000.0;
 
         for channel in snapshot.iter() {
             if !channel.is_playing() {
                 continue;
             }
-            let vol = channel.effective_volume() * master_vol;
+            let mut vol = channel.effective_volume() * master_vol;
             if vol < 0.001 {
                 continue;
+            }
+            if channel.kind == ChannelKind::Sfx {
+                vol *= sfx_vol;
             }
 
             let temp_slice = &mut temp_buf[..samples_to_write];

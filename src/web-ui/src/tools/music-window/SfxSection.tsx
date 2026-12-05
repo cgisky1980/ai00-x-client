@@ -5,13 +5,13 @@ import { Volume2, VolumeX, Trash2, Play, Pause } from 'lucide-react'
 import { useAudioRemote } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
-import { SoundCategoryIcon, SoundIcon } from './SoundIcon'
+import { SoundCategoryIcon, SoundIcon, soundIdFromPath } from './SoundIcon'
 import './SfxSection.scss'
 
 export const SfxSection: React.FC = () => {
   const audio = useAudioRemote()
   const { t } = useI18n('vrm')
-  const { masterVolume, setMasterVolume } = audio
+  const { sfxVolume, setSfxVolume, toggleSfxMute } = audio
 
   const visibleCategories = audio.categories
     .map(category => ({ ...category, sounds: category.sounds.filter(sound => sound.source === 'Builtin') }))
@@ -30,13 +30,6 @@ export const SfxSection: React.FC = () => {
     audio.toggleLibrarySound(sound.id)
   }
 
-  const handleVolumeToggle = () => {
-    if (masterVolume > 0) {
-      setMasterVolume(0)
-    } else {
-      setMasterVolume(0.8)
-    }
-  }
 
   return (
     <div className="sfx-popup">
@@ -109,7 +102,9 @@ export const SfxSection: React.FC = () => {
             <div className="sfx-popup__active-chips">
               {audio.sfxChannels.map((ch) => (
                 <span key={ch.id} className="sfx-popup__chip">
-                  <span className="sfx-popup__chip-name">{ch.name}</span>
+                  <span role="img" aria-label={ch.name} title={ch.name}>
+                    <SoundIcon soundId={soundIdFromPath(ch.source_path)} size={16} />
+                  </span>
                   <input
                     type="range"
                     className="sfx-popup__chip-volume"
@@ -139,10 +134,10 @@ export const SfxSection: React.FC = () => {
         <div className="sfx-popup__volume-row">
           <button
             className="sfx-popup__volume-toggle"
-            onClick={(e) => { e.stopPropagation(); handleVolumeToggle() }}
-            title={masterVolume > 0 ? t('audio.nowPlaying.mute') : t('audio.nowPlaying.unmute')}
+            onClick={(e) => { e.stopPropagation(); toggleSfxMute() }}
+            title={sfxVolume > 0 ? t('audio.nowPlaying.mute') : t('audio.nowPlaying.unmute')}
           >
-            {masterVolume > 0 ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            {sfxVolume > 0 ? <Volume2 size={14} /> : <VolumeX size={14} />}
           </button>
           <input
             type="range"
@@ -150,8 +145,8 @@ export const SfxSection: React.FC = () => {
             min={0}
             max={1}
             step={0.01}
-            value={masterVolume}
-            onChange={(e) => { e.stopPropagation(); setMasterVolume(parseFloat(e.target.value)) }}
+            value={sfxVolume}
+            onChange={(e) => { e.stopPropagation(); setSfxVolume(parseFloat(e.target.value)) }}
             onClick={(e) => e.stopPropagation()}
           />
         </div>

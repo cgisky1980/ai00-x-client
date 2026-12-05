@@ -944,6 +944,7 @@ pub async fn run() {
             audio_playback::commands::audio_stop_preview,
             audio_playback::commands::audio_set_channel_volume,
             audio_playback::commands::audio_set_master_volume,
+            audio_playback::commands::audio_set_sfx_volume,
             audio_playback::commands::audio_get_master_volume,
             audio_playback::commands::audio_get_spectrum,
             audio_playback::commands::audio_pause_channel,

@@ -36,27 +36,13 @@
   cursor: pointer;
   user-select: none;
 
-  // 悬浮岛固定暗色（不随明暗切换，同 iOS 灵动岛）：中性墨黑 + 白字；交互色仍跟随皮肤。
-  --color-bg-primary: oklch(0.18 0 0);
-  --color-bg-elevated: oklch(0.32 0 0);
-  --color-text-primary: oklch(0.96 0 0);
-  --color-text-secondary: oklch(0.82 0 0);
-  --color-text-muted: oklch(0.66 0 0);
+  --island-wave: var(--color-text-secondary);
+  --island-accent: var(--color-accent);
 
-  // 岛专用亮色 token：主题 primary 在浅色主题下是深色，直接叠黑底会看不清。
-  // 用「主题色相 + 白色」混出两套亮色，都呼应主题但在黑底上清晰，且彼此区分：
-  // - --island-wave   音浪/背景装饰：淡青白，柔和（38% primary）
-  // - --island-accent 按钮/进度/强调：浓青亮色，醒目（68% primary）
-  --island-wave: color-mix(in oklch, var(--color-primary) 38%, white);
-  --island-accent: color-mix(in oklch, var(--color-primary) 68%, white);
-
-  // Base pill shape — bg-primary (deep ink 0.27) at 96% keeps text/buttons
-  // legible over bright wallpapers; the previous bg-elevated(0.45) 92% let
-  // too much light through after the blur.
-  background: color-mix(in oklch, var(--color-bg-primary) 96%, transparent);
+  background: var(--color-bg-overlay);
   backdrop-filter: blur(32px) saturate(1.6);
   -webkit-backdrop-filter: blur(32px) saturate(1.6);
-  border: 1px solid color-mix(in oklch, var(--color-primary) 25%, transparent);
+  border: var(--style-stroke-width, 1px) solid var(--color-border);
   box-shadow:0 4px 24px var(--color-overlay),
     0 0 16px color-mix(in oklch, var(--color-primary) 8%, transparent),
     inset 0 1px 0 color-mix(in oklch, var(--color-text-primary) 10%, transparent);

@@ -270,6 +270,18 @@ pub fn audio_set_master_volume(volume: f32) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn audio_set_sfx_volume(volume: f32) -> Result<f32, String> {
+    let guard = AUDIO_MIXER
+        .lock()
+        .map_err(|e| format!("Failed to lock AUDIO_MIXER: {}", e))?;
+    let mixer = guard
+        .as_ref()
+        .ok_or_else(|| "AudioMixer not initialized".to_string())?;
+    mixer.set_sfx_volume(volume);
+    Ok(mixer.get_sfx_volume())
+}
+
+#[tauri::command]
 pub fn audio_get_master_volume() -> Result<f32, String> {
     let guard = AUDIO_MIXER
         .lock()

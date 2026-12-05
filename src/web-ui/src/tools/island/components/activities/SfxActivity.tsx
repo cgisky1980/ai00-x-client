@@ -2,6 +2,7 @@ import React from 'react'
 import { Volume2, VolumeX, Trash2, Waves } from 'lucide-react'
 import { useAudioPlayback } from '../../../vrm/hooks/useAudioPlayback'
 import { useAudioPlaybackStore } from '../../../vrm/store/audioPlaybackStore'
+import { SoundIcon, soundIdFromPath } from '../../../music-window/SoundIcon'
 import { useI18n } from '../../../../infrastructure/i18n'
 import { useHorizontalScroll } from '../../hooks/useHorizontalScroll'
 import './SfxActivity.scss'
@@ -9,7 +10,7 @@ import './SfxActivity.scss'
 /**
  * SfxActivity — 灵动岛第 2 行：环境音效货架（单行）。
  *
- * [Waves 图标 + 数量] [胶囊滚动区（拖动/滚轮横滑）] [音量] [展开]
+ * [音效入口] [活动音效图标及音量] [音效静音]
  * 无播放时显示空态（行高占位不变，保持固定 3 行）。
  *
  * 与 MusicActivity（BGM 源）独立运行：
@@ -24,36 +25,29 @@ interface SfxActivityProps {
 export const SfxActivity: React.FC<SfxActivityProps> = ({ onOpenWindow }) => {
   const audio = useAudioPlayback()
   const { t } = useI18n('vrm')
-  const masterVolume = useAudioPlaybackStore((s) => s.masterVolume)
-  const setMasterVolume = useAudioPlaybackStore((s) => s.setMasterVolume)
+  const sfxVolume = useAudioPlaybackStore((s) => s.sfxVolume)
+  const toggleSfxMute = useAudioPlaybackStore((s) => s.toggleSfxMute)
   const scroll = useHorizontalScroll()
-
-  const handleVolumeToggle = () => {
-    if (masterVolume > 0) {
-      void setMasterVolume(0)
-    } else {
-      void setMasterVolume(0.8)
-    }
-  }
+  const openLabel = t('audio.island.expand', { defaultValue: '打开音效窗口' })
+  const muteLabel = t(sfxVolume > 0 ? 'audio.nowPlaying.mute' : 'audio.nowPlaying.unmute')
 
   const activeChannels = audio.sfxChannels
 
   return (
     <div
-      className={`sfx-activity sfx-activity--clickable${activeChannels.length === 0 ? ' sfx-activity--empty' : ''}`}
-      onClick={(e) => { e.stopPropagation(); onOpenWindow() }}
-      title={t('audio.island.expand', { defaultValue: '打开音效窗口' })}
+      className="sfx-activity"
+      onClick={(e) => e.stopPropagation()}
     >
-      {/* Row head: icon + count badge */}
-      <Waves size={14} className="sfx-activity__icon" />
+      <button
+        type="button"
+        className="sfx-activity__row-btn"
+        onClick={onOpenWindow}
+        aria-label={openLabel}
+        title={openLabel}
+      >
+        <Waves size={16} />
+      </button>
       {activeChannels.length > 0 && (
-        <span className="sfx-activity__count">{activeChannels.length}</span>
-      )}
-      {activeChannels.length === 0 ? (
-        <span className="sfx-activity__empty-text">
-          {t('island.activity.sfx.empty', { defaultValue: '暂无环境音效' })}
-        </span>
-      ) : (
         <div
           className="sfx-activity__chips"
           ref={scroll.ref}
@@ -65,8 +59,8 @@ export const SfxActivity: React.FC<SfxActivityProps> = ({ onOpenWindow }) => {
         >
           {activeChannels.map((ch) => (
             <div className="sfx-activity__chip" key={ch.id}>
-              <span className="sfx-activity__chip-name" title={ch.name}>
-                {ch.name}
+              <span role="img" aria-label={ch.name} title={ch.name}>
+                <SoundIcon soundId={soundIdFromPath(ch.source_path)} size={16} />
               </span>
               <input
                 type="range"
@@ -77,10 +71,12 @@ export const SfxActivity: React.FC<SfxActivityProps> = ({ onOpenWindow }) => {
                 value={ch.volume}
                 onChange={(e) => { e.stopPropagation(); void audio.setChannelVolume(ch.id, parseFloat(e.target.value)) }}
                 onClick={(e) => e.stopPropagation()}
-                title={t('audio.list.volume', { defaultValue: '音量' })}
+                aria-label={`${ch.name} · ${t('audio.list.volume')}`}
               />
               <button
+                type="button"
                 className="sfx-activity__chip-remove"
+                aria-label={`${ch.name} · ${t('audio.list.stop')}`}
                 onClick={(e) => { e.stopPropagation(); void audio.stopChannel(ch.id) }}
                 title={t('audio.list.stop', { defaultValue: '停止' })}
               >
@@ -92,11 +88,13 @@ export const SfxActivity: React.FC<SfxActivityProps> = ({ onOpenWindow }) => {
       )}
       {/* Row tail: volume toggle（点击不开窗） */}
       <button
-        className="sfx-activity__row-btn"
-        onClick={(e) => { e.stopPropagation(); handleVolumeToggle() }}
-        title={masterVolume > 0 ? t('audio.nowPlaying.mute') : t('audio.nowPlaying.unmute')}
+        type="button"
+        className="sfx-activity__row-btn sfx-activity__mute"
+        onClick={toggleSfxMute}
+        aria-label={muteLabel}
+        title={muteLabel}
       >
-        {masterVolume > 0 ? <Volume2 size={13} /> : <VolumeX size={13} />}
+        {sfxVolume > 0 ? <Volume2 size={16} /> : <VolumeX size={16} />}
       </button>
     </div>
   )

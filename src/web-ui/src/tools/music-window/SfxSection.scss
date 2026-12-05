@@ -300,12 +300,8 @@
     font-size: var(--font-size-2xs);
   }
 
-  &__chip-name {
-    font-weight: 500;
-    white-space: nowrap;
-    max-width: 100px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  &__chip [role='img'] {
+    display: flex;
   }
 
   &__chip-volume {
