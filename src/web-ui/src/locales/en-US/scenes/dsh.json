@@ -69,6 +69,7 @@
       "switchCompaction": "Model switch failed: the engine failed to compact the context ({{detail}}). Start a new session before switching.",
       "modelNotConfigured": "Model not configured: {{detail}}. Add it in Settings → AI models, or pick another model.",
       "modelUnavailable": "The current engine does not support this model. Pick another one.",
+      "contextOverflow": "This request used {{tokens}} tokens and exceeded the model's {{limit}}-token limit. Shorten the input or start a new session.",
       "engineUnavailable": "The engine is temporarily unavailable ({{detail}}). It reconnects automatically, so retry in a moment.",
       "authExpired": "Your session has expired. Sign in again and retry.",
       "quota": "Not enough credits. Top up or switch to another model.",

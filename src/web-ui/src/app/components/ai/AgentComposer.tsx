@@ -518,6 +518,7 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
   // 目录里可用的模型（优先具体 Ai00-API 子模型），避免用户手动逐个会话修。
   useEffect(() => {
     if (!sessionId || !currentRef || !engineModelRefs || engineModelRefs.length === 0) return;
+    if (!currentRef.startsWith('ai00s:')) return;
     if (engineModelRefs.includes(currentRef)) return;
     const fallback = engineModelRefs.find(ref => ref.startsWith('ai00s:')) ?? engineModelRefs[0];
     if (!fallback || fallback === currentRef) return;

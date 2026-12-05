@@ -195,6 +195,8 @@ function formatTokens(value: number): string {
 interface ChatErrorDescription {
   key: string;
   detail?: string;
+  tokens?: string;
+  limit?: string;
 }
 
 /**
@@ -204,6 +206,8 @@ interface ChatErrorDescription {
 function describeChatError(raw: string): ChatErrorDescription | null {
   const text = raw.trim();
   if (!text) return null;
+  const overflow = text.match(/request \((\d+) tokens\) exceeds the available context size \((\d+) tokens\)/i);
+  if (overflow) return { key: 'contextOverflow', tokens: overflow[1], limit: overflow[2] };
   // 模型引用可能自身带冒号（`ai00s:GLM-4.7-Flash`），所以不能按「首个冒号」截断
   let m = text.match(/Cannot switch to [\s\S]+?context compaction failed:?([\s\S]*)/i);
   if (m) return { key: 'switchCompaction', detail: m[1].trim().slice(0, 160) };
@@ -231,7 +235,11 @@ export const ChatErrorText: React.FC<{ raw: string }> = ({ raw }) => {
   const { t } = useTranslation('scenes/dsh');
   const described = describeChatError(raw);
   if (!described) return <>{raw}</>;
-  return <>{t(`chat.error.${described.key}`, { detail: described.detail ?? '' })}</>;
+  return <>{t(`chat.error.${described.key}`, {
+    detail: described.detail ?? '',
+    tokens: described.tokens,
+    limit: described.limit,
+  })}</>;
 };
 
 /** 办结记录行：审批/提问批后塌缩为一行只读记录（留在消息流里可回溯）。 */

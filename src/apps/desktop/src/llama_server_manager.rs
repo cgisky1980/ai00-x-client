@@ -26,8 +26,6 @@ use ai00_x_core::util::process_manager;
 const SCAN_MAX_DEPTH: usize = 6;
 /// llama-server 就绪探测超时（27B 级模型冷加载 ~60s，留足余量）。
 const READY_TIMEOUT_SECS: u64 = 180;
-/// 默认上下文长度（27B UD-Q4_K_M 在 22GB 显存的舒适档）。
-const DEFAULT_CTX: u32 = 16384;
 /// ensure 调用后视为"可能活跃"的窗口（协调器 busy 近似，防止刚拉起即被驱逐）。
 const BUSY_WINDOW_MS: u64 = 30_000;
 
@@ -235,6 +233,11 @@ fn read_gguf_meta(path: &Path) -> (String, u64) {
         }
         Err(_) => ("unknown".to_string(), 0),
     }
+}
+
+pub fn gguf_context_window(path: &Path) -> Option<u32> {
+    let (_, trained_context) = read_gguf_meta(path);
+    u32::try_from(trained_context).ok().filter(|tokens| *tokens > 0)
 }
 
 /// GGUF 是否含 MTP（nextn）投机解码层。b10837 起 llama-server 带
@@ -555,15 +558,15 @@ const PARTIAL_FIXED_OVERHEAD_BYTES: u64 = 1024 * 1024 * 1024;
 
 /// 按当前可用显存计算可行的 GPU 卸载层数（-ngl）。
 /// 每层显存 ≈ 权重均摊（文件字节/层数）+ KV cache（q8_0：K+V 每层每 token
-/// 2×kv_heads×head_dim 字节 × DEFAULT_CTX）。返回错误 = 连一层都放不下。
-fn compute_partial_ngl(gguf_path: &str, file_bytes: u64) -> Result<u32, String> {
+/// 2×kv_heads×head_dim 字节 × 运行上下文）。返回错误 = 连一层都放不下。
+fn compute_partial_ngl(gguf_path: &str, file_bytes: u64, context_window: u32) -> Result<u32, String> {
     let meta = crate::gguf_meta::read_llm_meta(std::path::Path::new(gguf_path))?;
     if file_bytes == 0 {
         return Err("GGUF file size unknown".into());
     }
     let avail = crate::vram_manager::free_after_reserve(None)
         .ok_or_else(|| "VRAM monitor unavailable".to_string())?;
-    let kv_per_layer = 2u64 * meta.n_kv_heads as u64 * meta.head_dim as u64 * DEFAULT_CTX as u64;
+    let kv_per_layer = 2u64 * meta.n_kv_heads as u64 * meta.head_dim as u64 * u64::from(context_window);
     let weights_per_layer = file_bytes / meta.n_layers as u64;
     let per_layer = weights_per_layer + kv_per_layer;
     let detail = format!(
@@ -638,15 +641,18 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
     stop_internal(m).await;
 
     // VRAM 预算检查：-ngl 99 全量 offload，文件大小 ≈ 显存占用；
-    // ×1.15 余量 + KV cache 估 1GB。不足时协调器驱逐低优先级引擎腾空间
+    // ×1.15 余量 + 按运行上下文估算 KV cache。不足时协调器驱逐低优先级引擎腾空间
     // （驱逐候选逐个尝试，见 evict_lru）。驱逐后仍不足 → 不再直接报错，
     // 而是按当前可用显存计算可行的部分卸载层数（-ngl < n_layers）降级加载：
     // 有 GPU 加速但速度下降；连一层都放不下才向调用方报错。
     // ensure_capacity 可能阻塞（驱逐等待确认），放 blocking 线程。
     let cpu_experts = crate::local_models::uses_cpu_experts(Path::new(gguf_path));
+    // -c 0 让 llama-server 在文件头无法读取时自行解析模型容量。
+    let context_window = gguf_context_window(Path::new(gguf_path)).unwrap_or(0);
     let file_bytes = crate::local_models::installed_gguf_bytes(Path::new(gguf_path))
         .unwrap_or_else(|| std::fs::metadata(gguf_path).map(|md| md.len()).unwrap_or(0));
-    let estimate = file_bytes + file_bytes / 7 + 1024 * 1024 * 1024;
+    let kv_estimate = u64::from(context_window).max(16384) * (1024 * 1024 * 1024 / 16384);
+    let estimate = file_bytes + file_bytes / 7 + kv_estimate;
     let budget = if cpu_experts {
         Ok(())
     } else {
@@ -656,7 +662,7 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
     };
     let ngl: u32 = match budget {
         Ok(()) => 99,
-        Err(e) => match compute_partial_ngl(gguf_path, file_bytes) {
+        Err(e) => match compute_partial_ngl(gguf_path, file_bytes, context_window) {
             Ok(ngl) => {
                 log::info!(
                     "[LlamaServer] full offload infeasible ({e}); partial offload -ngl {ngl}"
@@ -684,7 +690,8 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
         .arg("-ngl")
         .arg(ngl.to_string())
         .arg("-c")
-        .arg(DEFAULT_CTX.to_string())
+        .arg(context_window.to_string())
+        .arg("--kv-unified")
         .arg("-ctk")
         .arg("q8_0")
         .arg("-ctv")
@@ -791,7 +798,7 @@ async fn ensure_once(gguf_path: &str) -> Result<String, String> {
         "[LlamaServer] ready: model={} port={} ctx={}",
         gguf_path,
         port,
-        DEFAULT_CTX
+        context_window
     );
     Ok(format!("http://127.0.0.1:{port}/v1"))
 }

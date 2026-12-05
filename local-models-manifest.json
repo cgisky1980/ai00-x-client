@@ -3,6 +3,7 @@
     "id": "rwkv-3b",
     "name": "RWKV 3B",
     "backend": "rwkv",
+    "context_window": 16384,
     "version": 1,
     "min_llama_build": 0,
     "files": [
@@ -30,6 +31,7 @@
     "id": "rwkv-7b",
     "name": "RWKV 7B",
     "backend": "rwkv",
+    "context_window": 16384,
     "version": 1,
     "min_llama_build": 0,
     "files": [

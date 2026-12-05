@@ -30,7 +30,7 @@ const TOKEN_ENV = "AI00_S_INTERNAL_TOKEN";
  * ai00-auto 已从弹层移除（去 auto）：主会话钉远端，auto 只作编排 worker 的
  * 内部路由 id——仍可解析（见 INTERNAL_MODELS），网关分流语义保留。 */
 const MODELS = [
-  { id: "rwkv-local", name: "Ai00-X Local RWKV", contextWindow: 16384 },
+  { id: "rwkv-local", name: "Ai00-X Local RWKV", contextWindow: 65536 },
   { id: "ai00-api", name: "AI00-API", contextWindow: 128000 },
 ];
 
@@ -469,8 +469,8 @@ export function parseUpstreamFailure(text) {
   } catch {
     return null;
   }
-  let node = parsed?.error ?? parsed;
-  for (let depth = 0; depth < 4; depth += 1) {
+  let node = parsed;
+  for (let depth = 0; depth < 6; depth += 1) {
     if (typeof node === "string") {
       const raw = node;
       try {
@@ -481,6 +481,10 @@ export function parseUpstreamFailure(text) {
       continue;
     }
     if (!node || typeof node !== "object") return null;
+    if (node.error != null && node.message == null) {
+      node = node.error;
+      continue;
+    }
     const code = node.code != null ? String(node.code) : undefined;
     const message = typeof node.message === "string" ? node.message.trim() : undefined;
     // 有些上游把整个错误 JSON 塞进 message 字符串：继续往里解一层。
@@ -576,6 +580,7 @@ class Ai00XAdapter {
           .filter((m) => m.id && !knownIds.has(m.id))
           .map((m) => {
             if (m.contextWindow) ADVERTISED_CONTEXT.set(m.id, m.contextWindow);
+            else ADVERTISED_CONTEXT.delete(m.id);
             return {
               provider: PROVIDER,
               id: m.id,
@@ -601,20 +606,18 @@ class Ai00XAdapter {
     const id = known ? known.id : normalized;
     const name = known ? known.name : String(normalized ?? "");
     // contextWindow = 引擎压缩预算的容量来源（缺失则压缩对该路由不生效）。
-    // 具体引用优先用网关目录通告过的容量；目录还没拉到时按远端 128k 兜底，
-    // 避免按 32k 保守值把「窗口」判小导致引擎拒绝切换。
-    const fallbackContext = id.startsWith("gguf-local:")
-      ? 16384
-      : id.startsWith("ai00s:")
-        ? 128000
-        : 32768;
+    const isLocal = id.startsWith("local-model:") || id.startsWith("gguf-local:");
+    if (isLocal && !ADVERTISED_CONTEXT.has(id)) await this.listModels();
+    const fallbackContext = isLocal
+      ? undefined
+      : id.startsWith("ai00s:") ? 128000 : 32768;
     const contextWindow = known?.contextWindow ?? ADVERTISED_CONTEXT.get(id) ?? fallbackContext;
     return {
       provider,
       id,
       name,
       inputModalities: ["text"],
-      context: { contextWindow },
+      ...(contextWindow ? { context: { contextWindow } } : {}),
     };
   }
 

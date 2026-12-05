@@ -69,6 +69,7 @@
       "switchCompaction": "切换模型失败：引擎压缩上下文时出错（{{detail}}）。建议新建会话后再切换。",
       "modelNotConfigured": "模型未配置：{{detail}}。请到「设置 → AI 模型」补上，或换一个模型。",
       "modelUnavailable": "当前引擎不支持这个模型，请换一个模型。",
+      "contextOverflow": "这次请求用了 {{tokens}} tokens，超过当前模型的 {{limit}} tokens 上限。请缩短输入或新建会话。",
       "engineUnavailable": "引擎暂时不可用（{{detail}}），会自动重连，稍后重试即可。",
       "authExpired": "登录已过期，请重新登录后再试。",
       "quota": "额度不足，请充值或换一个模型。",

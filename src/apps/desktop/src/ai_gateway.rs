@@ -284,11 +284,11 @@ async fn list_models(res: &mut Response) {
     // ai00-auto 不再广告（弹层去 auto）：主会话钉远端、编排 worker 内部
     // 使用该 id 走 SmartRouter，分流语义保留（存量会话/aux 兼容）。
     let mut data = vec![
-        json!({"id": MODEL_RWKV,   "object": "model", "name": "Ai00-X Local RWKV", "contextWindow": 16384, "owned_by": "ai00-x"}),
+        json!({"id": MODEL_RWKV,   "object": "model", "name": "Ai00-X Local RWKV", "contextWindow": 65536, "owned_by": "ai00-x"}),
         json!({"id": MODEL_REMOTE, "object": "model", "name": "AI00-API", "contextWindow": 128000, "owned_by": "ai00-x"}),
     ];
-    data.extend(crate::local_models::installed_models().into_iter().map(|(id, name)| {
-        json!({"id": id, "object": "model", "name": name, "contextWindow": 16384, "owned_by": "ai00-x"})
+    data.extend(crate::local_models::installed_models().into_iter().map(|(id, name, context_window)| {
+        json!({"id": id, "object": "model", "name": name, "contextWindow": context_window, "owned_by": "ai00-x"})
     }));
     if let Ok(service) = get_global_config_service() {
         if let Ok(config) = service
@@ -357,7 +357,11 @@ async fn list_models(res: &mut Response) {
                     continue;
                 }
                 // contextWindow 随目录下发——dsh 桥透传给引擎，压缩预算据此计算
-                let cw = m.context_window.filter(|v| *v > 0).unwrap_or(32768);
+                let cw = if let Some(path) = m.id.strip_prefix("gguf-local:") {
+                    crate::llama_server_manager::gguf_context_window(std::path::Path::new(path))
+                } else {
+                    Some(m.context_window.filter(|v| *v > 0).unwrap_or(32768))
+                };
                 data.push(json!({
                     "id": m.id,
                     "object": "model",
@@ -1888,10 +1892,18 @@ async fn forward_to_ai00_salvo(
                         tokio::time::sleep(std::time::Duration::from_millis(400)).await;
                         continue;
                     }
-                    res.status_code(StatusCode::BAD_GATEWAY);
-                    res.body(
-                        json!({"error": {"message": text, "status": status.as_u16()}}).to_string(),
-                    );
+                    if status == reqwest::StatusCode::BAD_REQUEST
+                        && model_ref.starts_with("gguf-local:")
+                        && text.contains("exceed_context_size_error")
+                    {
+                        res.status_code(StatusCode::BAD_REQUEST);
+                        res.body(text);
+                    } else {
+                        res.status_code(StatusCode::BAD_GATEWAY);
+                        res.body(
+                            json!({"error": {"message": text, "status": status.as_u16()}}).to_string(),
+                        );
+                    }
                     return;
                 }
                 let mut stream = r.bytes_stream();

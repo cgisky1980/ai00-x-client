@@ -38,6 +38,8 @@ struct ModelRelease {
     backend: Backend,
     version: u32,
     min_llama_build: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    context_window: Option<u32>,
     files: Vec<ModelFile>,
 }
 
@@ -226,11 +228,35 @@ pub async fn local_model_catalog(refresh: bool) -> Vec<CatalogEntry> {
         .collect()
 }
 
-pub fn installed_models() -> Vec<(String, String)> {
+pub fn installed_models() -> Vec<(String, String, Option<u32>)> {
+    let bundled = parse_catalog(BUNDLED.as_bytes()).expect("valid bundled model manifest");
     cached_catalog()
         .into_iter()
-        .filter(|release| installed(&release.id).is_some())
-        .map(|release| (format!("local-model:{}", release.id), release.name))
+        .filter_map(|release| {
+            let (installed_release, path) = installed(&release.id)?;
+            let context_window = match installed_release.backend {
+                Backend::Rwkv => installed_release.context_window.or_else(|| {
+                    // 旧安装记录按相同权重补齐，避免把新权重的容量套到旧文件。
+                    std::iter::once(&release)
+                        .chain(&bundled)
+                        .find(|entry| {
+                            entry.id == installed_release.id
+                                && entry.version == installed_release.version
+                                && entry.files[0].sha256 == installed_release.files[0].sha256
+                                && entry.context_window.is_some()
+                        })
+                        .and_then(|entry| entry.context_window)
+                }),
+                Backend::Gguf => crate::llama_server_manager::gguf_context_window(
+                    &path.join(&installed_release.files[0].name),
+                ),
+            };
+            Some((
+                format!("local-model:{}", release.id),
+                release.name,
+                context_window,
+            ))
+        })
         .collect()
 }
 
