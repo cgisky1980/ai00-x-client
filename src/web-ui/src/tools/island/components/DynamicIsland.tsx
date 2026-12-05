@@ -7,7 +7,8 @@ import { MusicActivity } from './activities/MusicActivity'
 import { RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
 import { useI18n } from '@/infrastructure/i18n'
 import { ToolsActivity } from './activities/ToolsActivity'
-import { AudioLines } from 'lucide-react'
+import { AudioLines, Volume2, VolumeX, Square } from 'lucide-react'
+import { useHorizontalScroll } from '../hooks/useHorizontalScroll'
 import { SoundIcon, soundIdFromPath } from '../../music-window/SoundIcon'
 import { SfxSection } from '../../music-window/SfxSection'
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI'
@@ -19,6 +20,11 @@ export const DynamicIsland: React.FC = () => {
   const radio = useRadioState()
   const hasOtherBgm = useAudioPlaybackStore((s) => s.channels.some((channel) => channel.kind === 'Bgm' && channel.state !== 'Stopped' && channel.duration_secs > 0))
   const channels = useAudioPlaybackStore((s) => s.channels)
+  const scroll = useHorizontalScroll()
+  const sfxVolume = useAudioPlaybackStore((s) => s.sfxVolume)
+  const setSfxVolume = useAudioPlaybackStore((s) => s.setSfxVolume)
+  const toggleSfxMute = useAudioPlaybackStore((s) => s.toggleSfxMute)
+  const stopAllSfx = useAudioPlaybackStore((s) => s.stopAllSfx)
   const playingSounds = channels.filter((channel) => channel.kind === 'Sfx' && channel.state === 'Playing')
   const state = useIslandStore((s) => s.state)
   const setState = useIslandStore((s) => s.setState)
@@ -174,11 +180,22 @@ export const DynamicIsland: React.FC = () => {
                   onClick={() => { hoverLockedRef.current = true; setSoundsOpen(!soundsOpen) }}>
                   <AudioLines size={20} aria-hidden="true" />
                 </button>
-                <div className="dynamic-island__playing-sounds">{playingSounds.map((channel) => (
+                <div className="dynamic-island__playing-sounds" ref={scroll.ref} onMouseDown={scroll.onMouseDown}
+                  onMouseMove={scroll.onMouseMove} onMouseUp={scroll.onMouseUp} onMouseLeave={scroll.onMouseLeave}
+                  onWheel={scroll.onWheel}>{playingSounds.map((channel) => (
                   <span key={channel.id} role="img" title={soundIdFromPath(channel.source_path)} aria-label={soundIdFromPath(channel.source_path)}>
                     <SoundIcon soundId={soundIdFromPath(channel.source_path)} size={20} />
                   </span>
                 ))}</div>
+                <div className="dynamic-island__sound-level">
+                  {playingSounds.length > 1 && <button type="button" onClick={stopAllSfx} aria-label={t('audio.list.stopAll')} title={t('audio.list.stopAll')}><Square size={14} /></button>}
+                  <button type="button" onClick={toggleSfxMute} aria-label={t(sfxVolume > 0 ? 'audio.nowPlaying.mute' : 'audio.nowPlaying.unmute')}>
+                    {sfxVolume > 0 ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                  </button>
+                  <input type="range" min={0} max={1} step={0.01} value={sfxVolume}
+                    aria-label={t('networkRadio.effects') + ' · ' + t('audio.list.volume')}
+                    onChange={(event) => void setSfxVolume(event.currentTarget.valueAsNumber)} />
+                </div>
 
               </div>}
             </div>

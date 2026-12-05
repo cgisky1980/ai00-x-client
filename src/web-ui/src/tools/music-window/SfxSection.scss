@@ -467,18 +467,22 @@
   flex: 1;
   min-height: 0;
   padding: var(--size-gap-4);
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  .sfx-popup { flex: 1; min-height: 0; }
   background: var(--color-bg-overlay);
   border-radius: var(--size-radius-lg);
   .island-sound-panel__header { display: flex; align-items: center; justify-content: space-between; }
   .island-sound-panel__header h2 { margin: 0; }
   .island-sound-panel__header button { border: 0; background: transparent; color: inherit; padding: var(--size-gap-2); }
-  .sfx-popup__categories { flex-wrap: wrap; padding-block: var(--size-gap-3); }
+  .sfx-popup__categories { flex: 0 0 var(--size-gap-12); box-sizing: border-box; align-items: center; padding-block: 0; }
   .sfx-popup__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--size-gap-2);
-    max-height: 18rem;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
   .sfx-popup__sound-row {

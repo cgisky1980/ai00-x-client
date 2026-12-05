@@ -1,7 +1,7 @@
 // SfxSection — 「乐」窗口音效分区（原 SfxPopup，去弹层壳：无 portal/拖拽/缩放/header）。
 // 音频引擎为远程模式（useAudioRemote）：SSOT 在 overlay，动作经命令桥驱动。
 import React from 'react'
-import { Volume2, VolumeX, Play, Pause } from 'lucide-react'
+import { Play, Pause } from 'lucide-react'
 import { useAudioPlayback } from '../vrm/hooks/useAudioPlayback'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
@@ -11,7 +11,6 @@ import './SfxSection.scss'
 export const SfxSection: React.FC = () => {
   const audio = useAudioPlayback()
   const { t } = useI18n('vrm')
-  const { sfxVolume, setSfxVolume, toggleSfxMute } = audio
 
   const visibleCategories = audio.categories
     .map(category => ({ ...category, sounds: category.sounds.filter(sound => sound.source === 'Builtin') }))
@@ -92,44 +91,6 @@ export const SfxSection: React.FC = () => {
         )}
       </div>
 
-      {/* ===== Footer: active chips + volume ===== */}
-      <div className="sfx-popup__footer">
-        {audio.sfxChannels.length > 0 ? (
-          <>
-            <div className="sfx-popup__active-header">
-              <span>
-                {t('audio.list.activeSfx', { defaultValue: '正在播放' })} ({audio.sfxChannels.length})
-              </span>
-              {audio.sfxChannels.length > 1 && <button
-                className="sfx-popup__stop-all"
-                onClick={(e) => { e.stopPropagation(); audio.stopAllSfx() }}
-              >
-                {t('audio.list.stopAll', { defaultValue: '全部停止' })}
-              </button>}
-            </div>
-          </>
-        ) : null}
-        <div className="sfx-popup__volume-row">
-          <button
-            className="sfx-popup__volume-toggle"
-            onClick={(e) => { e.stopPropagation(); toggleSfxMute() }}
-            title={sfxVolume > 0 ? t('audio.nowPlaying.mute') : t('audio.nowPlaying.unmute')}
-          >
-            {sfxVolume > 0 ? <Volume2 size={14} /> : <VolumeX size={14} />}
-          </button>
-          <input
-            type="range"
-            className="sfx-popup__volume-slider"
-            aria-label={t('networkRadio.effects') + ' · ' + t('audio.list.volume')}
-            min={0}
-            max={1}
-            step={0.01}
-            value={sfxVolume}
-            onChange={(e) => { e.stopPropagation(); setSfxVolume(parseFloat(e.target.value)) }}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      </div>
     </div>
   )
 }
