@@ -1,13 +1,11 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import {
-  AudioLines,
   Music,
   Pause,
   Play,
   SkipForward,
   Volume2,
   VolumeX,
-  Radio,
   Headphones,
   Repeat,
   Repeat1,
@@ -26,7 +24,6 @@ import {
   RefreshCw,
   Copy,
   HardDrive,
-  Square,
   Plus,
   MessageCircle,
 } from 'lucide-react'
@@ -39,20 +36,15 @@ import { shareService } from '../acestep/services/ShareService'
 import { useShareCover } from '../acestep/hooks/useShareCover'
 import { useBgmPlayerStore } from '../island/store/bgmPlayer'
 import { useShareStore } from '../acestep/store/shareStore'
-import { parseEnhancedLrc, findCurrentLineIndex } from '../acestep/utils/lrcParser'
-import { extractDominantColor } from '@/app/member-chat/community/colorExtract'
 import { useP2pStore } from '../acestep/store/p2pStore'
 import { useProfileStore, parseSongTags } from '../acestep/store/profileStore'
 import { useRecommendStore } from '../acestep/store/recommendStore'
-import { useMusicSourceStore } from '../music-source/musicSourceStore'
 import { useFavoritesStore } from '../music-source/favoritesStore'
 import { subscribeWindowMessage, publishWindowMessage } from '@/infrastructure/windows/windowBus'
 import { songKey, sourceDisplayName, formatDuration } from '../music-source/types'
 import type { OnlineSong } from '../music-source/types'
 import type { PlaylistItem } from '../acestep/store/playerStore'
 import { usePlayerRemoteStore, ensurePlayerRemoteInit } from './usePlayerRemoteStore'
-import { useMusicSourceRadioRemote, ensureMusicSourceRadioRemoteInit } from './useMusicSourceRadioRemote'
-import { SpectrumRing, useRhythmDriver } from './LyricParticles'
 import { confirmDanger } from '../../component-library'
 import { ArchiveShareDialog } from '../acestep/components/ArchiveShareDialog'
 import { SongMetaEditDialog } from '../acestep/components/SongMetaEditDialog'
@@ -61,13 +53,13 @@ import type { SongEntry } from '../acestep/types'
 import type { SharedSongListItem, ShareMeta } from '../acestep/services/ShareService'
 import type { P2pProgress } from '../acestep/services/P2PClient'
 import './MusicWindowPage.scss'
+import { NetworkRadio } from './NetworkRadio'
 import { SfxSection } from './SfxSection'
 
 // 挂载音频命令桥监听（幂等单例）：快照 + 命令通道在本模块加载时即就绪
 ensureAudioRemoteInit()
 // 播放权威/电台会话镜像（权威常驻 overlay，本窗只收快照+发命令）
 ensurePlayerRemoteInit()
-ensureMusicSourceRadioRemoteInit()
 
 // ---- AceStep bridge types (mirrored from PlayerBridge.ts) ----
 interface AceStepPlayerState {
@@ -97,9 +89,7 @@ interface AceStepPlayerState {
 }
 
 const EVENT_PLAYER_STATE = 'acestep://player-state'
-const EVENT_LYRICS_STATE = 'acestep://lyrics-state'
 /** 歌词时间补偿（秒）：解码位置 → 实际听感位置的输出链路延迟，与桌面歌词浮窗一致 */
-const LYRICS_OFFSET_S = 2.5
 const EVENT_PLAYER_COMMAND = 'acestep://player-command'
 
 type PlayMode = AceStepPlayerState['playMode']
@@ -352,12 +342,8 @@ export const MusicWindowPage: React.FC = () => {
   const acestepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // ---- 电台歌词：电台舞台下方的滚动歌词区（消费 lyrics-state 事件的 lrcText）----
-  const [radioLrcText, setRadioLrcText] = useState<string | null>(null)
-  const radioLyricsRef = useRef<HTMLDivElement | null>(null)
 
   // ---- 歌词特效已固化（黛青 + 呼吸 + 模糊聚焦 + 星尘粒子），不再提供选择 ----
-  const radioAtmoRef = useRef<HTMLDivElement | null>(null)
-  const radioPulseRef = useRef<HTMLDivElement | null>(null)
 
   // ---- AceStep local song list ----
   const [acestepSongs, setAcestepSongs] = useState<SongEntry[]>([])
@@ -381,8 +367,6 @@ export const MusicWindowPage: React.FC = () => {
   const prevVolumeRef = useRef(0.8)
 
   // ---- 在线音源（musicdl sidecar）----
-  const msPhase = useMusicSourceStore((s) => s.phase)
-  const msEnsureReady = useMusicSourceStore((s) => s.ensureReady)
   const [loadingOnlineId, setLoadingOnlineId] = useState<string | null>(null)
 
   // ---- 播放列表（队列）面板：播放权威常驻 overlay，这里用遥控镜像 ----
@@ -397,55 +381,6 @@ export const MusicWindowPage: React.FC = () => {
   // ---- 歌曲讨论（迁移 030：评论统一到社区帖）----
   const [discussing, setDiscussing] = useState<{ shareId: string; title: string } | null>(null)
 
-  // ---- 歌曲电台会话：权威在常驻 overlay，镜像 + 遥控 ----
-  const msRadioActive = useMusicSourceRadioRemote((s) => s.radioActive)
-  const msRadioCurrent = useMusicSourceRadioRemote((s) => s.radioCurrent)
-  const msRadioCurrentSong = useMusicSourceRadioRemote((s) => s.radioCurrentSong)
-  const radioStart = useMusicSourceRadioRemote((s) => s.start)
-  const radioStop = useMusicSourceRadioRemote((s) => s.stop)
-  const radioSkip = useMusicSourceRadioRemote((s) => s.skip)
-  const radioError = useMusicSourceRadioRemote((s) => s.error)
-  const radioClearError = useMusicSourceRadioRemote((s) => s.clearError)
-
-  // ---- 电台封面主色：频谱环光柱 + 辉光取色 ----
-  // 复用造物集的封面主色提取（fetch → blob → bitmap → 32×32 饱和度加权主色，自带缓存）。
-  // 跨域受限（无 CORS 头）/加载失败返回 null → 环回退主题黛青；取色是增强层，不阻塞播放。
-  const radioCoverUrl = msRadioCurrent?.coverUrl ?? null
-  const [radioCoverColor, setRadioCoverColor] = useState<string | null>(null)
-  useEffect(() => {
-    if (!radioCoverUrl) {
-      setRadioCoverColor(null)
-      return
-    }
-    let alive = true
-    void extractDominantColor(radioCoverUrl).then((c) => {
-      if (alive) setRadioCoverColor(c)
-    })
-    return () => {
-      alive = false
-    }
-  }, [radioCoverUrl])
-
-  // ---- 电台歌词解析 + 当前行（仅电台激活时参与渲染）----
-  const radioParsed = useMemo(
-    () => (msRadioActive && radioLrcText?.trim() ? parseEnhancedLrc(radioLrcText) : null),
-    [msRadioActive, radioLrcText],
-  )
-  const radioLyricTime = Math.max(0, (acestepState?.currentTime ?? 0) - LYRICS_OFFSET_S)
-  const radioLyricIndex = radioParsed
-    ? findCurrentLineIndex(radioParsed.lines, radioLyricTime)
-    : -1
-
-  // 当前行滚动居中：手动算偏移只滚歌词面板自身。禁用 scrollIntoView——
-  // 它会连带滚动所有可滚动祖先（__content），把整个弹窗一起滚走
-  useEffect(() => {
-    const container = radioLyricsRef.current
-    if (!container || radioLyricIndex < 0) return
-    const el = container.querySelector<HTMLElement>(`[data-line-idx="${radioLyricIndex}"]`)
-    if (!el) return
-    const target = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2
-    container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
-  }, [radioLyricIndex, radioParsed])
 
   // ---- 在线歌曲收藏 ----
   const favorites = useFavoritesStore((s) => s.favorites)
@@ -573,21 +508,8 @@ export const MusicWindowPage: React.FC = () => {
   }, [])
 
   // ---- Subscribe to AceStep lyrics state（歌词文本，电台歌词区消费）----
-  useEffect(() => {
-    const unlisten = listen<{ lrcText: string | null }>(EVENT_LYRICS_STATE, (event) => {
-      setRadioLrcText(event.payload.lrcText)
-    })
-    return () => {
-      unlisten.then((fn) => fn())
-    }
-  }, [])
 
-  // ---- musicdl：切到在线音源 section 时确保 sidecar 就绪（幂等）----
-  useEffect(() => {
-    if (activeSection === 'online') {
-      void useMusicSourceStore.getState().ensureReady().catch(() => {})
-    }
-  }, [activeSection])
+
 
   // ---- Clear loading state when online song starts playing ----
   useEffect(() => {
@@ -603,7 +525,6 @@ export const MusicWindowPage: React.FC = () => {
   const vrmIsPlaying = radioActive && bgmChannel?.state === 'Playing'
   const acestepIsPlaying = acestepState?.isPlaying ?? false
   // 低音驱动：电台氛围层呼吸 + 歌词当前行 --pulse 脉冲（直写 style，不经 re-render）
-  useRhythmDriver(msRadioActive && acestepIsPlaying, radioAtmoRef, radioPulseRef)
 
   // ---- Sync BgmPlayer.activeSource with AceStep state ----
   useEffect(() => {
@@ -744,9 +665,7 @@ export const MusicWindowPage: React.FC = () => {
   const currentQueueItem = activeSource === 'acestep' && queueIndex >= 0 ? queuePlaylist[queueIndex] : null
   const footerCover: string | null =
     activeSource === 'acestep'
-      ? (msRadioActive && msRadioCurrent?.coverUrl
-          ? msRadioCurrent.coverUrl
-          : currentQueueItem
+      ? (currentQueueItem
             ? currentQueueItem.kind === 'local'
               ? (coverPaths[currentQueueItem.entry.path] ? convertFileSrc(coverPaths[currentQueueItem.entry.path]!) : null)
               : currentQueueItem.kind === 'online'
@@ -906,55 +825,7 @@ export const MusicWindowPage: React.FC = () => {
     [sendAceStepCommand, acestepState?.source, acestepState?.isPlaying, acestepState?.currentOnlineId],
   )
 
-  // ---- musicdl 电台：启动 / 下一首 / 停止（遥控命令，权威在常驻 overlay）----
-  const radioStartingRef = useRef(false)
-  const handleRadioToggle = useCallback(
-    async () => {
-      if (msRadioActive) {
-        // 权威端 stop：复位电台会话并暂停当前歌（状态与听觉一致）
-        radioStop()
-        return
-      }
-      if (radioStartingRef.current) return
-      radioStartingRef.current = true
-      try {
-        await useBgmPlayerStore.getState().requestActive('acestep')
-        radioStart()
-      } finally {
-        radioStartingRef.current = false
-      }
-    },
-    [msRadioActive, radioStop, radioStart],
-  )
 
-  const handleRadioSkip = useCallback(
-    async () => {
-      radioSkip()
-    },
-    [radioSkip],
-  )
-
-  // 电台遥控错误反馈（启动失败 / 池尽 radio-end）
-  useEffect(() => {
-    if (!radioError) return
-    if (radioError === 'radio-end') {
-      setToastMsg(t('audio.island.music.online.radioEnd', { defaultValue: '电台已停止（暂无可播曲目）' }))
-    } else {
-      setToastMsg(t('audio.island.music.online.radioError', {
-        defaultValue: '电台启动失败：{{msg}}',
-        msg: radioError,
-      }))
-    }
-    radioClearError()
-  }, [radioError, radioClearError, t])
-
-  // ---- 电台播放中强制收起播放列表面板（电台不用列表） ----
-  useEffect(() => {
-    if (queueOpen && msRadioActive && acestepState?.source === 'online') {
-      setQueueOpen(false)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [msRadioActive, acestepState?.source])
 
   // ---- musicdl：加入播放列表（不切换播放）----
   const handleAddToQueue = useCallback(
@@ -1151,7 +1022,6 @@ export const MusicWindowPage: React.FC = () => {
       : null
   const currentOnlineFavSong =
     currentOnlineSong
-    ?? (msRadioActive ? msRadioCurrentSong : null)
     ?? (acestepState?.currentOnlineId
         ? favorites.find((s) => songKey(s) === acestepState.currentOnlineId) ?? null
         : null)
@@ -1184,11 +1054,6 @@ export const MusicWindowPage: React.FC = () => {
   }
 
   const handleFooterNext = () => {
-    // 歌曲电台播放中：下一首与电台统一（电台逐首推送，不走播放列表）
-    if (msRadioActive && acestepState?.source === 'online') {
-      void handleRadioSkip()
-      return
-    }
     if (activeSource === 'acestep') handleAceStepNext()
     else audio.skipToNext()
   }
@@ -1218,58 +1083,25 @@ export const MusicWindowPage: React.FC = () => {
         <div className="music-popup__body">
           {/* ---- Left sidebar: navigation menu ---- */}
           {/* 分组：歌曲电台、收藏、音效 */}
-          <nav className="music-popup__nav">
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'online' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('online') }}
-              onMouseDown={(e) => e.stopPropagation()}
-              title={t('audio.island.music.online.nav', { defaultValue: '歌曲电台（全球榜单随机播放）' })}
-            >
-              <Globe size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('audio.island.music.online.nav', { defaultValue: '歌曲电台' })}
-              </span>
-              {msRadioActive && (
-                <span className="music-popup__nav-indicator" />
-              )}
-            </button>
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'favorites' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('favorites') }}
-              onMouseDown={(e) => e.stopPropagation()}
-              title={t('audio.island.music.favSection.title', { defaultValue: '收藏' })}
-            >
-              <Heart size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('audio.island.music.favSection.title', { defaultValue: '收藏' })}
-              </span>
-              <span className="music-popup__nav-count">{favorites.length}</span>
-            </button>
-            <div className="music-popup__nav-divider" role="separator" />
-            <button
-              type="button"
-              className={`music-popup__nav-item${activeSection === 'sfx' ? ' is-active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveSection('sfx') }}
-              onMouseDown={(e) => e.stopPropagation()}
-              title={t('audio.island.collapse', { defaultValue: '音效库' })}
-            >
-              <AudioLines size={14} className="music-popup__nav-icon" />
-              <span className="music-popup__nav-label">
-                {t('island.activity.sfx', { defaultValue: '音效' })}
-              </span>
-              {audio.sfxChannels.length > 0 && (
-                <span className="music-popup__nav-indicator" />
-              )}
-            </button>
+          <nav className="music-popup__nav" aria-label={t('networkRadio.title')}>
+            {([
+              ['online', t('networkRadio.nav')],
+              ['sfx', t('networkRadio.effects')],
+              ['local', t('acestep.library', { defaultValue: '本地音乐' })],
+              ['favorites', t('audio.island.music.favSection.title')],
+            ] as const).map(([section, label]) => (
+              <button key={section} type="button"
+                className={`music-popup__nav-item${activeSection === section ? ' is-active' : ''}`}
+                aria-current={activeSection === section ? 'page' : undefined}
+                onClick={() => setActiveSection(section)}>{label}</button>
+            ))}
           </nav>
 
           {/* ---- Right content: section body ---- */}
           <div className="music-popup__content">
 
           {/* ---- 本地作品组 ---- */}
-          {MUSIC_SHARING_ENABLED && activeSection === 'local' && (
+          {activeSection === 'local' && (
           <section className="music-popup__section">
             <h3 className="music-popup__section-title">
               <Music size={12} />
@@ -1491,178 +1323,7 @@ export const MusicWindowPage: React.FC = () => {
           )}
 
           {/* ---- 在线音源组（musicdl sidecar）---- */}
-          {activeSection === 'online' && (
-          <section className={`music-popup__section music-popup__section--online${msRadioActive ? ' is-radio-live' : ''}`}>
-            {/* AMLL 式封面氛围层：铺满整个电台分区（外扩盖住内容区留白），随低音呼吸 */}
-            {msRadioActive && (
-              <div className="music-popup__online-radio-atmo" aria-hidden="true">
-                <div ref={radioAtmoRef} className="music-popup__online-radio-atmo-inner">
-                  {msRadioCurrent?.coverUrl ? (
-                    <div
-                      key={msRadioCurrent.coverUrl}
-                      className="music-popup__online-radio-atmo-img"
-                      style={{ backgroundImage: `url("${msRadioCurrent.coverUrl}")` }}
-                    />
-                  ) : (
-                    <div
-                      className="music-popup__online-radio-atmo-fallback"
-                      style={{ '--atmo-hue': footerHue } as React.CSSProperties}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-            <h3 className="music-popup__section-title">
-              <Globe size={12} />
-              <span>{t('audio.island.music.online.title', { defaultValue: '在线音源' })}</span>
-            </h3>
-            {msPhase?.phase === 'installing' && (
-              <div className="music-popup__online-degraded" role="status">
-                <Loader2 size={12} className="is-spinning" style={{ marginRight: 6, flexShrink: 0 }} />
-                {t('audio.island.music.online.installing', { defaultValue: '首次使用正在安装音乐源环境（Python + musicdl，一次性，需数分钟）...' })}
-              </div>
-            )}
-            {msPhase?.phase === 'failed' && (
-              <div className="music-popup__online-degraded" role="status">
-                {t('audio.island.music.online.pluginError', { defaultValue: '音乐源服务启动失败' })}
-                {' · '}
-                {msPhase.error}
-                {' · '}
-                <button
-                  type="button"
-                  className="music-popup__online-retry"
-                  onClick={(e) => { e.stopPropagation(); void msEnsureReady() }}
-                >
-                  {t('audio.island.music.online.retry', { defaultValue: '重试' })}
-                </button>
-              </div>
-            )}
-            {/* ---- 电台视图：左侧唱片+信息+控制 / 右侧全高歌词 ---- */}
-            <div className={`music-popup__community-list music-popup__online-list${msRadioActive ? ' is-radio-live' : ''}`}>
-                {msRadioActive ? (
-                  <div className="music-popup__online-radio-stage">
-                    <div className="music-popup__online-radio-side">
-                      {/* 唱片：圆形封面播放时旋转（黑胶样式）；外圈环形频谱随音乐跳动 */}
-                      <span
-                        className="music-popup__online-radio-vinyl-wrap"
-                        // 辉光色随封面主色；取色失败/null 时不注入该变量，
-                        // CSS 的 var(..., 主题黛青) 兜底才会生效（空字符串会使声明失效）
-                        style={
-                          radioCoverColor
-                            ? ({ '--ring-glow': radioCoverColor } as React.CSSProperties)
-                            : undefined
-                        }
-                      >
-                        <span
-                          className={`music-popup__online-radio-vinyl${acestepIsPlaying ? ' is-playing' : ''}`}
-                        >
-                          {msRadioCurrent?.coverUrl ? (
-                            <img src={msRadioCurrent.coverUrl} alt="" loading="lazy" />
-                          ) : (
-                            <Radio size={44} />
-                          )}
-                          <span className="music-popup__online-radio-vinyl-hole" aria-hidden="true" />
-                        </span>
-                        <SpectrumRing
-                          active={acestepIsPlaying}
-                          color={radioCoverColor}
-                          className="music-popup__online-radio-vinyl-ring"
-                        />
-                      </span>
-                      <span className="music-popup__online-radio-title" title={msRadioCurrent?.name || ''}>
-                        {msRadioCurrent?.name || t('audio.island.music.online.radioLoading', { defaultValue: '正在选曲...' })}
-                      </span>
-                      <span className="music-popup__online-radio-artist" title={msRadioCurrent?.singers || ''}>
-                        {msRadioCurrent?.singers || ''}
-                      </span>
-                      <div className="music-popup__online-radio-controls">
-                        {msRadioCurrentSong && (
-                          <button
-                            type="button"
-                            className={`music-popup__online-radio-fav${favorites.some((f) => songKey(f) === songKey(msRadioCurrentSong)) ? ' is-favored' : ''}`}
-                            onClick={(e) => { e.stopPropagation(); handleToggleFavorite(msRadioCurrentSong) }}
-                            onMouseDown={(e) => e.stopPropagation()}
-                            title={t('audio.island.music.online.favorite', { defaultValue: '收藏' })}
-                          >
-                            <Heart size={18} fill={favorites.some((f) => songKey(f) === songKey(msRadioCurrentSong)) ? 'currentColor' : 'none'} />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="music-popup__online-radio-btn"
-                          onClick={(e) => { e.stopPropagation(); sendAceStepCommand('togglePlay') }}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          title={acestepIsPlaying
-                            ? t('acestep.pause', { defaultValue: '暂停' })
-                            : t('acestep.play', { defaultValue: '播放' })}
-                        >
-                          {acestepIsPlaying ? <Pause size={20} /> : <Play size={20} />}
-                        </button>
-                        <button
-                          type="button"
-                          className="music-popup__online-radio-btn"
-                          onClick={(e) => { e.stopPropagation(); void handleRadioSkip() }}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          title={t('audio.island.music.online.radioSkip', { defaultValue: '下一首' })}
-                        >
-                          <SkipForward size={20} />
-                        </button>
-                        <button
-                          type="button"
-                          className="music-popup__online-radio-btn music-popup__online-radio-btn--stop"
-                          onClick={(e) => { e.stopPropagation(); void handleRadioToggle() }}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          title={t('audio.island.music.online.radioStop', { defaultValue: '停止电台' })}
-                        >
-                          <Square size={16} />
-                        </button>
-                      </div>
-                    </div>
-                    {/* 歌词区：右侧定高面板，当前行黛青高亮自动居中；无歌词显示占位 */}
-                    <div
-                      className="music-popup__online-radio-lyrics-wrap"
-                      ref={radioPulseRef}
-                    >
-                      <div
-                        className="music-popup__online-radio-lyrics"
-                        ref={radioLyricsRef}
-                      >
-                        {radioParsed && radioParsed.lines.length > 0 ? (
-                          radioParsed.lines.map((line, i) => (
-                            <div
-                              key={i === radioLyricIndex ? `c-${i}` : `l-${i}`}
-                              data-line-idx={i}
-                              className={`music-popup__online-radio-lyric-line${i === radioLyricIndex ? ' is-current' : ''}`}
-                            >
-                              {line.rawText}
-                            </div>
-                          ))
-                        ) : (
-                          <div className="music-popup__online-radio-lyric-line is-empty">
-                            {t('audio.island.music.online.radioNoLyrics', { defaultValue: '暂无歌词' })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="music-popup__online-radio-start">
-                    <button
-                      type="button"
-                      className="music-popup__online-radio-start-btn"
-                      onClick={(e) => { e.stopPropagation(); void handleRadioToggle() }}
-                      onMouseDown={(e) => e.stopPropagation()}
-                    >
-                      <Radio size={30} />
-                      <span>{t('audio.island.music.online.radioStart', { defaultValue: '启动全球电台' })}</span>
-                    </button>
-                  </div>
-                )}
-            </div>
-          </section>
-          )}
-
-          {/* ---- 统一收藏组：在线音乐收藏 + 社区音乐喜欢 ---- */}
+          {activeSection === 'online' && <NetworkRadio />}
           {activeSection === 'favorites' && (
           <section className="music-popup__section">
             <h3 className="music-popup__section-title">
@@ -2110,7 +1771,7 @@ export const MusicWindowPage: React.FC = () => {
           {/* 右：播放模式/音量/歌词/队列/P2P */}
           <div className="music-popup__footer-right">
             {/* 播放模式按钮：歌曲电台播放中隐藏（电台不使用列表模式） */}
-            {activeSource === 'acestep' && !(msRadioActive && acestepState?.source === 'online') && (
+            {activeSource === 'acestep' && (
               <button
                 className="music-popup__footer-btn"
                 onClick={(e) => { e.stopPropagation(); handleAceStepTogglePlayMode() }}
@@ -2153,7 +1814,7 @@ export const MusicWindowPage: React.FC = () => {
             )}
             {/* 播放列表（队列）面板开关：badge 显示队列长度。
                 歌曲电台播放中隐藏——电台逐首推送不使用列表 */}
-            {activeSource === 'acestep' && !(msRadioActive && acestepState?.source === 'online') && (
+            {activeSource === 'acestep' && (
               <button
                 className={`music-popup__footer-btn music-popup__footer-btn--queue${queueOpen ? ' is-active' : ''}`}
                 onClick={(e) => { e.stopPropagation(); setQueueOpen((v) => !v) }}

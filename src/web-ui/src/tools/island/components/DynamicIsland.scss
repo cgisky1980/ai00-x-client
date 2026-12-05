@@ -77,13 +77,13 @@
   // 多出的 18px 由 flex:1 的音乐行吸收，sfx/tools 行高度不变。
   // radius.lg per 视觉规范 4.2-4：compact 胶囊是唯一 pill 例外，展开态走 lg。
   &--expanded {
-    width: 400px;
-    height: 206px;
+    width: min(400px, calc(100vw - var(--size-gap-4)));
+    height: 148px;
     border-radius: var(--size-radius-lg);
   }
 
   // === Playing highlight: inner glow + breathing animation ===
-  &--playing {
+  &--compact#{&}--playing {
     animation: islandBreathe 2.4s ease-in-out infinite;
     box-shadow:0 4px 24px var(--color-overlay),
       0 0 24px color-mix(in oklch, var(--color-primary) 20%, transparent),
@@ -176,11 +176,25 @@
   }
 
   &--sfx {
-    flex: 0 0 40px;
+    flex: 0 0 var(--size-gap-10);
   }
 
   &--tools {
-    flex: 0 0 52px;
+    flex: 0 0 var(--size-gap-7);
+  }
+}
+
+.dynamic-island__shortcuts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  button {
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 0;
+    font: inherit;
+    &:hover { color: var(--island-accent); }
   }
 }
 

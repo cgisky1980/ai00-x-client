@@ -4,13 +4,18 @@ import { emit } from '@tauri-apps/api/event'
 import { useIslandStore } from '../store/islandStore'
 import { useAudioPlaybackStore } from '../../vrm/store/audioPlaybackStore'
 import { MusicActivity } from './activities/MusicActivity'
-import { SfxActivity } from './activities/SfxActivity'
+import { RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
+import { useI18n } from '@/infrastructure/i18n'
 import { ToolsActivity } from './activities/ToolsActivity'
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI'
 import { refreshRegions } from '../../../infrastructure/overlay'
 import './DynamicIsland.scss'
 
 export const DynamicIsland: React.FC = () => {
+  const { t } = useI18n('vrm')
+  const radio = useRadioState()
+  const hasOtherBgm = useAudioPlaybackStore((s) => s.channels.some((channel) => channel.kind === 'Bgm' && channel.state !== 'Stopped' && channel.duration_secs > 0))
+  const soundCount = useAudioPlaybackStore((s) => s.channels.filter((channel) => channel.kind === 'Sfx' && channel.state === 'Playing').length)
   const state = useIslandStore((s) => s.state)
   const setState = useIslandStore((s) => s.setState)
   const setOverlayExpanded = useAudioPlaybackStore(
@@ -123,7 +128,9 @@ export const DynamicIsland: React.FC = () => {
 
   const openMusicWindow = useCallback(() => {
     openWindowAndReleaseLock()
-    WindowAPI.open('music').catch((e) =>
+    WindowAPI.open('music')
+      .then(() => new Promise((resolve) => setTimeout(resolve, 800)))
+      .then(() => emit('music://navigate', { section: 'online' })).catch((e) =>
       console.error('[DynamicIsland] open music window failed:', e),
     )
   }, [openWindowAndReleaseLock])
@@ -157,10 +164,13 @@ export const DynamicIsland: React.FC = () => {
         <div className="dynamic-island__content">
           <div className="dynamic-island__rows">
             <div className="dynamic-island__row dynamic-island__row--music">
-              <MusicActivity onOpenWindow={openMusicWindow} />
+              {state === 'compact' || (hasOtherBgm && radio.status === 'idle') ? <MusicActivity onOpenWindow={openMusicWindow} /> : <RadioIslandRow onOpen={openMusicWindow} />}
             </div>
             <div className="dynamic-island__row dynamic-island__row--sfx">
-              <SfxActivity onOpenWindow={openSfxWindow} />
+              {state === 'expanded' && <div className="dynamic-island__shortcuts" onClick={(event) => event.stopPropagation()}>
+                <button type="button" onClick={openMusicWindow}>{t('networkRadio.directory')} ↗</button>
+                <button type="button" onClick={openSfxWindow}>{t('networkRadio.effects')}{soundCount > 0 ? ` · ${soundCount}` : ''} ›</button>
+              </div>}
             </div>
             <div className="dynamic-island__row dynamic-island__row--tools">
               <ToolsActivity />

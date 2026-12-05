@@ -307,7 +307,7 @@ pub fn resample_audio(samples: &[f32], from_sr: u32, to_sr: u32, channels: u16) 
 }
 
 /// Fallback linear resampler for interleaved audio
-fn linear_resample_interleaved(
+pub(super) fn linear_resample_interleaved(
     samples: &[f32],
     from_sr: u32,
     to_sr: u32,

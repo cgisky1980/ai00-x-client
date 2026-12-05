@@ -1,4 +1,12 @@
 {
+  "networkRadio": {
+    "title": "Global Radio", "featured": "Featured stations", "saved": "Saved stations",
+    "directory": "Global directory", "name": "Station name", "country": "Country", "genre": "Genre",
+    "search": "Find stations", "save": "Save station", "play": "Listen", "pause": "Pause", "retry": "Retry",
+    "idle": "Featured radio · Lo-Fi", "connecting": "Connecting", "live": "Live · Internet radio",
+    "paused": "Paused", "error": "Connection failed", "empty": "No matching stations",
+    "directoryError": "The station directory is temporarily unavailable", "volume": "Radio volume", "nav": "Radio", "effects": "Ambient sounds"
+  },
   "chatWindow": {
     "thinking": "Thinking...",
     "startConversation": "Start a conversation...",

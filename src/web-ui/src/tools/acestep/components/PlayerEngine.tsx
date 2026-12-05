@@ -16,7 +16,6 @@
 import React, { useEffect, useRef } from 'react';
 import { audioPlaybackApi } from '../../vrm/lib/audioPlaybackApi';
 import { usePlayerStore } from '../store/playerStore';
-import { useMusicSourceStore } from '../../music-source/musicSourceStore';
 import type { ChannelInfo } from '../../vrm/lib/audioPlaybackApi';
 
 const POLL_INTERVAL_MS = 100; // 10fps position polling
@@ -47,7 +46,14 @@ export const PlayerEngine: React.FC = () => {
         const channels = await audioPlaybackApi.audioListChannels();
         if (!alive) return;
         const ch = channels.find((c: ChannelInfo) => c.id === channelId);
-        if (!ch) return;
+        if (!ch) {
+          const player = usePlayerStore.getState();
+          if (player.channelId === channelId && player.isPlaying && channels.some((channel) => channel.kind === 'Bgm' && channel.id !== channelId)) {
+            wasPlayingRef.current = false;
+            usePlayerStore.setState({ isPlaying: false, playbackState: 'paused', channelId: null });
+          }
+          return;
+        }
 
         // Update position and duration.
         // `position_secs` is the decoder position; the audible position lags
@@ -66,16 +72,7 @@ export const PlayerEngine: React.FC = () => {
           // Mark the song as ended in the state machine.
           // If playNext loads a new song, it will override this to 'playing'.
           setEnded();
-          // 歌曲电台自动连播：必须在常驻层推进（本组件随 App 根常驻）。
-          // 不能挂在 MusicPopup——弹窗关闭即卸载，ended 就无人响应，
-          // 电台会停在当前曲（2026-09-05 实录 bug）。
-          const ms = useMusicSourceStore.getState();
-          const ps = usePlayerStore.getState();
-          if (ms.radioActive && ps.currentOnlineId) {
-            void ms.radioNext().then(async (song) => {
-              if (song) await usePlayerStore.getState().playOnline(song);
-            });
-          } else if (playlist.length > 0) {
+          if (playlist.length > 0) {
             void playNext(true);
           }
         }

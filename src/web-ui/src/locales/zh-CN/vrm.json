@@ -1,4 +1,12 @@
 {
+  "networkRadio": {
+    "title": "全球电台", "featured": "精选电台", "saved": "收藏的电台",
+    "directory": "全球目录", "name": "台名", "country": "国家", "genre": "风格",
+    "search": "查找电台", "save": "收藏电台", "play": "收听", "pause": "暂停", "retry": "重试",
+    "idle": "精选电台 · Lo-Fi", "connecting": "连接中", "live": "直播中 · 网络电台",
+    "paused": "已暂停", "error": "连接失败", "empty": "没有匹配的电台",
+    "directoryError": "暂时无法加载电台目录", "volume": "电台音量", "nav": "电台", "effects": "环境音效"
+  },
   "chatWindow": {
     "thinking": "思考中...",
     "startConversation": "开始对话吧...",

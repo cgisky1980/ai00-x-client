@@ -13,7 +13,6 @@
 import React, { useEffect, useState } from 'react';
 import { PlayerEngine } from './PlayerEngine';
 import { startPlayerBridge } from '../services/PlayerBridge';
-import { startMusicSourceRadioBridge } from '../../music-source/musicSourceRadioBridge';
 
 export const AceStepPlaybackHost: React.FC = () => {
   const [isOverlay, setIsOverlay] = useState(false);
@@ -21,14 +20,12 @@ export const AceStepPlaybackHost: React.FC = () => {
   useEffect(() => {
     let alive = true;
     let stopBridge: (() => void) | null = null;
-    let stopRadioBridge: (() => void) | null = null;
     (async () => {
       try {
         const { getCurrentWindow } = await import('@tauri-apps/api/window');
         if (!alive) return;
         // 只在常驻 overlay 窗口挂载（App.tsx 同页还会跑在主窗口，必须门控）
         if (getCurrentWindow().label !== 'overlay') return;
-        stopRadioBridge = startMusicSourceRadioBridge();
         stopBridge = startPlayerBridge();
         setIsOverlay(true);
       } catch {
@@ -38,7 +35,6 @@ export const AceStepPlaybackHost: React.FC = () => {
     return () => {
       alive = false;
       stopBridge?.();
-      stopRadioBridge?.();
     };
   }, []);
 

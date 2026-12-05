@@ -7,7 +7,8 @@ use super::channel::ChannelInfo;
 use super::mixer::AudioMixer;
 use super::sound_library::{SoundCategory, SoundEntry, SoundLibrary};
 
-static AUDIO_MIXER: Lazy<Arc<Mutex<Option<AudioMixer>>>> = Lazy::new(|| Arc::new(Mutex::new(None)));
+pub(super) static AUDIO_MIXER: Lazy<Arc<Mutex<Option<AudioMixer>>>> =
+    Lazy::new(|| Arc::new(Mutex::new(None)));
 static SOUND_LIBRARY: Lazy<Arc<Mutex<Option<SoundLibrary>>>> =
     Lazy::new(|| Arc::new(Mutex::new(None)));
 
@@ -27,6 +28,9 @@ pub fn init_audio_mixer() -> Result<(), String> {
     let mut guard = AUDIO_MIXER
         .lock()
         .map_err(|e| format!("Failed to lock AUDIO_MIXER: {}", e))?;
+    if guard.is_some() {
+        return Ok(());
+    }
     let mixer = AudioMixer::new().map_err(|e| format!("Failed to init AudioMixer: {}", e))?;
     *guard = Some(mixer);
     log::info!("AudioMixer initialized via command");

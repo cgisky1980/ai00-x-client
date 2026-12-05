@@ -81,6 +81,7 @@
 
   // ===== Body — left nav + right content =====
   &__body {
+    flex-direction: column;
     flex: 1;
     display: flex;
     flex-direction: row;
@@ -88,120 +89,33 @@
     overflow: hidden;
   }
 
-  // ---- Left sidebar ----
   &__nav {
-    flex-shrink: 0;
-    width: 132px;
-    padding: var(--size-gap-2) var(--size-gap-1-5);
     display: flex;
-    flex-direction: column;
-    gap: var(--size-gap-0-5);
-    // 沉一档的导航槽（与策窗 nav 同配方：sunken 深于内容面）
-    background-color: var(--color-bg-sunken);
-    border-right: var(--style-stroke-width, 1px) solid var(--element-bg-subtle);
-    overflow-y: auto;
-
-    &::-webkit-scrollbar {
-      width: 3px;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: var(--element-bg-medium);
-      border-radius: 2px;
-    }
+    flex: none;
+    align-items: stretch;
+    gap: var(--size-gap-6);
+    padding-inline: var(--size-gap-8);
+    min-height: var(--size-gap-12);
+    border-bottom: var(--style-stroke-width) solid var(--border-subtle);
   }
 
   &__nav-item {
-    display: flex;
-    align-items: center;
-    gap: var(--size-gap-2);
-    padding: var(--size-gap-2) var(--size-gap-2-5);
-    border: none;
-    border-radius: var(--size-radius-base);
-    background: transparent;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-xs);
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    text-align: left;
-    width: 100%;
-
-    &:hover {
-      background: var(--element-bg-subtle);
-      color: var(--color-text-secondary);
-    }
-
-    &.is-active {
-      background: color-mix(in oklch, var(--color-accent-400) 16%, transparent);
-      color: var(--color-accent-400);
-    }
-  }
-
-  &__nav-icon {
-    flex-shrink: 0;
-  }
-
-  &__nav-label {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__nav-count {
-    flex-shrink: 0;
-    font-size: var(--font-size-xxs);
-    background: var(--element-bg-base);
     color: var(--color-text-secondary);
-    padding: 0 var(--size-gap-1-5);
-    border-radius: var(--size-radius-base);
-    line-height: 16px;
-    font-variant-numeric: tabular-nums;
-  }
+    background: transparent;
+    border: 0;
+    border-bottom: var(--size-gap-0-5) solid transparent;
+    font: inherit;
+    padding-inline: 0;
 
-  &__nav-indicator {
-    flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-accent-400);
-    box-shadow: 0 0 6px var(--color-accent-400);
-    animation: musicPopupBarWave 1s ease-in-out infinite;
+    &:hover, &.is-active { color: var(--color-accent-400); }
+    &.is-active { border-bottom-color: currentColor; }
   }
-
-  /* 导航分组分割线（电台｜我的｜工具 三组之间） */
-  &__nav-divider {
-    height: 1px;
-    margin: var(--size-gap-1) var(--size-gap-1-5);
-    background: var(--border-subtle);
-    flex-shrink: 0;
-  }
-
-  // Compact 图标 rail 档（Cider Compact 定式）：窗宽 < 940px 收缩为纯图标列
-  @media (max-width: 939px) {
-    &__nav {
-      width: 48px;
-      padding: var(--size-gap-2) var(--size-gap-1);
-    }
-    &__nav-item {
-      justify-content: center;
-      padding: var(--size-gap-2);
-      gap: 0;
-    }
-    &__nav-label,
-    &__nav-count {
-      display: none;
-    }
-  }
-
-  // ---- Right content ----
   &__content {
     flex: 1;
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: var(--size-gap-2) var(--size-gap-3) var(--size-gap-3);
+    padding: var(--size-gap-6) var(--size-gap-8) var(--size-gap-8);
     scroll-behavior: smooth;
 
     &::-webkit-scrollbar {

@@ -219,7 +219,7 @@ fn feeder_thread(
                     continue;
                 }
                 let mut vol = channel.effective_volume() * master_vol;
-                if vol < 0.001 {
+                if vol < 0.001 && !channel.is_live() {
                     continue;
                 }
                 if channel.kind == ChannelKind::Sfx {
@@ -614,7 +614,12 @@ impl AudioMixer {
         if let Ok(guard) = self.bgm_channel_id.lock() {
             if let Some(old_id) = *guard {
                 drop(guard);
-                self.stop_channel(old_id, 1.0);
+                let live = self
+                    .channels
+                    .load()
+                    .iter()
+                    .any(|channel| channel.id == old_id && channel.is_live());
+                self.stop_channel(old_id, if live { 0.0 } else { 1.0 });
             }
         }
 
@@ -646,6 +651,38 @@ impl AudioMixer {
 
         log::info!("BGM started: id={}, path={}", id, path);
         Ok(id)
+    }
+
+    pub(super) fn play_radio(
+        &self,
+        name: String,
+        buffer: Arc<super::radio::LiveBuffer>,
+    ) -> Arc<MixerChannel> {
+        let mut bgm = self
+            .bgm_channel_id
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if let Some(old_id) = *bgm {
+            self.stop_channel(old_id, 0.0);
+        }
+        let id = self.alloc_id();
+        let channel = Arc::new(
+            MixerChannel::new(
+                id,
+                name,
+                Vec::new(),
+                self.output_sample_rate,
+                self.output_channels,
+                self.output_channels,
+                ChannelKind::Bgm,
+                None,
+            )
+            .with_live_buffer(buffer),
+        );
+        self.add_channel(channel.clone());
+        *bgm = Some(id);
+        self.needs_flush.store(true, Ordering::Relaxed);
+        channel
     }
 
     pub fn play_sfx(&self, path: &str, volume: f32) -> Result<u64> {
@@ -732,6 +769,9 @@ impl AudioMixer {
             } else {
                 channel.stop();
                 self.remove_channel_by_id(id);
+                if channel.is_live() {
+                    self.needs_flush.store(true, Ordering::Relaxed);
+                }
             }
         }
     }

@@ -30,7 +30,6 @@ pub mod macos_menubar;
 pub mod mirror_hosts;
 pub mod model_checker;
 pub mod model_init;
-pub mod music_source_manager;
 pub mod overlay;
 pub mod resource_manager;
 pub mod resource_p2p;
@@ -937,6 +936,11 @@ pub async fn run() {
             audio_playback::commands::init_audio_mixer,
             audio_playback::commands::init_sound_library,
             audio_playback::commands::audio_play_bgm,
+            audio_playback::radio::radio_state,
+            audio_playback::radio::radio_play,
+            audio_playback::radio::radio_pause,
+            audio_playback::radio::radio_volume,
+            audio_playback::radio::radio_directory,
             audio_playback::commands::audio_play_sfx,
             audio_playback::commands::audio_play_preview,
             audio_playback::commands::audio_stop_channel,
@@ -1001,15 +1005,6 @@ pub async fn run() {
             api::musicfree_api::musicfree_download_media,
             api::musicfree_api::musicfree_clear_cache,
             // musicdl 在线音源 sidecar（uv venv + Python 进程守护）
-            music_source_manager::music_source_status,
-            music_source_manager::music_source_ensure_ready,
-            music_source_manager::music_source_search,
-            music_source_manager::music_source_charts,
-            music_source_manager::music_source_chart_tracks,
-            music_source_manager::music_source_radio_pool,
-            music_source_manager::music_source_parse_playlist,
-            music_source_manager::music_source_resolve,
-            music_source_manager::music_source_stop,
         ])
         .run(tauri::generate_context!())
         .ok();

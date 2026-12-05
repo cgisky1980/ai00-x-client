@@ -21,7 +21,6 @@ import { useBgmPlayerStore } from '../../store/bgmPlayer'
 import { aceStepService } from '../../../acestep/services/AceStepService'
 import type { SongEntry } from '../../../acestep/types'
 import { usePlayerStore } from '../../../acestep/store/playerStore'
-import { useMusicSourceStore } from '../../../music-source/musicSourceStore'
 import { useFavoritesStore } from '../../../music-source/favoritesStore'
 import { songKey } from '../../../music-source/types'
 import type { OnlineSong } from '../../../music-source/types'
@@ -231,7 +230,7 @@ export const MusicActivity: React.FC<MusicActivityProps> = ({ onOpenWindow }) =>
 
   const favoriteSong = useMemo((): OnlineSong | null => {
     void favTick
-    if (activeSource === 'vrm') return useMusicSourceStore.getState().radioCurrentSong ?? null
+    if (activeSource === 'vrm') return null
     const onlineId = acestepState?.currentOnlineId
     if (!onlineId) return null
     const ps = usePlayerStore.getState()

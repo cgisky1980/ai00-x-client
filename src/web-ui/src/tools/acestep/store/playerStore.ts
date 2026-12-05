@@ -746,15 +746,6 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   },
 
   playNext: async (auto = false) => {
-    // 歌曲电台接管：电台模式列表恒单曲（逐首推送），ended 自动连播由
-    // 电台层（MusicPopup useEffect → radioNext）统一推进——此处跳过，
-    // 避免 repeat-one/repeat-all/shuffle 把电台当前曲重播或空转。
-    if (auto) {
-      try {
-        const { useMusicSourceStore } = await import('../../music-source/musicSourceStore');
-        if (useMusicSourceStore.getState().radioActive && get().currentOnlineId) return;
-      } catch { /* 动态加载失败按原逻辑走 */ }
-    }
 
     // v1.3.0+: Flush current share's play signal before switching.
     // If auto=true (onEnded), setEnded already flushed; flushPlaySignal

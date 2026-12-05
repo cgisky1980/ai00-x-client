@@ -14,7 +14,6 @@
 
 import { emit, listen } from '@tauri-apps/api/event';
 import { usePlayerStore, type PlaylistItem } from '../store/playerStore';
-import { useMusicSourceStore } from '../../music-source/musicSourceStore';
 import { useBgmPlayerStore } from '../../island/store/bgmPlayer';
 import type { PlayMode } from '../store/playerStore';
 import type { SongEntry } from '../types';
@@ -226,18 +225,6 @@ function handleCommand(cmd: AceStepPlayerCommand): void {
       store.togglePlay();
       break;
     case 'next':
-      // 歌曲电台播放中：下一首由电台层推进（radioNext），统一所有
-      // 控制入口（footer / 歌词浮层 / MusicActivity）的行为——电台恒
-      // 单曲挂列表，playNext 只会重播或空转。
-      if (useMusicSourceStore.getState().radioActive && store.currentOnlineId) {
-        void useMusicSourceStore
-          .getState()
-          .radioNext()
-          .then(async (song) => {
-            if (song) await usePlayerStore.getState().playOnline(song);
-          });
-        break;
-      }
       void store.playNext(false);
       break;
     case 'prev':

@@ -68,7 +68,7 @@ pub struct ChannelInfo {
 
 /// Convert interleaved samples from source channel count to destination channel count.
 /// This is done once at channel creation time, NOT in the audio callback.
-fn convert_channels(samples: &[f32], src_ch: usize, dst_ch: usize) -> Vec<f32> {
+pub(super) fn convert_channels(samples: &[f32], src_ch: usize, dst_ch: usize) -> Vec<f32> {
     if src_ch == dst_ch || samples.is_empty() {
         return samples.to_vec();
     }
@@ -112,6 +112,7 @@ pub struct MixerChannel {
     /// This allows the audio callback to do a simple sequential copy
     /// without per-sample branching for mono/stereo conversion.
     samples: Vec<f32>,
+    live: Option<std::sync::Arc<super::radio::LiveBuffer>>,
     pub sample_rate: u32,
     /// Number of channels in `samples` (always matches output device channels).
     channels: u16,
@@ -155,6 +156,7 @@ impl MixerChannel {
             id,
             name,
             samples: converted,
+            live: None,
             sample_rate,
             channels: output_channels,
             play_pos: AtomicUsize::new(0),
@@ -174,7 +176,20 @@ impl MixerChannel {
     /// Since samples are pre-converted to the output format at creation time,
     /// this is a simple sequential copy - no per-sample branching needed.
     /// The CPU can auto-vectorize this and the hardware prefetcher works perfectly.
+    pub(super) fn with_live_buffer(mut self, buffer: std::sync::Arc<super::radio::LiveBuffer>) -> Self {
+        self.live = Some(buffer);
+        self
+    }
+
+    pub(super) fn is_live(&self) -> bool {
+        self.live.is_some()
+    }
+
     pub fn read_samples(&self, output: &mut [f32]) {
+        if let Some(live) = &self.live {
+            live.read(output);
+            return;
+        }
         let total_samples = self.samples.len();
         if total_samples == 0 {
             for sample in output.iter_mut() {
@@ -284,6 +299,9 @@ impl MixerChannel {
     }
 
     pub fn stop(&self) {
+        if let Some(live) = &self.live {
+            live.cancel();
+        }
         self.state.store(STATE_STOPPED, Ordering::Relaxed);
         self.play_pos.store(0, Ordering::Relaxed);
         self.fade_kind.store(FADE_NONE, Ordering::Relaxed);

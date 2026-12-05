@@ -1,11 +1,11 @@
 // SfxSection — 「乐」窗口音效分区（原 SfxPopup，去弹层壳：无 portal/拖拽/缩放/header）。
 // 音频引擎为远程模式（useAudioRemote）：SSOT 在 overlay，动作经命令桥驱动。
 import React from 'react'
-import { Volume2, VolumeX, Trash2, Play, Pause } from 'lucide-react'
+import { Volume2, VolumeX, Play, Pause } from 'lucide-react'
 import { useAudioRemote } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
-import { SoundCategoryIcon, SoundIcon, soundIdFromPath } from './SoundIcon'
+import { SoundCategoryIcon, SoundIcon } from './SoundIcon'
 import './SfxSection.scss'
 
 export const SfxSection: React.FC = () => {
@@ -33,6 +33,7 @@ export const SfxSection: React.FC = () => {
 
   return (
     <div className="sfx-popup">
+      <h2>{t('networkRadio.effects')}</h2>
       {/* ===== Category tabs ===== */}
       <div className="sfx-popup__categories">
         {visibleCategories.map((cat) => (
@@ -57,9 +58,11 @@ export const SfxSection: React.FC = () => {
           activeSounds.map((sound) => {
             const active = isSoundActive(sound)
             return (
+              <div key={sound.id} className="sfx-popup__sound-row">
               <button
                 key={sound.id}
                 type="button"
+                aria-pressed={active}
                 className={`sfx-popup__card${active ? ' is-active' : ''}`}
                 onClick={(e) => { e.stopPropagation(); handleSoundClick(sound) }}
                 title={active ? t('audio.list.stop', { defaultValue: '停止' }) : t('audio.list.play', { defaultValue: '播放' })}
@@ -79,6 +82,12 @@ export const SfxSection: React.FC = () => {
                   </span>
                 )}
               </button>
+              {active && audio.sfxChannels.filter((channel) => channel.source_path?.replace(/\\/g, '/').endsWith(sound.file_path.replace(/\\/g, '/'))).map((channel) => (
+                <input key={channel.id} type="range" min={0} max={1} step={0.01} value={channel.volume}
+                  aria-label={`${sound.name} · ${t('audio.list.volume')}`}
+                  onChange={(event) => audio.setChannelVolume(channel.id, event.currentTarget.valueAsNumber)} />
+              ))}
+              </div>
             )
           })
         )}
@@ -92,45 +101,15 @@ export const SfxSection: React.FC = () => {
               <span>
                 {t('audio.list.activeSfx', { defaultValue: '正在播放' })} ({audio.sfxChannels.length})
               </span>
-              <button
+              {audio.sfxChannels.length > 1 && <button
                 className="sfx-popup__stop-all"
                 onClick={(e) => { e.stopPropagation(); audio.stopAllSfx() }}
               >
                 {t('audio.list.stopAll', { defaultValue: '全部停止' })}
-              </button>
-            </div>
-            <div className="sfx-popup__active-chips">
-              {audio.sfxChannels.map((ch) => (
-                <span key={ch.id} className="sfx-popup__chip">
-                  <span role="img" aria-label={ch.name} title={ch.name}>
-                    <SoundIcon soundId={soundIdFromPath(ch.source_path)} size={16} />
-                  </span>
-                  <input
-                    type="range"
-                    className="sfx-popup__chip-volume"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={ch.volume}
-                    onChange={(e) => { e.stopPropagation(); audio.setChannelVolume(ch.id, parseFloat(e.target.value)) }}
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                  <button
-                    className="sfx-popup__chip-remove"
-                    onClick={(e) => { e.stopPropagation(); audio.stopChannel(ch.id) }}
-                    title={t('audio.list.stop', { defaultValue: '停止' })}
-                  >
-                    <Trash2 size={10} />
-                  </button>
-                </span>
-              ))}
+              </button>}
             </div>
           </>
-        ) : (
-          <div className="sfx-popup__active-empty">
-            {t('island.activity.sfx.empty', { defaultValue: '点击上方卡片叠加播放' })}
-          </div>
-        )}
+        ) : null}
         <div className="sfx-popup__volume-row">
           <button
             className="sfx-popup__volume-toggle"
