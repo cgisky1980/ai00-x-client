@@ -6,10 +6,12 @@ import { useAudioPlayback } from '../vrm/hooks/useAudioPlayback'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
 import { SoundCategoryIcon, SoundIcon } from './SoundIcon'
+import { useHorizontalScroll } from '../island/hooks/useHorizontalScroll'
 import './SfxSection.scss'
 
 export const SfxSection: React.FC = () => {
   const audio = useAudioPlayback()
+  const tabs = useHorizontalScroll()
   const { t } = useI18n('vrm')
 
   const visibleCategories = audio.categories
@@ -33,12 +35,14 @@ export const SfxSection: React.FC = () => {
   return (
     <div className="sfx-popup">
       {/* ===== Category tabs ===== */}
-      <div className="sfx-popup__categories">
+      <div className="sfx-popup__categories" ref={tabs.ref} onMouseDown={tabs.onMouseDown}
+        onMouseMove={tabs.onMouseMove} onMouseUp={tabs.onMouseUp} onMouseLeave={tabs.onMouseLeave} onWheel={tabs.onWheel}>
         {visibleCategories.map((cat) => (
           <button
             key={cat.id}
             className={`sfx-popup__category-tab${activeCategory?.id === cat.id ? ' is-active' : ''}`}
-            onClick={(e) => { e.stopPropagation(); audio.setActiveCategory(cat.id) }}
+            aria-pressed={activeCategory?.id === cat.id}
+            onClick={(e) => { e.stopPropagation(); if (!e.detail || !tabs.didDrag.current) audio.setActiveCategory(cat.id) }}
           >
             <SoundCategoryIcon category={cat.id} />
             <span>{cat.name}</span>

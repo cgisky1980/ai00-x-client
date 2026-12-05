@@ -204,12 +204,62 @@
   }
 }
 
+.dynamic-island--expanded .dynamic-island__row--sfx {
+  overflow: visible;
+  z-index: var(--z-raised, 1);
+}
+
+.island-station-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  overflow-y: auto;
+  gap: var(--size-gap-2);
+
+  button {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--size-gap-1);
+    padding: var(--size-gap-3);
+    border: 0;
+    border-radius: var(--size-radius-md);
+    background: var(--color-bg-card);
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  button:hover, button[aria-pressed='true'] { color: var(--island-accent); }
+  small { color: var(--color-text-muted); }
+}
+
 .dynamic-island__shortcuts {
+  .dynamic-island__sounds-empty { margin-inline: auto; color: var(--color-text-muted); white-space: nowrap; }
+  .dynamic-island__playing-sounds button { display: grid; place-items: center; flex: none; padding: var(--size-gap-1); }
   .dynamic-island__playing-sounds { flex: 1; cursor: grab; scrollbar-width: none; user-select: none; }
   .dynamic-island__playing-sounds:active { cursor: grabbing; }
-  .dynamic-island__sound-level { flex: none; display: flex; align-items: center; gap: var(--size-gap-2); }
+  .dynamic-island__sound-level { position: relative; flex: none; display: flex; align-items: center; }
   .dynamic-island__sound-level button { display: grid; place-items: center; padding: var(--size-gap-1); }
-  .dynamic-island__sound-level input { width: clamp(3rem, 12vw, 5rem); margin: 0; }
+  .dynamic-island__sound-level input {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    box-sizing: border-box;
+    width: var(--size-gap-6);
+    height: var(--size-gap-12);
+    margin: 0;
+    padding: var(--size-gap-2);
+    border-radius: var(--size-radius-full);
+    background-color: var(--color-bg-primary);
+    cursor: pointer;
+  }
+  .dynamic-island__sound-level:hover input,
+  .dynamic-island__sound-level:has(:focus-visible) input,
+  .dynamic-island__sound-level input:active { display: block; }
   .dynamic-island__playing-sounds { display: flex; align-items: center; gap: var(--size-gap-3); min-width: 0; overflow-x: auto; color: var(--island-accent); }
   .dynamic-island__playing-sounds span { flex: none; display: inline-flex; }
   .dynamic-island__sounds-button {
@@ -265,6 +315,13 @@
 // 岛的过渡时长，否则 compact→expanded 是瞬间跳变（无动态过渡）。
 // 仅作用于岛子树，不碰其它组件。
 // ============================================================
+html[data-motion='full'] .dynamic-island--expanded[data-sounds-touched='true'] .dynamic-island__rows {
+  transform-origin: top center;
+  animation: islandJellyOut 0.5s ease-out;
+}
+html[data-motion='full'] .dynamic-island--expanded[data-sounds-open='true'] .dynamic-island__rows {
+  animation: islandJellyIn 0.55s ease-out;
+}
 html[data-motion='full'] {
   .dynamic-island,
   .dynamic-island .island-layer,

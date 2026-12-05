@@ -1,5 +1,6 @@
 {
   "networkRadio": {
+    "noAmbient": "No ambient sounds",
     "reconnecting": "Reconnecting",
     "title": "Global Radio", "featured": "Featured stations", "saved": "Saved stations",
     "directory": "Global directory", "name": "Station name", "country": "Country", "genre": "Genre",

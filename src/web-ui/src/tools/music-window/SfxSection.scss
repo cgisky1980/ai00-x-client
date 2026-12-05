@@ -477,6 +477,9 @@
   .island-sound-panel__header h2 { margin: 0; }
   .island-sound-panel__header button { border: 0; background: transparent; color: inherit; padding: var(--size-gap-2); }
   .sfx-popup__categories { flex: 0 0 var(--size-gap-12); box-sizing: border-box; align-items: center; padding-block: 0; }
+  .sfx-popup__categories, .sfx-popup__category-tab { cursor: grab; user-select: none; }
+  .sfx-popup__categories:active, .sfx-popup__category-tab:active { cursor: grabbing; }
+  .sfx-popup__category-tab { flex: none; }
   .sfx-popup__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

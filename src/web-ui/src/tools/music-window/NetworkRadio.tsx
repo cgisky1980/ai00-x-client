@@ -69,7 +69,20 @@ export function toggleStation(station: Station) {
   })
 }
 
-export function RadioIslandRow({ onOpen }: { onOpen: () => void }) {
+export function RadioIslandCards() {
+  const { t } = useI18n('vrm')
+  const { station, status } = useRadioState()
+  return <div className="island-station-grid">{featured.map(item => {
+    const active = station?.id === item.id && radioRunning(status)
+    return <button key={item.id} type="button" aria-pressed={active} onClick={() => toggleStation(item)}>
+      {active ? <Pause size={18} /> : <Radio size={18} />}
+      <strong>{item.name}</strong>
+      <small>{station?.id === item.id ? t(`networkRadio.${status}`) : item.genre}</small>
+    </button>
+  })}</div>
+}
+
+export function RadioIslandRow({ onOpen, expanded }: { onOpen: () => void; expanded?: boolean }) {
   const { t } = useI18n('vrm')
   const { station, status } = useRadioState()
   const selected = station ?? featured[0]
@@ -77,7 +90,7 @@ export function RadioIslandRow({ onOpen }: { onOpen: () => void }) {
   const label = t(`networkRadio.${status}`, { defaultValue: status })
   return (
     <div className="island-radio" onClick={(event) => event.stopPropagation()}>
-      <button type="button" className="island-radio__station" onClick={onOpen}>
+      <button type="button" className="island-radio__station" aria-expanded={expanded} aria-controls="island-radio-cards" onClick={onOpen}>
         <span className="island-radio__art"><Radio size={22} /></span>
         <span className="island-radio__copy" aria-live="polite">
           <small>{label}</small>
