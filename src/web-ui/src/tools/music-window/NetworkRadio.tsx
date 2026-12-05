@@ -69,7 +69,8 @@ export function toggleStation(station: Station) {
   })
 }
 
-export function RadioIslandRow() {
+export function RadioIslandRow({ onBrowse }: { onBrowse?: () => void }) {
+  const StationControl = onBrowse ? 'button' : 'div'
   const { t } = useI18n('vrm')
   const { station, status, volume } = useRadioState()
   const lastVolume = useRef(1)
@@ -79,13 +80,13 @@ export function RadioIslandRow() {
   const label = t(`networkRadio.${status}`, { defaultValue: status })
   return (
     <div className="island-radio" onClick={(event) => event.stopPropagation()}>
-      <div className="island-radio__station">
+      <StationControl className="island-radio__station" onClick={onBrowse}>
         <span className="island-radio__art"><Radio size={22} /></span>
         <span className="island-radio__copy" aria-live="polite">
           <small>{label}</small>
           <strong title={selected.name}>{selected.name}</strong>
         </span>
-      </div>
+      </StationControl>
       {status === 'live' && <RadioWave playing />}
       <button type="button" className="island-radio__play" aria-label={t(active ? 'networkRadio.pause' : status === 'error' ? 'networkRadio.retry' : 'networkRadio.play')} onClick={() => toggleStation(selected)}>
         {active ? <Pause size={18} /> : status === 'error' ? <RotateCw size={18} /> : <Play size={18} />}

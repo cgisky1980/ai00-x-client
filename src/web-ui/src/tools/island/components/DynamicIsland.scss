@@ -235,14 +235,14 @@
 
 .dynamic-island [hidden] { display: none !important; }
 .dynamic-island[data-level='1'] { width: 7rem; }
-.dynamic-island[data-level='2'] { height: 9rem; }
+.dynamic-island[data-level='2'] { height: calc(196px + var(--size-gap-12)); }
 .dynamic-island[data-panel='tools'] { height: 10rem; }
-.island-level-head, .island-eyes-action, .island-groups button {
+.island-level-head, .island-eyes-action {
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.island-eyes-action, .island-groups button {
+.island-eyes-action {
   border: 0;
   background: transparent;
   color: inherit;
@@ -254,15 +254,6 @@
   padding: var(--size-gap-2) var(--size-gap-4);
   gap: var(--size-gap-2);
   .island-eyes { width: var(--size-gap-10); }
-}
-.island-groups {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: var(--size-gap-2);
-  padding: 0 var(--size-gap-4) var(--size-gap-4);
-  flex: 1;
-  button { flex-direction: column; gap: var(--size-gap-2); background: color-mix(in oklab,var(--color-text-primary) 9%,transparent); border-radius: var(--size-radius-base); }
-  button:hover, button:focus-visible { color: var(--island-accent); }
 }
 .island-chat { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: var(--size-gap-4); }
 .island-chat [role='log'] { flex: 1; overflow: auto; white-space: pre-wrap; }
