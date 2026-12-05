@@ -78,7 +78,7 @@
   // radius.lg per 视觉规范 4.2-4：compact 胶囊是唯一 pill 例外，展开态走 lg。
   &--expanded {
     width: min(400px, calc(100vw - var(--size-gap-4)));
-    height: 148px;
+    height: 196px;
     border-radius: var(--size-radius-lg);
   }
 
@@ -176,20 +176,33 @@
   }
 
   &--sfx {
-    flex: 0 0 var(--size-gap-10);
+    flex: 0 0 var(--size-gap-12);
   }
 
   &--tools {
-    flex: 0 0 var(--size-gap-7);
+    flex: 0 0 calc(var(--size-gap-8) * 2);
+
+    .tools-activity__btn,
+    .tools-activity__plugin-slot button {
+      width: var(--size-gap-12);
+      height: var(--size-gap-12);
+
+      svg {
+        width: var(--size-gap-6);
+        height: var(--size-gap-6);
+      }
+    }
   }
 }
 
 .dynamic-island__shortcuts {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--size-gap-3);
   height: 100%;
   button {
+    padding: 0;
+    white-space: nowrap;
     background: transparent;
     color: var(--color-text-secondary);
     border: 0;

@@ -443,4 +443,30 @@
     &:hover { transform: none; box-shadow: none; }
     &::before { display: none; }
   }
+  &__card-name {
+    flex: 1;
+    text-align: start;
+    font-size: inherit;
+  }
+  &__card-play, &__card-pause {
+    position: static;
+    opacity: 1;
+    background: transparent;
+  }
+  input[type='range'] { accent-color: var(--color-accent-400); }
+}
+.ds-popover.island-sound-panel {
+  width: min(28rem, calc(100vw - var(--size-gap-6)));
+  max-height: min(32rem, var(--radix-popover-content-available-height));
+  padding: var(--size-gap-4);
+  z-index: var(--z-chrome-top);
+  overflow-y: auto;
+  background: var(--color-bg-overlay);
+  border-radius: var(--size-radius-lg);
+  .island-sound-panel__header { display: flex; align-items: center; justify-content: space-between; }
+  .island-sound-panel__header h2 { margin: 0; }
+  .island-sound-panel__header button { border: 0; background: transparent; color: inherit; padding: var(--size-gap-2); }
+  .sfx-popup__categories { flex-wrap: wrap; padding-block: var(--size-gap-3); }
+  .sfx-popup__grid { max-height: 15rem; overflow-y: auto; }
+  .sfx-popup__footer { flex-shrink: 0; }
 }

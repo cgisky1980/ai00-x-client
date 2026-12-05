@@ -54,7 +54,6 @@ import type { SharedSongListItem, ShareMeta } from '../acestep/services/ShareSer
 import type { P2pProgress } from '../acestep/services/P2PClient'
 import './MusicWindowPage.scss'
 import { NetworkRadio } from './NetworkRadio'
-import { SfxSection } from './SfxSection'
 
 // 挂载音频命令桥监听（幂等单例）：快照 + 命令通道在本模块加载时即就绪
 ensureAudioRemoteInit()
@@ -311,6 +310,7 @@ const MarqueeText: React.FC<{ text: string; className?: string }> = ({ text, cla
 }
 
 const MUSIC_SHARING_ENABLED = false
+const FAVORITES_VISIBLE = false
 
 export const MusicWindowPage: React.FC = () => {
   const { t } = useI18n('vrm')
@@ -329,7 +329,7 @@ export const MusicWindowPage: React.FC = () => {
 
   // ---- 跨窗分区导航（动态岛 SFX 入口：开窗后定位音效分区）----
   useEffect(() => {
-    const sections: Section[] = ['online', 'favorites', 'sfx']
+    const sections: Section[] = ['online', 'local']
     const unlisten = listen<{ section: string }>('music://navigate', (event) => {
       const s = event.payload?.section
       if (s && sections.includes(s as Section)) setActiveSection(s as Section)
@@ -1086,9 +1086,7 @@ export const MusicWindowPage: React.FC = () => {
           <nav className="music-popup__nav" aria-label={t('networkRadio.title')}>
             {([
               ['online', t('networkRadio.nav')],
-              ['sfx', t('networkRadio.effects')],
               ['local', t('acestep.library', { defaultValue: '本地音乐' })],
-              ['favorites', t('audio.island.music.favSection.title')],
             ] as const).map(([section, label]) => (
               <button key={section} type="button"
                 className={`music-popup__nav-item${activeSection === section ? ' is-active' : ''}`}
@@ -1603,7 +1601,6 @@ export const MusicWindowPage: React.FC = () => {
             </div>
           </section>
           )}
-          {activeSection === 'sfx' && <SfxSection />}
           </div>
         </div>
 
@@ -1680,7 +1677,7 @@ export const MusicWindowPage: React.FC = () => {
           <div className="music-popup__footer-left">
             {/* 收藏/喜欢：置于歌曲封面之前（用户定稿） */}
             {/* 在线歌曲收藏（当前播放为在线源时） */}
-            {activeSource === 'acestep' && acestepState?.source === 'online' && currentOnlineFavSong && (
+            {FAVORITES_VISIBLE && activeSource === 'acestep' && acestepState?.source === 'online' && currentOnlineFavSong && (
               <button
                 className={`music-popup__footer-btn${currentOnlineFavored ? ' is-active' : ''}`}
                 onClick={(e) => { e.stopPropagation(); handleToggleFavorite(currentOnlineFavSong) }}

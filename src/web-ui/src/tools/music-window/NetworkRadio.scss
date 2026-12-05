@@ -1,5 +1,12 @@
 .network-radio {
   color: var(--color-text-primary);
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  &__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); column-gap: var(--size-gap-6); }
+  &__browse { display: flex; gap: var(--size-gap-2); margin-block: var(--size-gap-4); }
+  &__browse button[aria-pressed='true'] { border-color: currentColor; }
+  &__dial { display: grid; place-items: center; width: var(--size-gap-10); height: var(--size-gap-10); border-radius: var(--size-radius-base); background: var(--color-bg-sunken); }
+  &__row[data-current] &__dial { color: var(--color-accent-400); }
   h2 { margin: 0 0 var(--size-gap-4); font-family: var(--skin-font-display); }
   h3 { margin: var(--size-gap-6) 0 var(--size-gap-2); }
   &__row, &__search {
@@ -20,6 +27,9 @@
     background: var(--color-bg-card);
   }
   button:hover, button[aria-pressed='true'] { color: var(--color-accent-400); }
+  input[type='range'] { accent-color: var(--color-accent-400); }
+  &__row button { background: transparent; border-color: transparent; }
+  &__row button:last-child { color: var(--color-accent-400); }
   &__search { flex-wrap: wrap; }
 }
 

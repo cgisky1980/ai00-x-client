@@ -7,6 +7,8 @@ import { MusicActivity } from './activities/MusicActivity'
 import { RadioIslandRow, useRadioState } from '../../music-window/NetworkRadio'
 import { useI18n } from '@/infrastructure/i18n'
 import { ToolsActivity } from './activities/ToolsActivity'
+import { Popover, PopoverTrigger, PopoverContent } from '@/component-library'
+import { SfxSection } from '../../music-window/SfxSection'
 import { WindowAPI } from '@/infrastructure/windows/WindowAPI'
 import { refreshRegions } from '../../../infrastructure/overlay'
 import './DynamicIsland.scss'
@@ -134,16 +136,12 @@ export const DynamicIsland: React.FC = () => {
       console.error('[DynamicIsland] open music window failed:', e),
     )
   }, [openWindowAndReleaseLock])
-  const openSfxWindow = useCallback(() => {
-    openWindowAndReleaseLock()
-    WindowAPI.open('music')
-      // 窗口创建后前端还需 bootstrap + 懒加载，延迟广播确保监听已就绪
-      .then(() => new Promise((resolve) => setTimeout(resolve, 800)))
-      .then(() => emit('music://navigate', { section: 'sfx' }))
-      .catch((e) =>
-        console.error('[DynamicIsland] open sfx window failed:', e),
-      )
-  }, [openWindowAndReleaseLock])
+  const [soundsOpen, setSoundsOpen] = React.useState(false)
+  const changeSoundsOpen = (open: boolean) => {
+    hoverLockedRef.current = open
+    setSoundsOpen(open)
+    requestAnimationFrame(() => refreshRegions())
+  }
 
   const stateClass = `dynamic-island--${state}`
   const playingClass = isPlaying ? ' dynamic-island--playing' : ''
@@ -169,7 +167,12 @@ export const DynamicIsland: React.FC = () => {
             <div className="dynamic-island__row dynamic-island__row--sfx">
               {state === 'expanded' && <div className="dynamic-island__shortcuts" onClick={(event) => event.stopPropagation()}>
                 <button type="button" onClick={openMusicWindow}>{t('networkRadio.directory')} ↗</button>
-                <button type="button" onClick={openSfxWindow}>{t('networkRadio.effects')}{soundCount > 0 ? ` · ${soundCount}` : ''} ›</button>
+                <Popover open={soundsOpen} onOpenChange={changeSoundsOpen}>
+                  <PopoverTrigger asChild><button type="button">{t('networkRadio.effects')}{soundCount > 0 ? ` · ${soundCount}` : ''} ›</button></PopoverTrigger>
+                  <PopoverContent side="bottom" sideOffset={84} collisionPadding={12} className="island-sound-panel no-penetrate" aria-label={t('networkRadio.effects')}>
+                    <SfxSection onClose={() => changeSoundsOpen(false)} />
+                  </PopoverContent>
+                </Popover>
               </div>}
             </div>
             <div className="dynamic-island__row dynamic-island__row--tools">
