@@ -96,15 +96,33 @@ const soundPaths: Readonly<Partial<Record<string, string>>> = {
   'brown-noise': 'M3 12c3 0 3-7 7-7s3 14 7 14c2 0 2-7 4-7',
 }
 
-export function SoundIcon({ soundId }: { soundId: string }) {
-  const path = soundPaths[soundId.slice(soundId.lastIndexOf('/') + 1)]
+const categoryPaths: Readonly<Partial<Record<string, string>>> = {
+  nature: 'M4 21 17 8M7 18C2 9 11 4 21 3c0 10-5 17-14 15Zm5-5V9m0 4h5',
+  rain: 'M6 13a4 4 0 1 1 0-8 6 6 0 0 1 11 2 3 3 0 1 1 1 6H6Zm1 3-2 4m8-4-2 4m8-4-2 4',
+  animals: 'M6 13a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4-6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM7 19c0-2 3-6 5-6s5 4 5 6c0 3-4 1-5 1s-5 2-5-1Z',
+  urban: 'M2 21h20M4 21V9h6v12m0-8h3m0 8V3h7v18M7 13v1m0 3v1m9-11h1m-1 4h1m-1 4h1',
+  places: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+  transport: 'M5 6q0-3 7-3t7 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Zm0 5h14m-10 4h.01m6 0h.01M8 18l-3 4m11-4 3 4M7 20h10',
+  things: 'M4 9l8-5 8 5v9l-8 4-8-4Zm0 0 8 4 8-4m-8 4v9m-4-15 8 4',
+  noise: 'M3 11v2m4-6v10m5-14v18m5-13v8m4-5v2',
+}
+
+function SoundGlyph({ path, size }: { path: string | undefined; size: number }) {
   if (typeof path !== 'string') {
-    return <AudioLines size={24} strokeWidth={1.5} aria-hidden="true" />
+    return <AudioLines size={size} strokeWidth={1.5} aria-hidden="true" />
   }
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
   )
+}
+
+export function SoundIcon({ soundId }: { soundId: string }) {
+  return <SoundGlyph path={soundPaths[soundId.slice(soundId.lastIndexOf('/') + 1)]} size={24} />
+}
+
+export function SoundCategoryIcon({ category }: { category: string }) {
+  return <SoundGlyph path={categoryPaths[category]} size={16} />
 }

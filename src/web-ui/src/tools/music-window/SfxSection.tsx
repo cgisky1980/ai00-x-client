@@ -5,19 +5,8 @@ import { Volume2, VolumeX, Trash2, Play, Pause } from 'lucide-react'
 import { useAudioRemote } from './useAudioRemoteStore'
 import { useI18n } from '../../infrastructure/i18n'
 import type { SoundEntry } from '../vrm/lib/audioPlaybackApi'
-import { SoundIcon } from './SoundIcon'
+import { SoundCategoryIcon, SoundIcon } from './SoundIcon'
 import './SfxSection.scss'
-
-const CATEGORY_ICONS: Record<string, string> = {
-  nature: '\u{1F33F}',
-  rain: '\u{1F327}\u{FE0F}',
-  animals: '\u{1F43E}',
-  urban: '\u{1F3D9}\u{FE0F}',
-  places: '\u{1F4CD}',
-  transport: '\u{1F682}',
-  things: '\u{1F514}',
-  noise: '\u{1F4FB}',
-}
 
 export const SfxSection: React.FC = () => {
   const audio = useAudioRemote()
@@ -59,7 +48,7 @@ export const SfxSection: React.FC = () => {
             className={`sfx-popup__category-tab${activeCategory?.id === cat.id ? ' is-active' : ''}`}
             onClick={(e) => { e.stopPropagation(); audio.setActiveCategory(cat.id) }}
           >
-            <span className="sfx-popup__category-icon">{CATEGORY_ICONS[cat.id] || '\u{1F3B5}'}</span>
+            <SoundCategoryIcon category={cat.id} />
             <span>{cat.name}</span>
           </button>
         ))}
