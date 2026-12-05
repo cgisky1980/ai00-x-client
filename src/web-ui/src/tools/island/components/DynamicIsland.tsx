@@ -21,6 +21,8 @@ export const DynamicIsland: React.FC = () => {
   )
 
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const expansionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pointerInsideRef = useRef(false)
   const hoverExpandedRef = useRef(false)
   const hoverLockedRef = useRef(false)
 
@@ -35,10 +37,32 @@ export const DynamicIsland: React.FC = () => {
     return () => clearTimeout(timer)
   }, [state])
 
+  const collapseIfUnlocked = useCallback(() => {
+    if (hoverExpandedRef.current && !hoverLockedRef.current && !pointerInsideRef.current) {
+      hoverExpandedRef.current = false
+      setState('compact')
+    }
+  }, [setState])
+
+  useEffect(() => {
+    if (state !== 'expanded') return
+
+    expansionTimerRef.current = setTimeout(() => {
+      expansionTimerRef.current = null
+      collapseIfUnlocked()
+    }, 1000)
+    return () => {
+      if (expansionTimerRef.current !== null) clearTimeout(expansionTimerRef.current)
+      expansionTimerRef.current = null
+    }
+  }, [state, collapseIfUnlocked])
+
   // Hover to expand (compact -> expanded after 300ms)
   const onMouseEnter = useCallback(() => {
+    pointerInsideRef.current = true
     if (state !== 'compact') return
     hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null
       hoverExpandedRef.current = true
       hoverLockedRef.current = false
       setState('expanded')
@@ -46,16 +70,15 @@ export const DynamicIsland: React.FC = () => {
   }, [state, setState])
 
   const onMouseLeave = useCallback(() => {
+    pointerInsideRef.current = false
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current)
       hoverTimerRef.current = null
     }
-    // Only collapse if hover-expanded and not yet locked by a click
-    if (hoverExpandedRef.current && !hoverLockedRef.current && state === 'expanded') {
-      setState('compact')
-      hoverExpandedRef.current = false
+    if (state === 'expanded' && expansionTimerRef.current === null) {
+      collapseIfUnlocked()
     }
-  }, [state, setState])
+  }, [state, collapseIfUnlocked])
 
   // Click handler with hover-lock logic + collapse behavior
   // - compact → click → expanded
@@ -67,6 +90,8 @@ export const DynamicIsland: React.FC = () => {
   // so the island can be collapsed by clicking anywhere on it.
   const onClick = useCallback(() => {
     if (state === 'compact') {
+      if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current)
+      hoverTimerRef.current = null
       hoverExpandedRef.current = false
       hoverLockedRef.current = false
       setState('expanded')
